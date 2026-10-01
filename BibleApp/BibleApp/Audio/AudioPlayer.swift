@@ -26,6 +26,8 @@ final class AudioPlayer {
     @ObservationIgnored private let artwork = UIImage(named: "AudioArtwork").map(AudioPlayer.makeArtwork)
     @ObservationIgnored private let log = Logger(subsystem: "com.trailbyte.bible", category: "audio")
     @ObservationIgnored private var transcript: Transcript?
+    @ObservationIgnored private var transcriptTask: Task<Void, Never>?
+    @ObservationIgnored private var isStreaming = false
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
     @ObservationIgnored private var lastSavedElapsed: Double = 0
     @ObservationIgnored private var didConfigureSession = false
@@ -49,29 +51,29 @@ final class AudioPlayer {
             resume()
             return
         }
-        guard let url = EpisodeLibrary.fileURL(for: episode) else {
+        guard let source = EpisodeStore.audioSource(for: episode) else {
             alertMessage = "Couldn't play this episode."
             return
         }
         saveProgress()
-        let item = AVPlayerItem(url: url)
+        isStreaming = source.isRemote
+        let item = AVPlayerItem(url: source.url)
         observeStatus(of: item)
         player.replaceCurrentItem(with: item)
         current = episode
         duration = episode.durationSeconds
-        transcript = EpisodeLibrary.transcript(for: episode)
-        hasTranscript = transcript != nil
+        transcript = nil
+        hasTranscript = false
         let start = ResumePolicy.startPosition(saved: progress.position(for: episode.id),
                                                duration: duration)
         elapsed = start
         lastSavedElapsed = start
-        currentLine = transcript?.line(at: start)?.text
+        currentLine = nil
         if start > 0 {
             player.seek(to: CMTime(seconds: start, preferredTimescale: 600))
         }
-        if transcript == nil {
-            lyrics.end()
-        }
+        lyrics.end()
+        loadTranscript(for: episode)
         resume()
     }
 
@@ -119,6 +121,22 @@ final class AudioPlayer {
     }
 
     // MARK: - Playback events
+
+    /// Loads the transcript without holding up the audio, then starts the
+    /// karaoke if the same episode is still loaded.
+    private func loadTranscript(for episode: Episode) {
+        transcriptTask?.cancel()
+        transcriptTask = Task { [weak self] in
+            let loaded = await EpisodeStore.transcript(for: episode)
+            guard let self, !Task.isCancelled, current?.id == episode.id, let loaded else { return }
+            transcript = loaded
+            hasTranscript = true
+            currentLine = loaded.line(at: elapsed)?.text
+            if isPlaying {
+                startOrUpdateLyrics()
+            }
+        }
+    }
 
     private func tick(_ seconds: Double) {
         guard isPlaying, seconds.isFinite else { return }
@@ -183,7 +201,9 @@ final class AudioPlayer {
     private func fail() {
         player.pause()
         isPlaying = false
-        alertMessage = "Couldn't play this episode."
+        alertMessage = isStreaming
+            ? "Couldn't play this episode. Check your internet connection."
+            : "Couldn't play this episode."
         updateNowPlaying()
     }
 

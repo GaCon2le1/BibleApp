@@ -1,13 +1,15 @@
 import SwiftUI
 import BibleFeedKit
 
-/// The Listen tab: bundled episodes and how far each has been heard.
+/// The Listen tab: the episodes and how far each has been heard.
 struct ListenView: View {
     let onOpenPlayer: () -> Void
 
-    private let episodes = EpisodeLibrary.bundled.episodes
+    private let library = EpisodeLibrary.shared
     private let audio = AudioPlayer.shared
     private let progress = PlaybackProgressStore()
+
+    private var episodes: [Episode] { library.episodes }
 
     var body: some View {
         NavigationStack {
@@ -31,7 +33,9 @@ struct ListenView: View {
                 }
             }
             .navigationTitle("Listen")
+            .refreshable { await library.refresh() }
         }
+        .task { await library.refresh() }
     }
 
     /// The live position for the loaded episode, the saved one otherwise.
