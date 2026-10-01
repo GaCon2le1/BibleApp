@@ -18,6 +18,8 @@ final class AudioPlayer {
     /// The transcript line being spoken, for the player and lyrics card.
     private(set) var currentLine: String?
     private(set) var hasTranscript = false
+    /// True while the player is waiting for data to play.
+    private(set) var isBuffering = false
     var alertMessage: String?
 
     @ObservationIgnored private let player = AVPlayer()
@@ -29,6 +31,7 @@ final class AudioPlayer {
     @ObservationIgnored private var transcriptTask: Task<Void, Never>?
     @ObservationIgnored private var isStreaming = false
     @ObservationIgnored private var statusObservation: NSKeyValueObservation?
+    @ObservationIgnored private var timeControlObservation: NSKeyValueObservation?
     @ObservationIgnored private var lastSavedElapsed: Double = 0
     @ObservationIgnored private var didConfigureSession = false
     @ObservationIgnored private var resumeAfterInterruption = false
@@ -39,6 +42,10 @@ final class AudioPlayer {
         player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.25, preferredTimescale: 600),
                                        queue: .main) { [weak self] time in
             MainActor.assumeIsolated { self?.tick(time.seconds) }
+        }
+        timeControlObservation = player.observe(\.timeControlStatus, options: [.new]) { player, _ in
+            let waiting = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
+            Task { @MainActor in AudioPlayer.shared.isBuffering = waiting }
         }
     }
 

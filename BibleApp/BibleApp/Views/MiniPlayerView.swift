@@ -27,10 +27,16 @@ struct MiniPlayerView: View {
             Button {
                 audio.togglePlayPause()
             } label: {
-                Image(systemName: audio.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.title3)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                Group {
+                    if audio.isPlaying && audio.isBuffering {
+                        ProgressView()
+                    } else {
+                        Image(systemName: audio.isPlaying ? "pause.fill" : "play.fill")
+                            .font(.title3)
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
             }
             .accessibilityLabel(audio.isPlaying ? "Pause" : "Play")
         }
