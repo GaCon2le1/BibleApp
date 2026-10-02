@@ -10,7 +10,10 @@ It needs numpy, soundfile and onnxruntime, which the Supertonic checkout's
 virtualenv has, so run it with that Python:
 
     ~/Desktop/Supertonic/py/.venv/bin/python tools/synthesize_episode.py \\
-        docs/audio-scripts/forgiveness-en.txt
+        BibleApp/docs/audio-scripts/forgiveness-en.txt
+
+(from the repo root; from the Xcode project dir use ../tools/ and drop the
+BibleApp/ prefix)
 
 The result is encoded for the app (mono AAC, 64 kbps) next to the script. Then
 run tools/transcribe_audio.py on it for the karaoke transcript.
