@@ -1,0 +1,201 @@
+<title>Kinh Thánh: Thị Trường và Đề Xuất</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one short reading column in 3 parts (Thị trường → Đề xuất → Research tiếp). Same palette as the other Bible research pages */
+:root{
+  --bg:#EAE6DA; --surface:#F5F2E8; --surface-2:#FFFFFF; --border:#D9D0BC;
+  --text:#221E17; --text-muted:#6E6656;
+  --accent:#93642A; --accent-strong:#7A4F1F; --accent-soft:#EADCB8;
+  --ok:#43563E; --ok-soft:#DEE5D6;
+  --warn:#A23B22; --warn-soft:#F1DCD3;
+  --mid:#8A6A12; --mid-soft:#F2E7C4;
+  --f-display:'Newsreader', Georgia, serif;
+  --f-body:'Public Sans', system-ui, sans-serif;
+  --f-mono:'IBM Plex Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15120D; --surface:#1C1811; --surface-2:#221D15; --border:#3A3324;
+    --text:#EAE4D6; --text-muted:#A99F8A;
+    --accent:#CD9C55; --accent-strong:#E0B06A; --accent-soft:rgba(205,156,85,0.16);
+    --ok:#8CA684; --ok-soft:rgba(140,166,132,0.14);
+    --warn:#E08A70; --warn-soft:rgba(224,138,112,0.14);
+    --mid:#D8B860; --mid-soft:rgba(216,184,96,0.14);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15120D; --surface:#1C1811; --surface-2:#221D15; --border:#3A3324;
+  --text:#EAE4D6; --text-muted:#A99F8A;
+  --accent:#CD9C55; --accent-strong:#E0B06A; --accent-soft:rgba(205,156,85,0.16);
+  --ok:#8CA684; --ok-soft:rgba(140,166,132,0.14);
+  --warn:#E08A70; --warn-soft:rgba(224,138,112,0.14);
+  --mid:#D8B860; --mid-soft:rgba(216,184,96,0.14);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-body);line-height:1.65;font-size:15px;
+  padding-block:48px;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+a{color:var(--accent-strong)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header{margin-bottom:44px}
+header h1{font-size:clamp(1.9rem,6vw,2.5rem);font-weight:600;margin-top:8px;line-height:1.2}
+header p{color:var(--text-muted);margin:10px 0 0;max-width:62ch}
+.part{margin-bottom:56px}
+.part-label{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--text);padding-bottom:8px;margin-bottom:22px}
+.part-label span{font-family:var(--f-mono);font-size:.75rem;color:var(--accent);letter-spacing:.08em}
+.part-label h2{font-size:1.6rem;font-weight:600}
+h3.sub{font-size:1.15rem;font-weight:600;margin:28px 0 10px}
+
+.facts{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.facts li{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);align-items:baseline}
+.facts .n{font-family:var(--f-display);font-size:1.5rem;font-weight:600;color:var(--accent-strong);font-variant-numeric:tabular-nums;line-height:1.1}
+.facts p{margin:0;font-size:.93rem}
+
+.buckets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bucket{border-radius:10px;padding:16px;min-width:0}
+.bucket h4{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px;font-weight:600}
+.bucket .why{font-size:.8rem;margin:0 0 10px;opacity:.85}
+.bucket ul{margin:0;padding-left:16px;font-size:.88rem}
+.b-no{background:var(--warn-soft)} .b-no h4{color:var(--warn)}
+.b-crowd{background:var(--mid-soft)} .b-crowd h4{color:var(--mid)}
+.b-open{background:var(--ok-soft)} .b-open h4{color:var(--ok)}
+
+.pick{background:var(--surface-2);border:2px solid var(--accent);border-radius:12px;padding:24px}
+.pick .lbl{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.pick h3{font-size:1.4rem;font-weight:600;margin:4px 0 8px}
+.pick p{margin:0 0 12px;max-width:62ch}
+.pick ul{margin:0;padding-left:18px;font-size:.92rem}
+
+.platforms{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.pf{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:20px;min-width:0}
+.pf h3{font-size:1.3rem;font-weight:600}
+.pf .one{font-family:var(--f-display);font-style:italic;color:var(--accent-strong);margin:2px 0 14px}
+.kv{display:flex;flex-direction:column;gap:12px}
+.kv div h4{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:0 0 3px;font-weight:600}
+.kv div p{margin:0;font-size:.9rem}
+.chk{font-family:var(--f-mono);font-size:.64rem;color:var(--mid);background:var(--mid-soft);padding:1px 5px;border-radius:3px;white-space:nowrap}
+
+.skip{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.skip li{padding:10px 14px;border-left:3px solid var(--warn);background:var(--surface);font-size:.9rem}
+.skip b{font-weight:600}
+
+.todo{list-style:none;padding:0;margin:0;counter-reset:t;display:flex;flex-direction:column}
+.todo li{counter-increment:t;display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);font-size:.92rem}
+.todo li::before{content:counter(t);font-family:var(--f-display);font-weight:600;font-size:1.2rem;color:var(--accent)}
+.todo small{display:block;color:var(--text-muted);font-size:.8rem}
+.note{font-size:.8rem;color:var(--text-muted);margin-top:14px}
+footer{border-top:1px solid var(--border);padding-top:16px;font-size:.82rem;color:var(--text-muted)}
+footer ul{margin:6px 0 0;padding-left:18px}
+@media (max-width:640px){
+  .buckets,.platforms{grid-template-columns:1fr}
+  .facts li{grid-template-columns:1fr;gap:2px}
+}
+.res{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.res li{padding:14px 0;border-bottom:1px solid var(--border);font-size:.92rem}
+.res .q{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.res .a{margin:4px 0 0}
+.tag{font-family:var(--f-mono);font-size:.64rem;padding:1px 6px;border-radius:3px;white-space:nowrap;margin-left:6px}
+.t-no{color:var(--warn);background:var(--warn-soft)} .t-ok{color:var(--ok);background:var(--ok-soft)} .t-mid{color:var(--mid);background:var(--mid-soft)}
+.alt{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+.alt .lbl{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.alt h3{font-size:1.2rem;font-weight:600;margin:4px 0 8px}
+.alt p{margin:0 0 10px;max-width:62ch}
+.alt ul{margin:0;padding-left:18px;font-size:.9rem}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Bản tóm tắt · cập nhật 02/12/2026</div>
+  <h1>Thị trường app Kinh Thánh và đề xuất sản phẩm</h1>
+  <p>Bản 15/11 đề xuất hướng “đồng hành qua giai đoạn khó”. Sau khi research thêm, hướng đó không có người tìm trên store nên đề xuất đổi sang hai hướng triển khai bên dưới.</p>
+</header>
+
+<section class="part">
+  <div class="part-label"><span>PHẦN 1</span><h2>Thị trường</h2></div>
+
+  <ul class="facts">
+    <li><div class="n">13.9M</div><p><b>YouVersion chiếm phần đọc Kinh Thánh, hoàn toàn miễn phí.</b> Không ai cạnh tranh được bằng bản dịch hay kế hoạch đọc.</p></li>
+    <li><div class="n">#1</div><p><b>Bible Chat đứng đầu doanh thu</b> nhờ gom mọi tính năng: AI, devotional, widget, cộng đồng, và giờ cả feed vuốt.</p></li>
+    <li><div class="n">9/10</div><p><b>App trả phí bị chê vì giá.</b> Trừ tiền sau trial, gói tuần, khó huỷ. Người dùng gọi là “scam”, “tham lam”.</p></li>
+    <li><div class="n">0–18</div><p><b>Số đánh giá của khoảng 10 app tang chế/lo âu Cơ Đốc ra mắt 2025–2026</b> (Held, Refuge, Anchord, Eden, Selah, Murido…). Nhiều người đã thử, chưa ai có người dùng.</p></li>
+    <li><div class="n">8+</div><p><b>App chặn app Kinh Thánh trên iOS</b> hiện ngay khi gõ “bible app b”. Trên Android mới thấy một app là FaithLocked.</p></li>
+  </ul>
+
+  <h3 class="sub">9 phân khúc, chia làm 3 nhóm</h3>
+  <div class="buckets">
+    <div class="bucket b-no"><h4>Đừng vào</h4><p class="why">Đã có người thắng, bão hoà hoặc không có người tìm</p>
+      <ul><li>Nền tảng đọc</li><li>AI hỏi đáp</li><li>Video Kinh Thánh</li><li>Giai đoạn khó làm định vị chính</li><li>Chặn app trên iOS</li></ul></div>
+    <div class="bucket b-crowd"><h4>Đông nhưng có tiền</h4><p class="why">Cơ chế đã chứng minh, phải có góc khác</p>
+      <ul><li>Widget màn khoá</li><li>Ghi chú bài giảng</li><li>Học sâu (ngách)</li></ul></div>
+    <div class="bucket b-open"><h4>Còn chỗ</h4><p class="why">Chưa có app chuyên biệt mạnh</p>
+      <ul><li>Chặn app trên Android</li><li>Cầu nguyện audio cho Tin Lành <span class="chk">chưa đo</span></li></ul></div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="part-label"><span>PHẦN 2</span><h2>Kết quả research thêm</h2></div>
+  <ul class="res">
+    <li><div class="q">Lượng tìm kiếm “giai đoạn khó”<span class="tag t-no">bỏ hướng</span></div>
+      <p class="a">Gợi ý tìm kiếm App Store Mỹ không có “bible grief”, “bible anxiety”, “bible loneliness”. Trong khi “bible widget”, “bible verse lock screen”, “bible verse widget” đứng đầu gợi ý. Đúng điều kiện đặt ra hôm 15/11 nên bỏ làm định vị chính, chỉ giữ làm nội dung.</p></li>
+    <li><div class="q">Quét app grief Cơ Đốc<span class="tag t-no">không có lực kéo</span></div>
+      <p class="a">Khoảng 10 app mới đều 0–18 đánh giá. Cả app tang chế không tôn giáo mạnh nhất (Empathy) cũng chỉ 1.4K. Mảng lo âu Cơ Đốc đã có Abide 122K và Hallow 386K.</p></li>
+    <li><div class="q">Bản quyền bản dịch<span class="tag t-ok">đã có lời giải</span></div>
+      <p class="a">Dùng BSB (public domain từ 30/04/2023, nhà xuất bản khuyến khích app dùng) cùng KJV và WEB, miễn phí và offline được. NIV cấm lưu offline trong app, ESV phải xin Crossway, YouVersion Platform chưa rõ cho thương mại nên không phụ thuộc.</p></li>
+    <li><div class="q">Chặn app trên Google Play<span class="tag t-ok">còn trống</span></div>
+      <p class="a">iOS đã kín: Bible Mode 13K, BibleScroll 11.7K, Pray Screen Time 9.8K và nhiều app mới. Android mới thấy FaithLocked, mở khoá bằng cầu nguyện, chưa ai bắt đọc Kinh Thánh trước. Play hạn chế AccessibilityService cho app không phục vụ người khuyết tật, nên dùng UsageStats + lớp phủ màn hình.</p></li>
+    <li><div class="q">Doanh thu ước tính<span class="tag t-mid">chưa đo</span></div>
+      <p class="a">Cần Sensor Tower hoặc AppMagic. Tạm dùng số đánh giá để so độ lớn.</p></li>
+  </ul>
+</section>
+
+<section class="part">
+  <div class="part-label"><span>PHẦN 3</span><h2>Hai hướng triển khai</h2></div>
+
+  <div class="pick">
+    <div class="lbl">Hướng A · đề xuất</div>
+    <h3>Android: đọc trước khi lướt</h3>
+    <p>Đọc xong đoạn Kinh Thánh hôm nay mới mở được mạng xã hội. Đây là khoảng trống duy nhất tìm được trên store.</p>
+    <ul>
+      <li>Kiếm tiền: miễn phí có quảng cáo nhẹ + gói bỏ quảng cáo/trọn đời, giá theo từng nước</li>
+      <li>Hợp kinh nghiệm Android/Flutter và mô hình quảng cáo + IAP đang chạy</li>
+      <li>Bước đầu: 1 tuần thử kỹ thuật UsageStats + lớp phủ trên Xiaomi/Oppo, rồi mới làm UI <span class="chk">cần kiểm tra</span></li>
+    </ul>
+  </div>
+
+  <div class="alt">
+    <div class="lbl">Hướng B</div>
+    <h3>iOS: widget câu Kinh Thánh</h3>
+    <p>Từ khoá có người tìm. Nội dung “giai đoạn khó” làm thành gói theo mùa, bán gói năm giá công bằng.</p>
+    <ul>
+      <li>Trải nghiệm chính: widget màn khoá + StandBy, bấm để đánh dấu đã đọc</li>
+      <li>Rủi ro: phải cạnh tranh với Bible Widgets 133K và Bible Chat 379K đánh giá</li>
+    </ul>
+  </div>
+  <p class="note">Hai hướng dùng chung phần nội dung: bản BSB và các hành trình đọc.</p>
+
+  <h3 class="sub">Không nên làm lúc này</h3>
+  <ul class="skip">
+    <li><b>App đọc tổng hợp.</b> Cạnh tranh với YouVersion miễn phí.</li>
+    <li><b>AI chat làm lõi.</b> Bão hoà, tốn chi phí API, người dùng nghi ngờ.</li>
+    <li><b>Video Kinh Thánh AI.</b> Review xấu nhất ngành, tốn tiền sản xuất.</li>
+    <li><b>App tang chế/lo âu riêng.</b> Không có người tìm, các app mới đều không lên được.</li>
+  </ul>
+</section>
+
+<footer>
+  Số liệu App Store US ngày 15/11 và 01/12/2026. Mục ghi <span class="chk">chưa đo</span> / <span class="chk">cần kiểm tra</span> là chưa xác minh.
+  <ul>
+    <li><a href="https://berean.bible/licensing.htm" target="_blank" rel="noopener">Berean – Free Licensing</a></li>
+    <li><a href="https://www.crossway.org/permissions/" target="_blank" rel="noopener">Crossway – ESV permissions</a></li>
+    <li><a href="https://api.bible/faq" target="_blank" rel="noopener">API.Bible FAQ</a></li>
+    <li><a href="https://developers.google.com/android/play-protect/warning-dev-guidance" target="_blank" rel="noopener">Play Protect developer guidance</a></li>
+    <li><a href="https://claude.ai/artifact/UYkBgV8ZoZq1EwWubmomg7" target="_blank" rel="noopener">Bản đồ phân khúc (chi tiết 9 phân khúc)</a></li>
+    <li><a href="https://claude.ai/artifact/KLcbe5NzNuKQWtrSmYBWWg" target="_blank" rel="noopener">Toàn cảnh app Kinh Thánh (số liệu từng đối thủ)</a></li>
+  </ul>
+</footer>
+</div>

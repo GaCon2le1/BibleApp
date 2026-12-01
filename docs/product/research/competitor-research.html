@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toàn Cảnh App Kinh Thánh</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root{
+    --bg:#EAE6DA; --surface:#F5F2E8; --surface-2:#FFFFFF; --border:#D9D0BC;
+    --text:#221E17; --text-muted:#6E6656;
+    --accent:#93642A; --accent-strong:#7A4F1F; --accent-soft:#EADCB8;
+    --accent-2:#43563E; --accent-2-soft:#DEE5D6;
+    --warn:#A23B22; --warn-soft:#F1DCD3;
+    --shadow: 0 1px 2px rgba(40,30,10,0.06);
+    --shadow-md: 0 6px 20px rgba(40,30,10,0.09);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#15120D; --surface:#1C1811; --surface-2:#221D15; --border:#3A3324;
+      --text:#EAE4D6; --text-muted:#A99F8A;
+      --accent:#CD9C55; --accent-strong:#E0B06A; --accent-soft:rgba(205,156,85,0.16);
+      --accent-2:#8CA684; --accent-2-soft:rgba(140,166,132,0.14);
+      --warn:#E08A70; --warn-soft:rgba(224,138,112,0.14);
+      --shadow: 0 1px 2px rgba(0,0,0,0.4); --shadow-md: 0 10px 28px rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15120D; --surface:#1C1811; --surface-2:#221D15; --border:#3A3324;
+    --text:#EAE4D6; --text-muted:#A99F8A;
+    --accent:#CD9C55; --accent-strong:#E0B06A; --accent-soft:rgba(205,156,85,0.16);
+    --accent-2:#8CA684; --accent-2-soft:rgba(140,166,132,0.14);
+    --warn:#E08A70; --warn-soft:rgba(224,138,112,0.14);
+    --shadow: 0 1px 2px rgba(0,0,0,0.4); --shadow-md: 0 10px 28px rgba(0,0,0,0.45);
+  }
+
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Public Sans', system-ui, sans-serif;
+    padding-block:56px;
+    padding-left:max(16px, calc((100% - 920px)/2));
+    padding-right:max(16px, calc((100% - 920px)/2));
+    line-height:1.6;
+  }
+  .wrap{ max-width:920px; margin:0 auto; }
+  a{ color:var(--accent-strong); }
+  a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  h1,h2,h3{ font-family:'Newsreader', Georgia, serif; text-wrap:balance; margin:0; }
+  .eyebrow{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); }
+
+  header.top{ margin-bottom:44px; }
+  header.top h1{ font-size:clamp(1.9rem, 5vw, 2.4rem); font-weight:600; margin-top:10px; }
+  header.top .sub{ font-family:'Newsreader', serif; font-style:italic; color:var(--text-muted); font-size:1.15rem; margin-top:10px; max-width:64ch; }
+  header.top .meta{ margin-top:20px; font-size:0.85rem; color:var(--text-muted); border-top:1px solid var(--border); padding-top:16px; }
+
+  section{ margin-bottom:56px; }
+  section > h2{ font-size:1.5rem; font-weight:600; margin-bottom:6px; }
+  section > .lede{ color:var(--text-muted); max-width:70ch; margin-bottom:24px; font-size:0.95rem; }
+
+  .shifts{ list-style:none; padding:0; margin:0; counter-reset:s; display:flex; flex-direction:column; gap:14px; }
+  .shifts li{ counter-increment:s; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:16px 20px 16px 56px; position:relative; box-shadow:var(--shadow); }
+  .shifts li::before{ content:counter(s); position:absolute; left:18px; top:14px; font-family:'Newsreader', serif; font-size:1.5rem; font-weight:600; color:var(--accent); }
+  .shifts b{ display:block; font-family:'Newsreader', serif; font-size:1.08rem; margin-bottom:2px; }
+  .shifts p{ margin:0; font-size:0.9rem; color:var(--text-muted); }
+
+  .table-scroll{ overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); box-shadow:var(--shadow); }
+  table{ border-collapse:collapse; width:100%; min-width:760px; font-size:0.88rem; }
+  thead th{ text-align:left; font-family:'IBM Plex Mono', monospace; font-size:0.7rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-muted); padding:12px 14px; border-bottom:1px solid var(--border); white-space:nowrap; background:var(--surface-2); }
+  tbody td{ padding:14px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:var(--accent-soft); }
+  .app-name{ font-family:'Newsreader', serif; font-weight:600; font-size:1rem; }
+  .app-dev{ color:var(--text-muted); font-size:0.78rem; display:block; margin-top:1px; }
+  td.num, th.num{ text-align:right; font-variant-numeric:tabular-nums; font-family:'IBM Plex Mono', monospace; }
+  .up{ color:var(--accent-2); font-weight:600; }
+  .flat{ color:var(--text-muted); }
+  .tag{ display:inline-block; margin-top:4px; font-family:'IBM Plex Mono', monospace; font-size:0.65rem; letter-spacing:0.05em; text-transform:uppercase; padding:2px 6px; border-radius:4px; vertical-align:middle; }
+  .tag.lead{ color:var(--accent-2); background:var(--accent-2-soft); }
+  .tag.hot{ color:var(--warn); background:var(--warn-soft); }
+
+  .meter{ display:flex; align-items:center; gap:10px; justify-content:flex-end; }
+  .meter .track{ width:90px; height:8px; border-radius:4px; background:var(--accent-2-soft); overflow:hidden; }
+  .meter .fill{ height:100%; background:var(--warn); }
+  .meter .v{ min-width:2.6em; text-align:right; }
+
+  .profile{ background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:28px 28px 24px; box-shadow:var(--shadow); margin-bottom:20px; }
+  .profile.leader{ border-color:var(--accent); box-shadow:var(--shadow-md); }
+  .profile-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:18px; }
+  .profile-head h3{ font-size:1.35rem; font-weight:600; }
+  .profile-head .dev{ color:var(--text-muted); font-size:0.85rem; margin-top:2px; }
+  .profile-head .hook{ font-family:'Newsreader', serif; font-style:italic; color:var(--accent-strong); font-size:1rem; margin-top:6px; }
+  .stat-block{ text-align:right; font-family:'IBM Plex Mono', monospace; font-size:0.8rem; color:var(--text-muted); white-space:nowrap; }
+  .stat-block .big{ font-size:1.1rem; color:var(--text); font-weight:600; }
+
+  .changed{ background:var(--accent-soft); border-radius:8px; padding:12px 16px; margin-bottom:18px; font-size:0.88rem; }
+  .changed .lbl{ font-family:'IBM Plex Mono', monospace; font-size:0.66rem; letter-spacing:0.09em; text-transform:uppercase; color:var(--accent-strong); display:block; margin-bottom:4px; }
+
+  .profile-body{ display:grid; grid-template-columns:1.3fr 1fr; gap:28px; }
+  .col h4{ font-family:'IBM Plex Mono', monospace; font-size:0.7rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin:0 0 10px; }
+  .feature-list{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:7px; }
+  .feature-list li{ font-size:0.9rem; padding-left:16px; position:relative; }
+  .feature-list li::before{ content:''; position:absolute; left:0; top:0.55em; width:6px; height:6px; border-radius:1px; background:var(--accent); transform:rotate(45deg); }
+
+  .price-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+  .chip{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; padding:4px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent-strong); }
+  .chip.free{ background:var(--accent-2-soft); color:var(--accent-2); }
+  .sentiment{ margin-top:16px; padding-top:14px; border-top:1px dashed var(--border); font-size:0.85rem; color:var(--text-muted); }
+  .sentiment b{ color:var(--text); font-weight:600; }
+
+  .jtbd{ margin-top:20px; margin-left:-28px; margin-right:-28px; padding:18px 28px 20px; background:var(--accent-2-soft); border-top:1px solid var(--border); border-radius:0 0 11px 11px; }
+  .jtbd-eyebrow{ font-family:'IBM Plex Mono', monospace; font-size:0.66rem; letter-spacing:0.09em; text-transform:uppercase; color:var(--accent-2); margin-bottom:12px; }
+  .jtbd-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .jtbd-grid h5{ font-family:'IBM Plex Mono', monospace; font-size:0.64rem; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-muted); margin:0 0 6px; }
+  .jtbd-grid p{ font-size:0.86rem; margin:0; }
+
+  .cluster{ background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:20px; box-shadow:var(--shadow); }
+  .cluster h3{ font-size:1.25rem; font-weight:600; }
+  .cluster .why{ color:var(--text-muted); font-size:0.9rem; margin:6px 0 16px; max-width:70ch; }
+  .cluster .why:last-child{ margin-bottom:0; }
+  .mini{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:12px; }
+  .mini > div{ border:1px solid var(--border); border-radius:8px; padding:14px; background:var(--surface); }
+  .mini .n{ font-family:'Newsreader', serif; font-weight:600; font-size:1rem; }
+  .mini .s{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--text-muted); margin:2px 0 8px; }
+  .mini p{ margin:0; font-size:0.85rem; }
+
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .synth-card{ background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .synth-card h4{ font-family:'Newsreader', serif; font-size:1.1rem; font-weight:600; margin:0 0 8px; }
+  .synth-card p{ font-size:0.88rem; color:var(--text-muted); margin:0; }
+  .synth-card.opportunity{ border-color:var(--accent-2); background:var(--accent-2-soft); }
+  .synth-card.opportunity h4{ color:var(--accent-2); }
+  .synth-card.opportunity p{ color:var(--text); opacity:0.88; }
+  .synth-card.risk{ border-color:var(--warn); background:var(--warn-soft); }
+  .synth-card.risk h4{ color:var(--warn); }
+  .synth-card.risk p{ color:var(--text); opacity:0.88; }
+
+  .note{ font-size:0.8rem; color:var(--text-muted); margin-top:10px; max-width:75ch; }
+  footer{ color:var(--text-muted); font-size:0.78rem; border-top:1px solid var(--border); padding-top:18px; }
+  footer ul{ padding-left:18px; margin:8px 0 0; }
+
+  @media (max-width:640px){
+    .profile-body, .jtbd-grid, .grid-2{ grid-template-columns:1fr; }
+    .stat-block{ text-align:left; }
+    .profile{ padding:22px 18px 18px; }
+    .jtbd{ margin-left:-18px; margin-right:-18px; padding-left:18px; padding-right:18px; }
+    .cluster{ padding:18px; }
+    .shifts li{ padding-left:46px; }
+    .shifts li::before{ left:14px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Nghiên cứu đối thủ — cập nhật 15/11/2026 · bản trước 13/09/2026</div>
+    <h1>Toàn Cảnh App Kinh Thánh</h1>
+    <div class="sub">Sáu app cũ được đo lại bằng số liệu App Store live, cộng thêm một làn sóng app mới đã chen vào top chart chỉ trong hai tháng — và điều đó nói gì cho một sản phẩm sắp được xây.</div>
+    <div class="meta">Số liệu rating, chart và giá IAP lấy trực tiếp từ App Store US ngày 15/11/2026 (iTunes Lookup API, RSS top chart theo danh mục, trang sản phẩm). Tỉ lệ review tiêu cực tính trên 100 review mới nhất của mỗi app. So sánh với bản 13/09 dùng các con số đã ghi trong bản đó.</div>
+  </header>
+
+  <section>
+    <h2>Hai tháng qua, điều gì đã thay đổi</h2>
+    <p class="lede">Năm điểm quan trọng nhất, xếp theo mức ảnh hưởng tới quyết định sản phẩm.</p>
+    <ol class="shifts">
+      <li><b>Một làn sóng "xem Kinh Thánh" nổi lên rất nhanh</b><p>Video ngắn kiểu phim cho từng câu chuyện Kinh Thánh. BibleWatch (ra 05/2026) đã có 15K rating, đứng #8 Sách miễn phí. Bible Shorts (ra 30/07/2026) đứng #4 Tham khảo miễn phí. Cùng nhóm còn Sacred Shorts, Faithe và Bible Bff. Đây cũng là nhóm có tỉ lệ review tiêu cực cao nhất trong bản nghiên cứu.</p></li>
+      <li><b>Nỗi đau "doomscroll" giờ đã có ba app cùng nhắm vào</b><p>Scroll The Bible tăng nhanh nhất nhóm cũ (+47% rating, vẫn #1 Sách). Thêm BibleScroll (ra 02/2026, #10 miễn phí, #11 doanh thu), app này <i>chặn</i> mạng xã hội cho tới khi bạn đọc xong đoạn hôm nay. Và Holy Minutes (ra 03/11/2026) đã vào top 100 Sách. Vấn đề "có tên gọi" này không còn là khoảng trống nữa.</p></li>
+      <li><b>Bible Chat bắt đầu sao chép định dạng của Scroll</b><p>Bản cập nhật 14/11 thêm đọc từng câu bằng cách vuốt, Focus mode, highlight từng chữ khi đọc to, và "Bạn đang cảm thấy thế nào? → mở chương phù hợp". Bible Chat vẫn #1 cả miễn phí lẫn doanh thu ở mục Tham khảo. App trả phí lớn nhất đang gom dần các định dạng mới về một chỗ.</p></li>
+      <li><b>Haven gần như đứng yên, review xấu đi rõ</b><p>Haven chỉ tăng +1% rating trong 2 tháng (149K → 150K). 43/100 review gần nhất là 1–2★, hầu hết vì bị chặn bởi paywall ngay khi mở app. Một app AI chat "mỏng" không giữ được đà.</p></li>
+      <li><b>YouVersion vẫn miễn phí, và mở nền tảng cho nhà phát triển</b><p>0/100 review gần nhất là 1–2★. CEO công khai nói AI trích sai Kinh Thánh 15–60% số lần nên không cho AI trả lời câu hỏi tâm linh. Song song đó, theo nguồn thứ ba, YouVersion mở <i>YouVersion Platform</i> miễn phí cho ministry và nhà phát triển, và có app trong ChatGPT. Cần đọc điều khoản: đây có thể là nguồn bản dịch có bản quyền cho sản phẩm mới.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Sáu app cũ: trước và sau</h2>
+    <p class="lede">Lượt rating là chỉ số gần nhất với tốc độ tăng trưởng mà ta đo được từ bên ngoài. Hạng chart lấy ở danh mục chính của từng app, kho US.</p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Ứng dụng</th>
+            <th class="num">Rating 09</th>
+            <th class="num">Rating 11</th>
+            <th class="num">Tăng</th>
+            <th>Hạng hiện tại</th>
+            <th>Giá IAP hiện tại</th>
+            <th class="num">1–2★ / 100 review mới</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="app-name">Scroll The Bible</span><span class="app-dev">JCBSN LLC (Gabriel Jacobson)</span></td>
+            <td class="num">14K</td><td class="num">20.5K</td><td class="num up">+47%</td>
+            <td>#1 Sách free · #4 doanh thu</td>
+            <td>$4.99/tháng · $19.99–39.99/năm</td>
+            <td class="num"><div class="meter"><div class="track"><div class="fill" style="width:27%"></div></div><span class="v">27</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="app-name">Bible Widgets</span><span class="app-dev">Monkey Taps</span></td>
+            <td class="num">110K</td><td class="num">128.6K</td><td class="num up">+17%</td>
+            <td>#8 Tham khảo free · #7 doanh thu</td>
+            <td>$14.99/tháng · $29.99–59.99/năm</td>
+            <td class="num"><div class="meter"><div class="track"><div class="fill" style="width:17%"></div></div><span class="v">17</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="app-name">Bible Path</span><span class="app-dev">Deep Flow Software</span></td>
+            <td class="num">42K</td><td class="num">47.7K</td><td class="num up">+13%</td>
+            <td>#12 Tham khảo free · #20 doanh thu</td>
+            <td>$4.99–14.99/tuần · $39.99 trọn đời</td>
+            <td class="num"><div class="meter"><div class="track"><div class="fill" style="width:13%"></div></div><span class="v">13</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="app-name">Bible Chat</span><span class="app-dev">Book Vitals Inc.</span></td>
+            <td class="num">362K</td><td class="num">374.5K</td><td class="num up">+3%</td>
+            <td>#1 Tham khảo free · #1 doanh thu</td>
+            <td>$2.99–6.99/tuần (4 tầng) · $12.99/tháng · $59.99/năm</td>
+            <td class="num"><div class="meter"><div class="track"><div class="fill" style="width:2%"></div></div><span class="v">2</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="app-name">Haven</span><span class="app-dev">E12 Holdings</span></td>
+            <td class="num">149K</td><td class="num">150.4K</td><td class="num flat">+1%</td>
+            <td>#20 Tham khảo free · #9 doanh thu</td>
+            <td>$4.99–14.99 (gói Unlimited)</td>
+            <td class="num"><div class="meter"><div class="track"><div class="fill" style="width:43%"></div></div><span class="v">43</span></div></td>
+          </tr>
+          <tr>
+            <td><span class="app-name">Bible</span><span class="app-dev">Life.Church (YouVersion)</span><span class="tag lead">Dẫn đầu danh mục</span></td>
+            <td class="num">~14M</td><td class="num">13.89M</td><td class="num flat">—</td>
+            <td>#3 Tham khảo free</td>
+            <td>Miễn phí, không IAP</td>
+            <td class="num"><div class="meter"><div class="track"><div class="fill" style="width:0%"></div></div><span class="v">0</span></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Bản 09 ghi YouVersion "14M" đã làm tròn nên không tính được mức tăng. Khoảng thời gian của 100 review khác nhau giữa các app: app nhiều review chỉ phủ 2–3 ngày, Haven phủ từ 08/09 tới 11/11. Bible Chat chỉ 2/100 review tiêu cực dù giá cao, có thể nhờ thời điểm hỏi rating trong app; đây là suy luận, chưa kiểm chứng.</p>
+  </section>
+
+  <section>
+    <h2>Làn sóng mới trong top chart</h2>
+    <p class="lede">Các app dưới đây không có trong bản 09 nhưng giờ đã nằm trong top 100 Tham khảo hoặc Sách (US). Gom theo cơ chế cốt lõi, không theo tên.</p>
+
+    <div class="cluster">
+      <h3>Xem Kinh Thánh: video ngắn kiểu phim <span class="tag hot">Tăng nhanh nhất</span></h3>
+      <p class="why">Thông điệp chung: "đừng chỉ đọc, hãy xem", tức là coi văn bản Kinh Thánh là rào cản. BibleWatch viết thẳng: "Hầu hết app Kinh Thánh đưa bạn một bức tường chữ và hy vọng bạn tạo được thói quen." Báo chí (NPR, 404 Media) đã đưa tin về tranh cãi quanh video Kinh Thánh làm bằng AI. Trang App Store của các app này không ghi rõ video có làm bằng AI hay không.</p>
+      <div class="mini">
+        <div><div class="n">BibleWatch</div><div class="s">ra 05/2026 · 15.0K rating · #8 Sách free / #12 doanh thu</div><p>Tập phim ngắn bám theo văn bản Kinh Thánh, streak. $4.99–12.99/tháng, $29.99–89.99/năm. 21/100 review gần nhất là 1–2★, chủ yếu về chuyện "không miễn phí" và không có hỗ trợ.</p></div>
+        <div><div class="n">Bible Shorts: Watch &amp; Study</div><div class="s">ra 30/07/2026 · 4.6K · #4 Tham khảo free / #14 doanh thu</div><p>Video + đọc + devotional + AI chat. Tuần $9.99–14.99. <b>74/100</b> review gần nhất là 1–2★, cao nhất bản nghiên cứu. Có review than bị tính "$40/tháng".</p></div>
+        <div><div class="n">Sacred Shorts</div><div class="s">ra 02/2026 · 9.6K · #55 free / #39 doanh thu</div><p>Phim ngắn, ra tập mới hằng tuần, kèm Study Bible. Tuần $4.99.</p></div>
+        <div><div class="n">Faithe</div><div class="s">ra 12/2024 · 10.0K · #35 free / #33 doanh thu</div><p>Video theo bộ sưu tập chủ đề cộng hỏi đáp. $4.99–9.99, năm $29.99–59.99.</p></div>
+        <div><div class="n">Bible Bff</div><div class="s">ra 07/2025 · 14.8K · #66 free / #36 doanh thu</div><p>Audio kể chuyện Kinh Thánh bằng giọng người thật, nhấn mạnh "không dùng giọng AI". Tuần $6.99–9.99, năm $59.99.</p></div>
+        <div><div class="n">HealMusic</div><div class="s">ra 05/2026 · 203 rating · #28 Sách free / #27 doanh thu</div><p>Phổ nhạc đúng nguyên văn Kinh Thánh, 4.497+ bài. Ít rating nhưng đã vào top doanh thu Sách. Tuần tới $19.99, gói cao nhất $129.99.</p></div>
+      </div>
+    </div>
+
+    <div class="cluster">
+      <h3>Đọc trước, lướt sau: chặn app</h3>
+      <p class="why">Phiên bản "cứng" của nỗi đau doomscroll mà Scroll The Bible đã khai phá: không thay thế việc lướt mà khoá việc lướt, dùng Screen Time API của iOS.</p>
+      <div class="mini">
+        <div><div class="n">BibleScroll: Christian Focus</div><div class="s">Screen Detox Inc · ra 02/2026 · 10.0K · #10 free / #11 doanh thu</div><p>Khoá mạng xã hội, game, app hẹn hò cho tới khi đọc xong đoạn hôm nay. Có gói "Donation" $39.99–99.99/năm và gói gia đình. Review xấu chủ yếu về lỗi chặn app và thiếu bản dịch (không có NIV), ít than về giá hơn các nhóm khác.</p></div>
+        <div><div class="n">Holy Minutes: Bible Scrolling</div><div class="s">ra 03/11/2026 · 20 rating · #97 Sách free</div><p>Mới 12 ngày tuổi đã vào top 100 Sách. Dấu hiệu nhóm này vẫn đang thu hút người chơi mới.</p></div>
+      </div>
+    </div>
+
+    <div class="cluster">
+      <h3>AI đồng hành và AI ghi bài giảng</h3>
+      <p class="why">AI chat tách thành hai hướng: một "người bạn" có tính cách, và một công cụ cụ thể cho buổi nhóm Chủ nhật.</p>
+      <div class="mini">
+        <div><div class="n">Creed: Bible Chat &amp; Companion</div><div class="s">ra 08/2025 · 76.0K · #39 free / #58 doanh thu</div><p>Nhân vật "Lenny", người bạn dựa trên Kinh Thánh. Tăng rất nhanh (76K rating trong 15 tháng). Năm $44.99–69.99. 19/100 review tiêu cực, chủ yếu về bị trừ tiền.</p></div>
+        <div><div class="n">Bible Note: Sermon Notes</div><div class="s">ra 04/2025 · 24.5K · #47 free / #27 doanh thu</div><p>Ghi âm bài giảng, AI tóm tắt và ghi chú. Tuần $6.99–9.99, năm $69.99. 24/100 tiêu cực ("$7/tuần là vô lý").</p></div>
+        <div><div class="n">Theovia / Vessel</div><div class="s">ra 09/2026 &amp; 08/2026 · 1.4K / 81 rating</div><p>Cùng hướng "học lại bài giảng sau Chủ nhật". Vấn đề "quên bài giảng" đã có ít nhất ba app nhắm vào.</p></div>
+      </div>
+    </div>
+
+    <div class="cluster">
+      <h3>Công giáo: phân khúc kiếm tiền tốt</h3>
+      <p class="why">Không mới nhưng bản 09 chưa đưa vào: Hallow đứng <b>#4 doanh thu</b> Tham khảo (383K rating), Ascension Catholic Bible #16 (92K), Truthly Catholic AI #29. Bible Chat cũng đã có nhánh Công giáo. Nếu chọn phân khúc, đây là nhóm có người trả tiền rõ ràng.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Hồ sơ từng app (nhóm cũ)</h2>
+    <p class="lede">Phần "vấn đề, use case &amp; đối tượng" giữ nguyên từ bản 09 vì vẫn đúng. Mỗi card có thêm một dòng ghi điều đã thay đổi.</p>
+
+    <article class="profile">
+      <div class="profile-head">
+        <div>
+          <h3>Scroll The Bible</h3>
+          <div class="dev">JCBSN LLC (Gabriel Jacobson) · Sách · iOS 17+</div>
+          <div class="hook">"Swipe Through Scripture" (Lướt qua Kinh Thánh)</div>
+        </div>
+        <div class="stat-block"><span class="big">4.82★</span><br>20.540 lượt đánh giá<br>#1 Sách free · #4 doanh thu</div>
+      </div>
+      <div class="changed"><span class="lbl">Thay đổi từ 09</span>+47% rating, nhanh nhất nhóm cũ. v1.26 (23/10) thêm tiếng Tây Ban Nha. Cùng nhà phát triển ra thêm <i>Bible Word Study</i> (#67 doanh thu Sách). Review gần đây: tính năng học câu báo "temporarily unavailable", không nhắc trước khi hết trial, hỗ trợ không trả lời.</div>
+      <div class="profile-body">
+        <div class="col">
+          <h4>Tính năng</h4>
+          <ul class="feature-list">
+            <li>Feed cuộn dọc xuyên suốt cả Kinh Thánh, từng câu một</li>
+            <li>4 chế độ học: Deep Study, Ngôn ngữ gốc, Diễn giải dễ hiểu, Câu liên quan</li>
+            <li>Tìm kiếm, kế hoạch đọc hàng ngày, nhiều bản dịch, widget</li>
+            <li>Bình luận, chia sẻ, lưu câu, ghi chú</li>
+            <li>Mới: giao diện tiếng Tây Ban Nha</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Kiếm tiền</h4>
+          <div class="price-chips"><span class="chip">$4.99/tháng</span><span class="chip">$19.99–39.99/năm</span><span class="chip">trial 7 ngày</span></div>
+          <div class="sentiment"><b>27/100</b> review gần nhất là 1–2★, 22 trong số đó về tiền (bị trừ cả năm sau trial, không hoàn tiền).</div>
+        </div>
+      </div>
+      <div class="jtbd">
+        <div class="jtbd-eyebrow">Vấn đề, use case &amp; đối tượng</div>
+        <div class="jtbd-grid">
+          <div><h5>Vấn đề</h5><p>Cảm giác tội lỗi vì doomscroll, khi mở Instagram/TikTok rồi thấy hối hận sau đó.</p></div>
+          <div><h5>Dùng khi nào</h5><p>Đúng khoảnh khắc lẽ ra sẽ mở mạng xã hội: lúc rảnh tay, trước khi ngủ, vừa thức dậy.</p></div>
+          <div><h5>Dành cho ai</h5><p>Gen Z/millennial đã tự nhận thói quen lướt mạng là vấn đề và muốn một lựa chọn thay thế không tội lỗi.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile">
+      <div class="profile-head">
+        <div>
+          <h3>Bible Widgets: Verses &amp; Prayer</h3>
+          <div class="dev">Monkey Taps · Tham khảo · iOS 18+</div>
+          <div class="hook">Widget câu Kinh Thánh &amp; lời cầu nguyện</div>
+        </div>
+        <div class="stat-block"><span class="big">4.86★</span><br>128.649 lượt đánh giá<br>#8 free · #7 doanh thu</div>
+      </div>
+      <div class="changed"><span class="lbl">Thay đổi từ 09</span>+17% rating. Tụt từ #6 xuống #8 Tham khảo free. Cập nhật chủ yếu là thêm theme và nội dung. Có review than "quảng cáo $2.99/tháng rồi tháng sau bị trừ $35.99".</div>
+      <div class="profile-body">
+        <div class="col">
+          <h4>Tính năng</h4>
+          <ul class="feature-list">
+            <li>Widget màn khoá/màn chính: câu Kinh Thánh, lời cầu nguyện, trích dẫn</li>
+            <li>Nhắc nhở hàng ngày, bộ sưu tập theo chủ đề, nhiều theme</li>
+            <li>Chia sẻ 1 chạm thành ảnh mạng xã hội</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Kiếm tiền</h4>
+          <div class="price-chips"><span class="chip">$14.99/tháng</span><span class="chip">$29.99–59.99/năm</span></div>
+          <div class="sentiment"><b>17/100</b> 1–2★. Một số review gọi thẳng là "priestcraft", "kiếm tiền trên lời Chúa".</div>
+        </div>
+      </div>
+      <div class="jtbd">
+        <div class="jtbd-eyebrow">Vấn đề, use case &amp; đối tượng</div>
+        <div class="jtbd-grid">
+          <div><h5>Vấn đề</h5><p>Trong hàng trăm lần liếc điện thoại mỗi ngày, màn hình chẳng hiện điều gì ý nghĩa. Đây là vấn đề "tiếp xúc không tốn công".</p></div>
+          <div><h5>Dùng khi nào</h5><p>Gần như không mở app. Thiết lập một lần, giá trị đến thụ động.</p></div>
+          <div><h5>Dành cho ai</h5><p>Người chưa có (hoặc từng thất bại với) thói quen đọc, muốn có sự hiện diện đức tin quanh mình.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile">
+      <div class="profile-head">
+        <div>
+          <h3>Bible Chat: Daily Devotional</h3>
+          <div class="dev">Book Vitals Inc. · Tham khảo</div>
+          <div class="hook">"App đức tin #1 thế giới"</div>
+        </div>
+        <div class="stat-block"><span class="big">4.92★</span><br>374.464 lượt đánh giá<br>#1 free · #1 doanh thu</div>
+      </div>
+      <div class="changed"><span class="lbl">Thay đổi từ 09</span>Leo từ #3 lên #1 Tham khảo free. v5.1.6 (14/11) thêm chế độ đọc mới: đọc từng câu bằng cách vuốt (giống Scroll), Focus mode, highlight từng chữ khi nghe audio, chạm câu để xem giải thích/bối cảnh, và nhập cảm xúc để được mở chương phù hợp. Giá tuần giờ có 4 tầng: Standard $2.99, Premium $4.99–5.99, Elite/Ultra $6.99.</div>
+      <div class="profile-body">
+        <div class="col">
+          <h4>Tính năng</h4>
+          <ul class="feature-list">
+            <li>Devotional cá nhân hoá, AI chat giải thích đoạn văn</li>
+            <li>Cộng đồng cầu nguyện, "Panic Button" khi lo âu</li>
+            <li>Nhánh Công giáo, nội dung trẻ em, streak, widget</li>
+            <li>Mới: đọc từng câu bằng vuốt, đọc to kèm highlight, mở chương theo cảm xúc</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Kiếm tiền</h4>
+          <div class="price-chips"><span class="chip">$2.99–6.99/tuần</span><span class="chip">$12.99/tháng</span><span class="chip">$59.99/năm</span></div>
+          <div class="sentiment">Chỉ <b>2/100</b> review gần nhất là 1–2★. Đây là app trả phí duy nhất trong nhóm giữ được review sạch ở quy mô lớn.</div>
+        </div>
+      </div>
+      <div class="jtbd">
+        <div class="jtbd-eyebrow">Vấn đề, use case &amp; đối tượng</div>
+        <div class="jtbd-grid">
+          <div><h5>Vấn đề</h5><p>Một câu hỏi đời sống cụ thể ngay lúc đó, muốn câu trả lời dựa trên Kinh Thánh mà không sợ bị phán xét.</p></div>
+          <div><h5>Dùng khi nào</h5><p>Khoảnh khắc gắn với một quyết định hay cảm xúc, cộng khung devotional cố định.</p></div>
+          <div><h5>Dành cho ai</h5><p>Cơ Đốc phổ thông rộng muốn có cấu trúc hàng ngày, cộng nhóm Công giáo.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile">
+      <div class="profile-head">
+        <div>
+          <h3>Haven — Bible Chat</h3>
+          <div class="dev">E12 Holdings · Tham khảo</div>
+          <div class="hook">"Step Into the Living Word!"</div>
+        </div>
+        <div class="stat-block"><span class="big">4.88★</span><br>150.416 lượt đánh giá<br>#20 free · #9 doanh thu</div>
+      </div>
+      <div class="changed"><span class="lbl">Thay đổi từ 09</span>Gần như đứng yên (+1% rating). Release note chỉ ghi "bug fixes". Vẫn #9 doanh thu nên đang sống bằng người dùng cũ. 43/100 review gần nhất là 1–2★, đa số vì không làm được gì nếu chưa trả tiền: "Tôi chỉ muốn mở app xem câu Kinh Thánh mà lần nào cũng bị đưa tới màn thanh toán."</div>
+      <div class="profile-body">
+        <div class="col">
+          <h4>Tính năng</h4>
+          <ul class="feature-list">
+            <li>Câu Kinh Thánh, devotional hàng ngày</li>
+            <li>AI trò chuyện "hỏi Haven bất cứ điều gì"</li>
+            <li>Tài nguyên cầu nguyện, streak</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Kiếm tiền</h4>
+          <div class="price-chips"><span class="chip">$4.99–14.99 gói Unlimited</span><span class="chip">trial bắt buộc</span></div>
+          <div class="sentiment">Có review mới gọi AI là "AI Idolatry", đúng gánh nặng niềm tin đã nêu ở bản 09.</div>
+        </div>
+      </div>
+      <div class="jtbd">
+        <div class="jtbd-eyebrow">Vấn đề, use case &amp; đối tượng</div>
+        <div class="jtbd-grid">
+          <div><h5>Vấn đề</h5><p>Tự đọc Kinh Thánh mà không hiểu bối cảnh, thấy văn bản quá "đáng sợ".</p></div>
+          <div><h5>Dùng khi nào</h5><p>Lúc muốn hỏi một câu thay vì Google.</p></div>
+          <div><h5>Dành cho ai</h5><p>Người chưa có thói quen học Kinh Thánh, cần điểm khởi đầu ít tốn công.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile">
+      <div class="profile-head">
+        <div>
+          <h3>Bible Path: Widgets &amp; Stories</h3>
+          <div class="dev">Deep Flow Software Services · Tham khảo</div>
+          <div class="hook">Đổi tên từ "Prayers &amp; Widgets" thành "Widgets &amp; Stories"</div>
+        </div>
+        <div class="stat-block"><span class="big">4.77★</span><br>47.664 lượt đánh giá<br>#12 free · #20 doanh thu</div>
+      </div>
+      <div class="changed"><span class="lbl">Thay đổi từ 09</span>+13% rating, lên từ #17 tới #12 Tham khảo free. Đổi subtitle sang "Stories", tức là bám theo làn sóng kể chuyện/video. Review tiêu cực vẫn là "bị trừ $9.99/tuần mà không biết", kể cả bằng tiếng Tây Ban Nha và tiếng Nga.</div>
+      <div class="profile-body">
+        <div class="col">
+          <h4>Tính năng</h4>
+          <ul class="feature-list">
+            <li>Widget làm mới mỗi giờ, hoạt hình Kinh Thánh</li>
+            <li>Chat, Audio Bible, suy ngẫm cá nhân hoá</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Kiếm tiền</h4>
+          <div class="price-chips"><span class="chip">$4.99–14.99/tuần</span><span class="chip">$39.99 trọn đời</span></div>
+          <div class="sentiment"><b>13/100</b> 1–2★, từ "scam" xuất hiện nhiều nhất.</div>
+        </div>
+      </div>
+      <div class="jtbd">
+        <div class="jtbd-eyebrow">Vấn đề, use case &amp; đối tượng</div>
+        <div class="jtbd-grid">
+          <div><h5>Vấn đề</h5><p>Không có vấn đề gốc được ghi nhận. Đây là sản phẩm mẫu dựa vào cơ chế subscription.</p></div>
+          <div><h5>Dùng khi nào</h5><p>Nghi thức "4 trong 1" từ sáng tới tối.</p></div>
+          <div><h5>Dành cho ai</h5><p>Người Cơ Đốc đã nguội lạnh, muốn cảm giác "gần đức tin" ít tốn công.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="profile leader">
+      <div class="profile-head">
+        <div>
+          <h3>Bible <span class="tag lead">Dẫn đầu danh mục</span></h3>
+          <div class="dev">Life.Church (YouVersion) · Tham khảo</div>
+          <div class="hook">700 triệu+ lượt tải, hoàn toàn miễn phí</div>
+        </div>
+        <div class="stat-block"><span class="big">4.91★</span><br>13.890.115 lượt đánh giá<br>#3 Tham khảo free</div>
+      </div>
+      <div class="changed"><span class="lbl">Thay đổi từ 09</span>Tụt từ #2 xuống #3 free vì Bible Shorts chen lên. v11.36 (12/11) thêm cá nhân hoá tab Discover. Lập trường AI: CEO Bobby Gruenewald nói các model tốt nhất vẫn trích sai Kinh Thánh ít nhất 15% số lần. Đồng thời (theo nguồn thứ ba) mở YouVersion Platform miễn phí cho nhà phát triển và có app trong ChatGPT.</div>
+      <div class="profile-body">
+        <div class="col">
+          <h4>Tính năng</h4>
+          <ul class="feature-list">
+            <li>3.500+ bản dịch, 2.300+ ngôn ngữ, Audio Bible, offline</li>
+            <li>Hàng nghìn kế hoạch đọc, ngày bù tự động, nhóm bạn bè</li>
+            <li>Video: The Chosen, BibleProject, phim JESUS</li>
+            <li>Thẻ cầu nguyện, highlight, ảnh câu Kinh Thánh</li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Kiếm tiền</h4>
+          <div class="price-chips"><span class="chip free">100% miễn phí, không IAP</span></div>
+          <div class="sentiment"><b>0/100</b> review gần nhất là 1–2★. Đây là chuẩn mà người dùng đem ra so khi gọi các app khác là "tham lam".</div>
+        </div>
+      </div>
+      <div class="jtbd">
+        <div class="jtbd-eyebrow">Vấn đề, use case &amp; đối tượng</div>
+        <div class="jtbd-grid">
+          <div><h5>Vấn đề</h5><p>"Có ý định nhưng không theo được", từ chính trải nghiệm của người sáng lập năm 2008.</p></div>
+          <div><h5>Dùng khi nào</h5><p>Chạm ngắn hàng ngày: Verse of the Day, streak, 5–10 phút kế hoạch đọc.</p></div>
+          <div><h5>Dành cho ai</h5><p>Cực kỳ rộng, mọi giáo phái, mọi mức độ thói quen.</p></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>Ý nghĩa cho sản phẩm mới</h2>
+    <p class="lede">Bản 09 kết luận cần tìm "một vấn đề con người thứ ba có tên gọi rõ". Hai tháng sau, một phần câu trả lời đã bị người khác lấy mất. Phần còn lại vẫn mở.</p>
+    <div class="grid-2">
+      <div class="synth-card risk">
+        <h4>Doomscroll và "quên bài giảng" đã đông</h4>
+        <p>Doomscroll giờ có Scroll, BibleScroll và Holy Minutes. Quên bài giảng có Bible Note, Theovia và Vessel. Bible Chat còn sao chép định dạng vuốt từng câu. Vào hai vấn đề này bây giờ là cạnh tranh trực diện chứ không còn là khoảng trống.</p>
+      </div>
+      <div class="synth-card risk">
+        <h4>Video tăng nhanh nhưng dễ vỡ</h4>
+        <p>Bible Shorts vào top 4 chỉ sau 3,5 tháng nhưng 74/100 review gần nhất là 1–2★. Nội dung video Kinh Thánh làm bằng AI cũng đang bị báo chí soi về độ trung thành với văn bản. Tăng trưởng kiểu này có vẻ dựa vào quảng cáo trả phí, chưa chắc giữ được người dùng.</p>
+      </div>
+      <div class="synth-card">
+        <h4>Than phiền về paywall giờ là chuẩn chung của cả ngành</h4>
+        <p>Trong 10 app trả phí đã đo, 9 app có 10–74% review gần nhất là 1–2★, phần lớn về chuyện bị trừ tiền sau trial, paywall chặn ngay khi mở app, hoặc không huỷ được. Ngoại lệ duy nhất là Bible Chat. Đây vẫn là điểm yếu chung lớn nhất.</p>
+      </div>
+      <div class="synth-card">
+        <h4>Ai đang thực sự có doanh thu</h4>
+        <p>Top doanh thu Tham khảo: Bible Chat #1, Hallow #4 (Công giáo), Bible Widgets #7, Haven #9, BibleScroll #11. Một cơ chế thói quen rõ ràng (widget, chặn app) là đủ kiếm tiền. Không cần bộ tính năng rộng như Bible Chat.</p>
+      </div>
+      <div class="synth-card opportunity">
+        <h4>Cơ hội vẫn mở: những nỗi đau chưa ai đặt tên</h4>
+        <p>Trong top 100 Tham khảo và Sách (US, 15/11), chưa thấy app nào định vị theo tang chế/mất mát, cô đơn, hay nghi ngờ đức tin. Lưu ý: kết luận này dựa trên tên và mô tả của các app trong chart, chưa quét toàn bộ App Store.</p>
+      </div>
+      <div class="synth-card opportunity">
+        <h4>Cơ hội vẫn mở: giá công bằng là định vị</h4>
+        <p>Cho xem trước khi đòi trả tiền, nhắc trước khi trial hết hạn, có nút huỷ rõ ràng. Những điều cơ bản này đủ tạo khác biệt khi 9/10 đối thủ bị gọi là "scam". BibleScroll gọi gói của mình là "Donation", một cách đóng khung giá đáng tham khảo.</p>
+      </div>
+      <div class="synth-card opportunity">
+        <h4>Nên kiểm tra: YouVersion Platform</h4>
+        <p>Nếu điều khoản cho phép dùng bản dịch có bản quyền (NIV, ESV…) miễn phí, đây là cách giải bài toán nội dung mà không phải tự xin license. BibleScroll đang bị chê vì "thiếu NIV". Cần đọc điều khoản trực tiếp trước khi tính.</p>
+      </div>
+      <div class="synth-card opportunity">
+        <h4>Phân khúc Công giáo</h4>
+        <p>Hallow #4 doanh thu, Ascension #16, Truthly #29. Đây là nhóm sẵn sàng trả tiền và có nhu cầu riêng (Kinh Mân Côi, bài đọc Thánh lễ, lịch phụng vụ) mà phần lớn app "Bible" phổ thông chỉ làm phụ.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Cách làm: số liệu App Store lấy ngày 15/11/2026 từ iTunes Search/Lookup API (rating, ngày ra mắt, release note), RSS top free/top grossing theo danh mục Tham khảo và Sách kho US, trang sản phẩm apps.apple.com (giá IAP), và RSS review mới nhất (100 review mỗi app). Tỉ lệ review tiêu cực phản ánh 100 review gần nhất, không phải toàn bộ lịch sử. Giá IAP là danh sách Apple hiển thị, có thể gồm giá thử nghiệm/khuyến mãi. Phần vấn đề/use case kế thừa từ bản 13/09 (lưu tại <code>competitor-research-2026-09-13.html</code>).
+    <ul>
+      <li><a href="https://www.christianpost.com/news/ais-bible-misquotes-range-from-15-to-60-youversion-ceo.html" target="_blank" rel="noopener">Christian Post: AI misquotes 15–60%, YouVersion CEO</a></li>
+      <li><a href="https://www.christiantoday.com/news/ai-still-too-inaccurate-when-it-comes-to-scripture-says-youversion-founder" target="_blank" rel="noopener">Christian Today: AI still too inaccurate, says YouVersion founder</a></li>
+      <li><a href="https://faith.tools/app/10230-youversion-platform-services" target="_blank" rel="noopener">faith.tools: YouVersion Platform Services</a> (nguồn thứ ba, cần đối chiếu với YouVersion)</li>
+      <li><a href="https://npr.org/2025/09/07/nx-s1-5518263/ai-bible-christianity-content" target="_blank" rel="noopener">NPR: AI-generated Bible content stirs controversy</a></li>
+      <li><a href="https://www.404media.co/why-do-christians-love-ai-slop/" target="_blank" rel="noopener">404 Media: Why do Christians love AI slop</a></li>
+    </ul>
+  </footer>
+
+</div>
+</body>
+</html>
