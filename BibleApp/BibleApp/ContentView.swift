@@ -33,16 +33,25 @@ struct ContentView: View {
                 if state.hasCompletedOnboarding {
                     TabView(selection: $selectedTab) {
                         FeedView(store: store, state: state, pinnedID: pinnedVerseID)
+                            .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
+                                MiniPlayerView { isPlayerPresented = true }
+                            }
                             .tabItem { Label("Feed", systemImage: "book") }
                             .tag(RootTab.feed)
                         LibraryView(store: store, state: state)
+                            .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
+                                MiniPlayerView { isPlayerPresented = true }
+                            }
                             .tabItem { Label("Saved", systemImage: "bookmark") }
                             .tag(RootTab.saved)
                         ListenView { isPlayerPresented = true }
+                            .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
+                                MiniPlayerView { isPlayerPresented = true }
+                            }
                             .tabItem { Label("Listen", systemImage: "headphones") }
                             .tag(RootTab.listen)
                     }
-                    .tabViewBottomAccessory(isEnabled: audio.current != nil) {
+                    .miniPlayerAccessory(isEnabled: audio.current != nil) {
                         MiniPlayerView { isPlayerPresented = true }
                     }
                     .sheet(isPresented: $isPlayerPresented) {
