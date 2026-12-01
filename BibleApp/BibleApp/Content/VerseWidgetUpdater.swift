@@ -8,7 +8,8 @@ enum VerseWidgetUpdater {
     static func refresh(store: ContentStore, state: UserState) async {
         applyWidgetSaves(to: state)
         let translation = state.preferredTranslation
-        guard let entry = VerseOfTheDay.entry(in: store.index, on: .now) else { return }
+        let moodEntry = state.todaysMoodVerseID.flatMap(store.entry(for:))
+        guard let entry = moodEntry ?? VerseOfTheDay.entry(in: store.index, on: .now) else { return }
         let content = await store.content(for: [entry.id])[entry.id]
         guard let text = content?.translations[translation]?.displayText
                 ?? content?.translations[.kjv]?.displayText,

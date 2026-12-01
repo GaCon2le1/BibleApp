@@ -55,7 +55,7 @@ Một câu: **giao diện như một cuốn Kinh Thánh in đẹp** — nền gi
 
 ## 3. Màu
 
-Khai báo trong `Assets.xcassets/Theme/` dạng Color Set có hai biến thể Any và Dark. Trong code chỉ gọi `Color.theme.<token>`, không viết mã hex trong view
+Khai báo một lần trong `Shared/Theme.swift` bằng màu động (tự đổi theo sáng/tối), vì thư mục `Shared/` thuộc cả app lẫn widget extension. Trong view chỉ gọi `Color.theme.<token>`, không viết mã hex trong view. Riêng `AccentColor` trong Asset Catalog đặt bằng Ribbon để control hệ thống tự lấy
 
 ### 3.1 Token giao diện
 
@@ -151,7 +151,7 @@ Quy tắc:
 - Lề ngang màn hình: 20
 - Đệm trong thẻ: 16 cho thẻ thường, 20 cho thẻ câu lớn
 - Khoảng giữa các khối trên Home: 24. Giữa tiêu đề mục và nội dung: 8
-- Bo góc continuous: 10 chip, 16 ô nhỏ, 20 thẻ, 28 thẻ câu lớn. Nút chính dùng `Capsule`
+- Bo góc continuous: 12 chip, 16 ô nhỏ, 20 thẻ, 28 thẻ câu lớn. Nút chính dùng `Capsule`
 - Vùng chạm tối thiểu 44×44pt, khoảng cách giữa hai vùng chạm ≥ 8
 - Màn đọc chương: chiều ngang chữ tối đa 600pt trên iPad
 
@@ -229,9 +229,9 @@ Khi bật Reduce Motion: bỏ co giãn và bounce, chỉ giữ crossfade
 
 Nằm trong `BibleApp/Views/Components/`, mỗi thành phần một file
 
-- **VerseCard**: eyebrow (tuỳ chọn) + câu `verseHero` + tham chiếu + hàng 3 nút. Một view dùng cho Home, sheet tâm trạng, ảnh chia sẻ (`ImageRenderer`) và preview widget. Nhận `theme` để vẽ theo theme widget
+- **VerseHeroCard** (tên `VerseCard` đã dùng cho thẻ Feed): eyebrow + câu `verseHero` + tham chiếu + hàng 3 nút Save · Share · Context. Khi đang chọn tâm trạng có thêm nút `arrow.clockwise` ở góc phải để lấy câu khác. Nút Context mở sheet giải thích câu (dữ liệu context đã có), sẽ đổi thành Read khi có màn đọc chương. Một view dùng cho Home, sheet tâm trạng, ảnh chia sẻ (`ImageRenderer`) và preview widget. Nhận `theme` để vẽ theo theme widget
 - **VerseActionBar**: 3 nút cách đều, mỗi nút cao 44, có `accessibilityLabel`
-- **MoodChip**: cao 36, bo 10, nền `surface`, khi chọn nền `accent` chữ `onAccent`, rung `.selection`
+- **MoodChip**: cao 44 (bằng vùng chạm tối thiểu), bo 12, nền `surface`, khi chọn nền `accent` chữ `onAccent`, rung `.selection`
 - **PrimaryButton**: `Capsule`, cao 50, nền `accent`, chữ `.headline` `onAccent`. Đang chạy: thay chữ bằng `ProgressView`, giữ nguyên kích thước
 - **SectionHeader**: `sectionTitle` + nút phụ bên phải (chữ `accent`, `.subheadline`)
 - **JourneyCard**: icon trong ô `accentSoft`, tên hành trình, "Day 3 of 30 · 5 min", thanh tiến độ cao 4
@@ -250,7 +250,7 @@ Today · Feed · Saved · Listen. Thanh mini-player audio nằm trên tab bar kh
 
 Từ trên xuống, chỉ 3 khối chính:
 
-1. Thanh trên: ngày (`eyebrow`) bên trái, StreakPill và nút Cài đặt bên phải. Tiêu đề lớn "Today"
+1. Thanh điều hướng chuẩn: `NavigationStack` + `.navigationTitle("Today")` kiểu large title, `toolbar` bên phải có StreakPill và nút Cài đặt. iOS 26 tự vẽ các nút toolbar bằng Liquid Glass. Ngày (`eyebrow`) là dòng đầu của nội dung, ngay dưới tiêu đề
 2. VerseCard: câu đang hiện trên widget
 3. "How are you today?": 6 MoodChip + "More" mở đủ 12 chủ đề
 4. JourneyCard nếu đang có hành trình, nếu không thì PromptCard gợi ý thêm widget
@@ -296,12 +296,12 @@ Kiểm tra mỗi widget ở cả ba chế độ trước khi coi là xong
 ## 13. Code SwiftUI
 
 ```
+Shared/
+  Theme.swift            // Color.theme.*, Font.*, Spacing, Radius — dùng chung app + widget
+  WidgetTheme.swift      // 6 theme widget
 BibleApp/
-  Theme/
-    Theme.swift          // Color.theme.*, Font.theme.*, Spacing, Radius
-    WidgetTheme.swift    // 6 theme widget, dùng chung app + widget extension
   Views/Components/
-    VerseCard.swift
+    VerseHeroCard.swift
     VerseActionBar.swift
     MoodChip.swift
     PrimaryButton.swift
@@ -311,8 +311,7 @@ BibleApp/
     StreakPill.swift
 ```
 
-- `Theme.swift` và `WidgetTheme.swift` thêm vào cả target app lẫn widget (hoặc đặt trong thư mục `Shared/`)
-- Màu đặt trong Asset Catalog dùng chung, tên dạng `Theme/background`
+- `Shared/` đã thuộc cả hai target nên không cần thêm membership
 - Không viết số khoảng cách lẻ trong view: dùng `Spacing.m` (16), `Spacing.l` (24)…
 
 ---

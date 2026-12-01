@@ -10,8 +10,31 @@ final class UserState {
     var activeDays: [Date] = []
     var hasCompletedOnboarding: Bool = false
     var preferredTranslationRaw: String = Translation.kjv.rawValue
+    /// The mood picked on Today and the verse shown for it. Only honored on
+    /// the day it was picked; the next day Today starts from the verse of the day.
+    var moodRaw: String?
+    var moodVerseID: String?
+    var moodDate: Date?
+    var hasDismissedWidgetPrompt: Bool = false
 
     init() {}
+
+    /// The verse picked for today's mood, if a mood was picked today.
+    var todaysMoodVerseID: String? {
+        guard let moodDate, Calendar.current.isDateInToday(moodDate) else { return nil }
+        return moodVerseID
+    }
+
+    var todaysMood: String? {
+        guard let moodDate, Calendar.current.isDateInToday(moodDate) else { return nil }
+        return moodRaw
+    }
+
+    func setMood(_ raw: String?, verseID: String?) {
+        moodRaw = raw
+        moodVerseID = verseID
+        moodDate = raw == nil ? nil : .now
+    }
 
     var topics: Set<Topic> {
         Set(topicsRaw.compactMap(Topic.init(rawValue:)))

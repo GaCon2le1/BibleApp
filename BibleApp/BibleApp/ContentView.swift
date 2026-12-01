@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 private enum RootTab: Hashable {
+    case today
     case feed
     case saved
     case listen
@@ -12,7 +13,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Query private var states: [UserState]
     @State private var store = ContentStore()
-    @State private var selectedTab: RootTab = .feed
+    @State private var selectedTab: RootTab = .today
     @State private var pinnedVerseID: String?
     @State private var didCompleteFirstActivation = false
     @State private var isPlayerPresented = false
@@ -32,6 +33,12 @@ struct ContentView: View {
             } else if let state = states.first {
                 if state.hasCompletedOnboarding {
                     TabView(selection: $selectedTab) {
+                        TodayView(store: store, state: state)
+                            .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
+                                MiniPlayerView { isPlayerPresented = true }
+                            }
+                            .tabItem { Label("Today", systemImage: "sun.horizon") }
+                            .tag(RootTab.today)
                         FeedView(store: store, state: state, pinnedID: pinnedVerseID)
                             .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
                                 MiniPlayerView { isPlayerPresented = true }
