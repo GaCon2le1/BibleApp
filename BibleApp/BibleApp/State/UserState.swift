@@ -16,6 +16,9 @@ final class UserState {
     var moodVerseID: String?
     var moodDate: Date?
     var hasDismissedWidgetPrompt: Bool = false
+    /// One entry per day a mood was picked, as "yyyy-MM-dd=mood". The last
+    /// pick of a day wins. Drives the mood icons in the streak week.
+    var moodLog: [String] = []
 
     init() {}
 
@@ -34,6 +37,44 @@ final class UserState {
         moodRaw = raw
         moodVerseID = verseID
         moodDate = raw == nil ? nil : .now
+        let key = Self.dayKey(.now)
+        moodLog.removeAll { $0.hasPrefix(key + "=") }
+        if let raw {
+            moodLog.append("\(key)=\(raw)")
+            markActiveToday()
+        }
+    }
+
+    /// Mood picked on each day, keyed by the start of that day.
+    var moodsByDay: [Date: String] {
+        var result: [Date: String] = [:]
+        for entry in moodLog {
+            let parts = entry.split(separator: "=", maxSplits: 1).map(String.init)
+            guard parts.count == 2, let day = Self.date(fromKey: parts[0]) else { continue }
+            result[day] = parts[1]
+        }
+        return result
+    }
+
+    var isActiveToday: Bool {
+        activeDays.contains { Calendar.current.isDateInToday($0) }
+    }
+
+    /// Counts today toward the streak. Seeing the verse on Today is enough.
+    func markActiveToday() {
+        guard !isActiveToday else { return }
+        activeDays.append(Calendar.current.startOfDay(for: .now))
+    }
+
+    private static func dayKey(_ date: Date) -> String {
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    private static func date(fromKey key: String) -> Date? {
+        let numbers = key.split(separator: "-").compactMap { Int($0) }
+        guard numbers.count == 3 else { return nil }
+        return Calendar.current.date(from: DateComponents(year: numbers[0], month: numbers[1], day: numbers[2]))
     }
 
     var topics: Set<Topic> {
@@ -51,6 +92,10 @@ final class UserState {
         StreakCalculator.currentStreak(activeDays: Set(activeDays), today: .now)
     }
 
+    var longestStreak: Int {
+        StreakCalculator.longestStreak(activeDays: Set(activeDays))
+    }
+
     func setTopics(_ topics: Set<Topic>) {
         topicsRaw = topics.map(\.rawValue).sorted()
         hasCompletedOnboarding = true
@@ -65,10 +110,7 @@ final class UserState {
         if !seenIDs.contains(id) {
             seenIDs.append(id)
         }
-        let today = Calendar.current.startOfDay(for: .now)
-        if !activeDays.contains(where: { Calendar.current.isDate($0, inSameDayAs: today) }) {
-            activeDays.append(today)
-        }
+        markActiveToday()
     }
 
     func toggleSaved(_ id: String) {

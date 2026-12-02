@@ -17,6 +17,7 @@ struct ContentView: View {
     @State private var pinnedVerseID: String?
     @State private var didCompleteFirstActivation = false
     @State private var isPlayerPresented = false
+    @AppStorage(SettingsKeys.appearance) private var appearance = AppearanceChoice.auto.rawValue
     private let audio = AudioPlayer.shared
     let ads: AdsCoordinator
 
@@ -95,6 +96,7 @@ struct ContentView: View {
                 ProgressView()
             }
         }
+        .preferredColorScheme(AppearanceChoice(rawValue: appearance)?.colorScheme)
         .onAppear {
             store.load()
             if states.isEmpty {

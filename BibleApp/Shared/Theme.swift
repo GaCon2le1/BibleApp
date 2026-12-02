@@ -13,6 +13,18 @@ struct ThemeColors: Sendable {
     let accent = Color(light: 0x7E2F2B, dark: 0xE39C8F)
     let onAccent = Color(light: 0xFFFFFF, dark: 0x2A100D)
     let accentSoft = Color(light: 0xF3E1DC, dark: 0x3A2523)
+
+    // Today (theme "Trời sớm", design-system 3.5)
+    let card = Color(light: 0xFFFDF9, dark: 0x1C1F26)
+    let cardButton = Color(light: 0xF1EBE0, dark: 0x2A2D35)
+    let bookmark = Color(light: 0x7E2F2B, dark: 0xE39C8F)
+    let cardShadow = Color(light: 0x262838, dark: 0x000000)
+
+    // Settings (theme "Thiên quang" nhạt)
+    let sky = Color(light: 0x2F4A72, dark: 0x8FA9D6)
+    let onSky = Color(light: 0xF4EEDF, dark: 0x121214)
+    let skySoft = Color(light: 0xE3EBF5, dark: 0x22314F)
+    let skyHeader = Color(light: 0x5A5246, dark: 0xA39D90)
 }
 
 extension Color {

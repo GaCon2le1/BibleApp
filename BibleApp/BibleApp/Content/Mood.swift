@@ -31,6 +31,23 @@ enum Mood: String, CaseIterable, Identifiable {
 
     var title: String { rawValue.capitalized }
 
+    var symbol: String {
+        switch self {
+        case .anxious: "wind"
+        case .grieving: "drop"
+        case .doubting: "questionmark.circle"
+        case .thankful: "heart"
+        case .weary: "battery.25percent"
+        case .lost: "safari"
+        case .restless: "tornado"
+        case .discouraged: "cloud.rain"
+        case .lonely: "person"
+        case .guilty: "arrow.uturn.backward.circle"
+        case .aimless: "signpost.right"
+        case .unworthy: "hand.raised"
+        }
+    }
+
     var eyebrow: String {
         switch self {
         case .grieving: "For when you're grieving"
