@@ -6,6 +6,23 @@ Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs
 
 ### Đã làm
 
+- **Today vòng 2** (mockup `home-v7.html`, `home-v8.html` bản C1):
+  - Tiêu đề "Today" tự vẽ bằng New York, thẳng lề 20 với nội dung (large title hệ thống lệch 4pt, chỉ vẽ SF). Nút Settings kính (`ChromeGlass.swift`)
+  - Gộp tâm trạng + streak thành `CheckInCard`, đặt trên thẻ câu: câu hỏi + "N-day streak", hàng nút tròn 50pt, nhãn MOODBOARD, 7 ô ngày 30pt có icon tâm trạng
+  - Hiệu ứng chọn tâm trạng: icon bay xuống ô hôm nay, ô nảy + toả vòng, câu mới hiện từng chữ. Reduce Motion: không bay
+  - Xoá `StreakWeek` (gộp vào CheckInCard)
+- **Làm lại Today + Settings theo mockup v6** (`Bible /mockups/home-v6.html`, ngoài repo):
+  - Today nền gradient Trời sớm (`Views/Components/AppBackground.swift`)
+  - Thứ tự Today: streak tuần, thẻ câu, tâm trạng, gợi ý widget
+  - `StreakWeek`: 7 ngày trong tuần, ô ngày đã đọc hiện icon tâm trạng của ngày đó, chưa chọn tâm trạng thì dấu tích
+  - `VerseHeroCard` làm lại: dải ruy băng treo, số câu nhỏ, nút tròn Save · Share · Another + nút Read chapter (tạm mở sheet ngữ cảnh)
+  - `MoodBubble`: hàng nút tròn cuộn ngang + More
+  - Hiệu ứng lần mở đầu tiên trong ngày: khối nổi lên, ruy băng thả xuống, câu hiện từng chữ (`TextReveal.swift`, iOS 18+, iOS 17 mờ dần), vòng hôm nay tự vẽ rồi tô đặc, streak tăng, rung. Tắt khi Reduce Motion
+  - Mở Today là tính đã đọc hôm nay (`UserState.markActiveToday`). Chọn tâm trạng lưu vào `moodLog` theo ngày
+  - Settings nền Thiên quang nhạt: thẻ streak (hiện tại, dài nhất, số câu đã lưu), Reading, Daily verse, Appearance, Support
+  - Appearance Light/Dark/Auto chạy thật. Text size, giờ đổi câu, nhắc mỗi ngày mới lưu lựa chọn, chưa có tác dụng
+  - `StreakCalculator.longestStreak` + 2 test (BibleFeedKit 84 test pass)
+  - Xoá `StreakPill`, `VerseActionBar` (không còn dùng)
 - Hạ deployment target từ iOS 26.4 xuống iOS 17 (app, widget, BibleFeedKit). Mini-player audio dùng `tabViewBottomAccessory` trên iOS 26.1+, dải `.bar` trên tab bar cho bản cũ (`Views/MiniPlayerAccessory.swift`)
 - Thêm tài liệu sản phẩm: nghiên cứu đối thủ (`docs/product/research/`), danh sách tính năng + checklist triển khai (`docs/product/tinh-nang-va-checklist.md`)
 - Chốt design system v1.1 (`docs/product/design-system.md`): nền giấy, màu nhấn Ribbon #7E2F2B (tối #E39C8F), New York + SF Pro theo Dynamic Type, SF Symbols, Liquid Glass chỉ cho lớp điều khiển, widget thuần chữ với 6 theme
@@ -20,6 +37,7 @@ Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs
 - Component dùng chung trong `Views/Components/`: VerseHeroCard, VerseActionBar, MoodChip, PressableStyle, SectionHeader, StreakPill, PromptCard, PrimaryButton, FlowLayout
 - `UserState` thêm `moodRaw`, `moodVerseID`, `moodDate`, `hasDismissedWidgetPrompt`
 - `VerseWidgetUpdater` dùng câu theo tâm trạng nếu người dùng đã chọn trong ngày, không thì câu của ngày
+- Design system lên v1.2 sau khi duyệt mockup Home v5 (`Bible /mockups/home-v5.html`, ngoài repo): 2 theme giao diện nền gradient (Trời sớm mặc định, Thiên quang), thẻ câu có dải ruy băng + số câu, Home đưa streak tuần lên đầu, tâm trạng thành hàng nút tròn cuộn ngang, bỏ StreakPill trên toolbar, thêm widget theme Dawn và Glory. Chế độ tối của 2 theme mới chỉ có token, chưa có mockup
 
 ### Chưa kiểm tra
 
@@ -29,6 +47,8 @@ Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs
 
 ### Việc tiếp theo
 
-- Xem giao diện Today thật, chỉnh theo ảnh chụp
+- Xem Today + Settings thật trên simulator/máy, chỉnh theo ảnh chụp (build pass, chưa xem giao diện, chưa xem hiệu ứng)
+- Nối logic Text size, giờ đổi câu, nhắc mỗi ngày. Thêm Send feedback, Privacy & Terms khi có email/URL
+- Mockup chế độ tối
 - Màn đọc cả chương (thay nút Context bằng Read)
 - Onboarding + paywall theo mockup đã duyệt
