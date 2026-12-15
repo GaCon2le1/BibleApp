@@ -227,6 +227,49 @@ enum BibleText {
         return all[chapter - 1]
     }
 
+    /// The first words of a chapter, without a psalm's heading ("To the
+    /// chief Musician, A Psalm of David." and the like), which would make
+    /// every psalm open the same way. KJV and BSB put the heading at the
+    /// start of verse 1; CPDV often gives it a verse or two of its own.
+    static func openingLine(of verses: [String], afterTitle: Bool = false, depth: Int = 0) -> String {
+        guard var text = verses.first else { return "" }
+        // Words like "When" only continue a heading inside the same verse; a
+        // new verse continues one only when it starts in lower case.
+        var strippedTitle = false
+        func isHeading(_ sentence: String) -> Bool {
+            titleStarts.contains { sentence.hasPrefix($0) }
+                || (strippedTitle && followStarts.contains { sentence.hasPrefix($0) })
+                || ((strippedTitle || afterTitle) && sentence.first?.isLowercase == true)
+                || sentence.unicodeScalars.first.map { (0x05D0...0x05EA).contains($0.value) } == true
+        }
+        while let end = text.range(of: #"[.?!] "#, options: .regularExpression)
+                ?? (text.hasSuffix(".") || text.hasSuffix("?") ? text.index(before: text.endIndex)..<text.endIndex : nil) {
+            let sentence = String(text[..<end.lowerBound])
+            guard sentence.count < 260, isHeading(sentence) else { break }
+            strippedTitle = true
+            text = String(text[end.upperBound...]).trimmingCharacters(in: .whitespaces)
+        }
+        // A heading with no full stop, or one that runs on into the next verse.
+        let runsOn = !text.isEmpty && isHeading(text) && (text.hasSuffix(",") || !text.contains(". "))
+        if (text.isEmpty || runsOn), verses.count > 1, depth < 2 {
+            return openingLine(of: Array(verses.dropFirst()), afterTitle: true, depth: depth + 1)
+        }
+        return text
+    }
+
+    private static let titleStarts = [
+        "To the chief Musician", "For the choirmaster", "A Psalm", "A psalm", "A Song", "A song", "A Prayer",
+        "A prayer", "A Maschil", "Maschil", "Michtam", "A Michtam", "A Miktam", "A Maskil", "Shiggaion",
+        "A Shiggaion", "Unto the end", "Of David", "Of the sons", "Of Asaph", "Of Solomon", "A Canticle",
+        "The understanding", "Alleluia", "For the First Sabbath", "In finem", "A Contemplation", "The Praise of",
+        "This is to David", "Praise of a Canticle", "In parts", "In verses", "The inscription", "May you not destroy",
+        "David’s Psalm", "For the octave", "May you not be corrupted", "The testimony of",
+    ]
+
+    private static let followStarts = [
+        "When ", "Upon ", "According to", "On ", "For ", "Of ", "To ", "A ", "Concerning", "In ", "With ",
+    ]
+
     private struct Location: Decodable { let chapter: Int; let verse: Int }
 
     private static let cpdvMap: [String: Location] = {
