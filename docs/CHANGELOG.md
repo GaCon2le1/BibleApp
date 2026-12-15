@@ -6,6 +6,7 @@ Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs
 
 ### Đã làm
 
+- **Sheet hướng dẫn thêm widget làm lại theo G1** (mockup `widget-guide.html`): điện thoại nhỏ diễn từng bước (chạm giữ → Customize → ô dưới giờ → danh sách widget → widget hiện câu hôm nay), bước đang diễn nổi thành thẻ, bấm bước để nhảy tới, lặp 2,2 giây; gạt Lock Screen / Home Screen (3 bước Home Screen mới); nút Done; Reduce Motion chỉ hiện ảnh cuối. `RibbonShape` chuyển vào `Shared` dùng chung app, widget và sheet
 - **Giai đoạn 1 · Widget** (mockup `widget-phase1.html`):
   - Thêm cỡ large (câu + 6 mặt tâm trạng bấm được + "Mark as read" + lưu + câu khác) và circular màn khoá (ruy băng + số ngày streak, chưa có streak thì chỉ ruy băng)
   - Medium: lưu + câu khác (nút câu khác chỉ hiện khi đã chọn tâm trạng). Small/medium/large có eyebrow, ruy băng góc phải, tham chiếu kèm bản dịch
