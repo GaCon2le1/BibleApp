@@ -2,8 +2,8 @@ import SwiftUI
 import BibleFeedKit
 
 /// A book's chapters. The top takes the book's cover color with the cover,
-/// what's read and Continue; below, a strip of chapter numbers jumps the
-/// list, where each chapter shows its opening line.
+/// what's read and Continue; below, a grid of chapter numbers, and after a
+/// pick, the list of opening lines with a strip of numbers to jump along.
 struct BookChaptersSheet: View {
     let book: BibleBook
     let state: UserState
@@ -16,6 +16,9 @@ struct BookChaptersSheet: View {
     @Environment(\.dismiss) private var dismiss
     /// The chapter the strip and list are scrolled to.
     @State private var focused: Int?
+    /// Whether the list of opening lines shows in place of the number grid.
+    @State private var showsList = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var translation: Translation { state.preferredTranslation }
     private var count: Int { book.chapterCount(in: translation) }
@@ -167,15 +170,142 @@ struct BookChaptersSheet: View {
 
     // MARK: - Chapters
 
+    /// Opens on a grid of numbers; picking one turns it into the list of
+    /// opening lines, scrolled to that chapter. The grid button goes back.
+    @ViewBuilder
     private var chapters: some View {
+        ZStack {
+            if showsList {
+                chapterList
+                    .transition(.opacity.combined(with: .offset(x: 24)))
+            } else {
+                chapterGrid
+                    .transition(.opacity)
+            }
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.28), value: showsList)
+    }
+
+    private var sections: [(title: String, range: ClosedRange<Int>)] {
+        guard count > 0 else { return [("Chapters", 1...1)] }
+        if book.id == "PSA", count >= 150 {
+            return [("Book I", 1...41), ("Book II", 42...72), ("Book III", 73...89),
+                    ("Book IV", 90...106), ("Book V", 107...count)]
+        }
+        return [("Chapters", 1...count)]
+    }
+
+    private var chapterGrid: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 6)
+        let focus = currentChapter ?? todayChapter ?? 1
+        return ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(section.title.uppercased())
+                                .font(.caption.weight(.bold))
+                                .tracking(0.9)
+                            Spacer()
+                            Text("\(section.range.lowerBound) – \(section.range.upperBound)")
+                                .font(.caption.weight(.semibold))
+                                .monospacedDigit()
+                        }
+                        .foregroundStyle(Color.theme.textSecondary)
+                        .padding(.horizontal, Spacing.ml)
+                        .padding(.top, Spacing.m)
+                        .padding(.bottom, Spacing.xs)
+                        .id("section-\(index)")
+                        LazyVGrid(columns: columns, spacing: 0) {
+                            ForEach(Array(section.range), id: \.self) { chapter in
+                                gridCell(chapter)
+                            }
+                        }
+                        .padding(.horizontal, Spacing.sm)
+                    }
+                }
+                .padding(.bottom, Spacing.xl)
+            }
+            .scrollIndicators(.hidden)
+            .onAppear {
+                if let index = sections.firstIndex(where: { $0.range.contains(focus) }), index > 0 {
+                    proxy.scrollTo("section-\(index)", anchor: .top)
+                }
+            }
+        }
+    }
+
+    private func gridCell(_ chapter: Int) -> some View {
+        let isCurrent = chapter == currentChapter
+        let isRead = state.isRead(book: book.id, chapter: chapter)
+        let isToday = chapter == todayChapter
+        return Button {
+            focused = chapter
+            showsList = true
+        } label: {
+            VStack(spacing: 3) {
+                Text("\(chapter)")
+                    .font(.system(size: chapter > 99 ? 19 : 21, design: .serif))
+                    .monospacedDigit()
+                    .foregroundStyle(isCurrent ? Color.theme.onAccent
+                                     : isRead ? Color.theme.accent : Color.theme.textPrimary)
+                Circle()
+                    .fill(isCurrent ? Color.theme.onAccent.opacity(0.85) : Color.theme.accent.opacity(0.5))
+                    .frame(width: 5, height: 5)
+                    .opacity(isRead || isCurrent ? 1 : 0)
+            }
+            .padding(.top, 4)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background {
+                if isCurrent { Circle().fill(Color.theme.accent).frame(width: 48, height: 48) }
+            }
+            .overlay(alignment: .top) {
+                if isToday {
+                    RibbonShape()
+                        .fill(Color(red: 0.914, green: 0.725, blue: 0.286))
+                        .frame(width: 7, height: 13)
+                        .offset(x: 17, y: 2)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Chapter \(chapter)")
+        .accessibilityValue([isCurrent ? "Reading now" : nil, isRead ? "Read" : nil,
+                             isToday ? "Has today's verse" : nil].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private var chapterList: some View {
         let openings = BibleText.chapters(of: book.id, in: translation).map { BibleText.openingLine(of: $0) }
+        let picked = focused ?? 1
         return ScrollViewReader { proxy in
             VStack(spacing: 0) {
-                numberStrip(proxy: proxy)
+                HStack(spacing: 0) {
+                    Button {
+                        showsList = false
+                    } label: {
+                        Image(systemName: "square.grid.2x2.fill")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(Color.theme.textSecondary)
+                            .frame(width: 44, height: 44)
+                            .background(Color.theme.card, in: Circle())
+                            .shadow(color: Color.theme.cardShadow.opacity(0.08), radius: 2, y: 1)
+                    }
+                    .buttonStyle(PressableStyle())
+                    .accessibilityLabel("Show all chapters")
+                    Rectangle()
+                        .fill(Color.theme.separator)
+                        .frame(width: 1, height: 28)
+                        .padding(.leading, Spacing.sm)
+                    numberStrip(proxy: proxy)
+                }
+                .padding(.leading, Spacing.m)
+                .padding(.vertical, Spacing.sm)
                 ScrollView {
                     LazyVStack(spacing: 0) {
                         ForEach(1...max(count, 1), id: \.self) { chapter in
-                            row(chapter, opening: chapter <= openings.count ? openings[chapter - 1] : "")
+                            row(chapter, opening: chapter <= openings.count ? openings[chapter - 1] : "",
+                                isPicked: chapter == picked)
                                 .id(chapter)
                             if chapter < count {
                                 Rectangle()
@@ -192,14 +322,18 @@ struct BookChaptersSheet: View {
                 }
                 .scrollIndicators(.hidden)
             }
-            .onAppear {
-                let focus = currentChapter ?? todayChapter ?? 1
-                if focus > 2 {
-                    proxy.scrollTo(focus, anchor: UnitPoint(x: 0.5, y: 0.2))
-                    proxy.scrollTo("strip-\(focus)", anchor: .center)
-                }
-            }
+            .onAppear { jump(to: picked, proxy: proxy, animated: false) }
         }
+    }
+
+    /// Scrolls the list so the chapter sits second from the top, with the one
+    /// before it showing, and centers its number in the strip.
+    private func jump(to chapter: Int, proxy: ScrollViewProxy, animated: Bool) {
+        let scroll = {
+            proxy.scrollTo(max(chapter - 1, 1), anchor: .top)
+            proxy.scrollTo("strip-\(chapter)", anchor: .center)
+        }
+        if animated, !reduceMotion { withAnimation(.smooth) { scroll() } } else { scroll() }
     }
 
     /// Chapter numbers in a row: tapping one scrolls the list to it.
@@ -210,10 +344,7 @@ struct BookChaptersSheet: View {
                     let isOn = chapter == focused
                     Button {
                         focused = chapter
-                        withAnimation(.smooth) {
-                            proxy.scrollTo(chapter, anchor: .top)
-                            proxy.scrollTo("strip-\(chapter)", anchor: .center)
-                        }
+                        jump(to: chapter, proxy: proxy, animated: true)
                     } label: {
                         Text("\(chapter)")
                             .font(.subheadline.weight(.semibold))
@@ -229,17 +360,22 @@ struct BookChaptersSheet: View {
                     .accessibilityLabel("Go to chapter \(chapter)")
                 }
             }
-            .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.sm)
+            .padding(.horizontal, Spacing.ml)
+            .padding(.vertical, 2)
         }
         .scrollIndicators(.hidden)
         // A horizontal scroll view grows to fill the height it's offered;
         // hold it to one row so the list gets the rest.
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, Spacing.xs)
+        // Numbers fade at both ends instead of being cut against the grid button.
+        .mask {
+            LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.07),
+                                   .init(color: .black, location: 0.93), .init(color: .clear, location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+        }
     }
 
-    private func row(_ chapter: Int, opening: String) -> some View {
+    private func row(_ chapter: Int, opening: String, isPicked: Bool) -> some View {
         let isCurrent = chapter == currentChapter
         let isRead = state.isRead(book: book.id, chapter: chapter)
         let isToday = chapter == todayChapter
@@ -272,7 +408,10 @@ struct BookChaptersSheet: View {
             }
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, 14)
-            .background(isCurrent || isToday ? Color.theme.accentSoft.opacity(0.55) : .clear)
+            .background(isPicked ? Color.theme.accentSoft.opacity(0.55) : .clear)
+            .overlay(alignment: .leading) {
+                if isPicked { Rectangle().fill(Color.theme.accent).frame(width: 3) }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
