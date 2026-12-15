@@ -25,8 +25,14 @@ struct BookChaptersSheet: View {
         VStack(spacing: 0) {
             hero
             chapterList
-                .background(Color.theme.background)
                 .clipShape(UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous))
+                .background {
+                    // The paper runs to the sheet's bottom edge, under the
+                    // home indicator, so no cover color shows below the list.
+                    UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous)
+                        .fill(Color.theme.background)
+                        .ignoresSafeArea(edges: .bottom)
+                }
         }
         .background(alignment: .top) {
             LinearGradient(colors: [Color(rgb: BibleLibrary.shelf(containing: book.id)?.color ?? 0x7E2F2B, shade: 0.08), cover,
