@@ -6,6 +6,14 @@ Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs
 
 ### Đã làm
 
+- **Giai đoạn 1 · Widget** (mockup `widget-phase1.html`):
+  - Thêm cỡ large (câu + 6 mặt tâm trạng bấm được + "Mark as read" + lưu + câu khác) và circular màn khoá (ruy băng + số ngày streak, chưa có streak thì chỉ ruy băng)
+  - Medium: lưu + câu khác (nút câu khác chỉ hiện khi đã chọn tâm trạng). Small/medium/large có eyebrow, ruy băng góc phải, tham chiếu kèm bản dịch
+  - 8 theme chọn trong Edit Widget (`WidgetTheme`, `AppIntentConfiguration`): Dawn, Paper, Night Free; Ribbon, Glory, Olive, Dusk, Sand Premium (chưa khoá, chờ giai đoạn 3)
+  - Câu mỗi ngày đổi đúng giờ "New verse at" trong Settings (`VerseDay`), cả trong app lẫn widget khi app đóng: app ghi trước câu của 3 ngày, timeline đổi đúng giờ. 128 câu tier 1 xáo hoán vị nên không lặp trong 128 ngày
+  - Dữ liệu widget v2 (`VerseWidgetPayload`): 12 tâm trạng × 5 câu, streak, câu đã lưu. Chọn tâm trạng / câu khác / đã đọc trên widget ghi `WidgetSelection`, app áp vào `UserState` khi mở lại và Today đi theo
+  - Mặt tâm trạng chuyển sang `Shared/SharedAssets.xcassets` để widget dùng chung; chế độ Tinted/Clear iOS 18+ giữ mặt ở dạng xám
+  - Kiểm tra bằng render code widget thật trên Mac (Dawn/Paper/Night, chưa đọc/đã đọc, có/không tâm trạng). Chưa thử trên máy: widget cũ đang đặt có thể cần thêm lại vì đổi sang AppIntentConfiguration
 - Giai đoạn 0 (kế hoạch trong doc định hướng iOS): tab bar còn 3 tab Today · Bible · Saved. Feed và Listen bỏ khỏi tab bar (giữ code). Tab Bible tạm là màn trống `Views/Book/BookView.swift` có nút "Open today's verse", chờ giai đoạn 2
 - Live Activity tắt bằng `FeatureFlags.liveActivities = false`, chặn ngay trong `start` của `ReadingSessionController` và `LyricsActivityController`
 - Link `bibleapp://` từ widget giờ mở tab Today (trước mở Feed)

@@ -50,7 +50,7 @@ struct TodayView: View {
     }
 
     private var verseOfTheDay: VerseIndexEntry? {
-        VerseOfTheDay.entry(in: store.index, on: .now)
+        VerseOfTheDay.entry(in: store.index, on: VerseDay.dayDate())
     }
 
     private var currentEntry: VerseIndexEntry? {
@@ -161,6 +161,10 @@ struct TodayView: View {
             .sensoryFeedback(.success, trigger: streakCelebration)
         }
         .task { restoreMood() }
+        // A mood or "another verse" picked on the widget lands in the state
+        // when the app comes back; follow it here.
+        .onChange(of: state.moodVerseID) { _, _ in followState() }
+        .onChange(of: state.moodRaw) { _, _ in followState() }
         .task(id: currentEntry?.id) { await loadCurrent() }
         .task { await playIntro() }
         .task { await refreshWidgetPresence() }
@@ -267,6 +271,16 @@ struct TodayView: View {
         state.setMood(mood.rawValue, verseID: moodVerseID)
         replayReveal()
         refreshWidget()
+    }
+
+    private func followState() {
+        let stateMood = state.todaysMood.flatMap(Mood.init(rawValue:))
+        guard stateMood != mood || state.todaysMoodVerseID != moodVerseID else { return }
+        withAnimation(.smooth(duration: 0.25)) {
+            mood = stateMood
+            moodVerseID = state.todaysMoodVerseID
+            moodOffset = 0
+        }
     }
 
     private func restoreMood() {

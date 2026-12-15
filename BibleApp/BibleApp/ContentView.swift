@@ -16,6 +16,7 @@ struct ContentView: View {
     @State private var didCompleteFirstActivation = false
     @State private var isPlayerPresented = false
     @AppStorage(SettingsKeys.appearance) private var appearance = AppearanceChoice.auto.rawValue
+    @AppStorage(SettingsKeys.verseTime) private var verseTime = 7 * 3600.0
     private let audio = AudioPlayer.shared
     let ads: AdsCoordinator
 
@@ -95,6 +96,10 @@ struct ContentView: View {
         .task(id: "\(store.index.count)-\(states.first?.preferredTranslationRaw ?? "")") {
             guard !store.index.isEmpty, let state = states.first else { return }
             await VerseWidgetUpdater.refresh(store: store, state: state)
+        }
+        .onChange(of: verseTime) { _, _ in
+            guard let state = states.first else { return }
+            Task { await VerseWidgetUpdater.refresh(store: store, state: state) }
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             guard newPhase == .active else { return }
