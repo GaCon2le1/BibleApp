@@ -233,6 +233,9 @@ struct BookChaptersSheet: View {
             .padding(.vertical, Spacing.sm)
         }
         .scrollIndicators(.hidden)
+        // A horizontal scroll view grows to fill the height it's offered;
+        // hold it to one row so the list gets the rest.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.top, Spacing.xs)
     }
 
