@@ -3,9 +3,8 @@ import SwiftData
 
 private enum RootTab: Hashable {
     case today
-    case feed
+    case book
     case saved
-    case listen
 }
 
 struct ContentView: View {
@@ -14,7 +13,6 @@ struct ContentView: View {
     @Query private var states: [UserState]
     @State private var store = ContentStore()
     @State private var selectedTab: RootTab = .today
-    @State private var pinnedVerseID: String?
     @State private var didCompleteFirstActivation = false
     @State private var isPlayerPresented = false
     @AppStorage(SettingsKeys.appearance) private var appearance = AppearanceChoice.auto.rawValue
@@ -40,24 +38,18 @@ struct ContentView: View {
                             }
                             .tabItem { Label("Today", systemImage: "sun.horizon") }
                             .tag(RootTab.today)
-                        FeedView(store: store, state: state, pinnedID: pinnedVerseID)
+                        BookView { selectedTab = .today }
                             .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
                                 MiniPlayerView { isPlayerPresented = true }
                             }
-                            .tabItem { Label("Feed", systemImage: "book") }
-                            .tag(RootTab.feed)
+                            .tabItem { Label("Bible", systemImage: "book") }
+                            .tag(RootTab.book)
                         LibraryView(store: store, state: state)
                             .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
                                 MiniPlayerView { isPlayerPresented = true }
                             }
                             .tabItem { Label("Saved", systemImage: "bookmark") }
                             .tag(RootTab.saved)
-                        ListenView { isPlayerPresented = true }
-                            .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
-                                MiniPlayerView { isPlayerPresented = true }
-                            }
-                            .tabItem { Label("Listen", systemImage: "headphones") }
-                            .tag(RootTab.listen)
                     }
                     .miniPlayerAccessory(isEnabled: audio.current != nil) {
                         MiniPlayerView { isPlayerPresented = true }
@@ -77,17 +69,7 @@ struct ContentView: View {
                     }
                     .onOpenURL { url in
                         guard url.scheme == "bibleapp" else { return }
-                        switch url.host {
-                        case "feed": selectedTab = .feed
-                        case "listen": selectedTab = .listen
-                        case "verse":
-                            let id = url.lastPathComponent
-                            if !id.isEmpty, id != "/" {
-                                pinnedVerseID = id
-                                selectedTab = .feed
-                            }
-                        default: break
-                        }
+                        selectedTab = .today
                     }
                 } else {
                     OnboardingView(state: state)

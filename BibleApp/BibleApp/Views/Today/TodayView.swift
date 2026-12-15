@@ -117,11 +117,10 @@ struct TodayView: View {
                     }
 
                     if showsWidgetPrompt {
-                        PromptCard(title: "Keep today's verse on your Lock Screen",
-                                   message: "The widget changes with the mood you pick here.",
-                                   actionTitle: "Show me how",
-                                   action: { isWidgetGuidePresented = true },
-                                   onDismiss: { withAnimation(.smooth) { state.hasDismissedWidgetPrompt = true } })
+                        WidgetPromptCard(reference: currentEntry?.reference ?? "",
+                                         text: currentText ?? "",
+                                         onShow: { isWidgetGuidePresented = true },
+                                         onDismiss: { withAnimation(.smooth) { state.hasDismissedWidgetPrompt = true } })
                         .transition(.opacity)
                         .introRise(shown(.blocks), delay: 0.24)
                     }
@@ -131,6 +130,7 @@ struct TodayView: View {
                 .padding(.bottom, Spacing.xl)
             }
             .scrollIndicators(.hidden)
+            .statusBarScrim(.dawn)
             .background { AppBackground(style: .dawn) }
             .navigationTitle("Today")
             .toolbar(.hidden, for: .navigationBar)

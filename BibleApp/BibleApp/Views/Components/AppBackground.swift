@@ -63,10 +63,41 @@ struct AppBackground: View {
     }
 }
 
-private extension Color {
+extension Color {
     init(hex: UInt32) {
         self.init(red: Double((hex >> 16) & 0xFF) / 255,
                   green: Double((hex >> 8) & 0xFF) / 255,
                   blue: Double(hex & 0xFF) / 255)
+    }
+}
+
+/// Covers the status bar on screens that hide the navigation bar, so content
+/// scrolling up fades into the same sky instead of running under the clock.
+/// The band is the screen's own background, masked to the top edge.
+private struct StatusBarScrim: ViewModifier {
+    let style: AppBackground.Style
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            GeometryReader { proxy in
+                AppBackground(style: style)
+                    .mask(alignment: .top) {
+                        LinearGradient(stops: [.init(color: .black, location: 0),
+                                               .init(color: .black, location: 0.7),
+                                               .init(color: .clear, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: proxy.safeAreaInsets.top + Spacing.l)
+                    }
+                    .ignoresSafeArea()
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+extension View {
+    func statusBarScrim(_ style: AppBackground.Style) -> some View {
+        modifier(StatusBarScrim(style: style))
     }
 }

@@ -31,6 +31,27 @@ enum Mood: String, CaseIterable, Identifiable {
 
     var title: String { rawValue.capitalized }
 
+    /// A few words saying what the mood means, shown under its name.
+    var hint: String {
+        switch self {
+        case .anxious: "Worry won't let go"
+        case .grieving: "Missing someone"
+        case .doubting: "Faith feels far"
+        case .thankful: "Counting blessings"
+        case .weary: "Running on empty"
+        case .lost: "Not sure which way"
+        case .restless: "Can't find peace"
+        case .discouraged: "Hope is low"
+        case .lonely: "Feeling alone"
+        case .guilty: "Carrying regret"
+        case .aimless: "Searching for purpose"
+        case .unworthy: "Feeling not enough"
+        }
+    }
+
+    /// Face illustration in Assets.xcassets/MoodFaces (mockup mood-faces-v2, F2).
+    var face: String { "mood-\(rawValue)" }
+
     var symbol: String {
         switch self {
         case .anxious: "wind"

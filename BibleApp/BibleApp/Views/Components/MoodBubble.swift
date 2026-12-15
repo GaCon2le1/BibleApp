@@ -5,13 +5,19 @@ import SwiftUI
 struct MoodBubble: View {
     let title: String
     let symbol: String
+    /// A mood face asset; drawn instead of `symbol` and fills the circle.
+    var face: String?
     let isOn: Bool
+    /// The "More" bubble: a soft Ribbon fill instead of the white one.
     var isOutlined = false
     /// Lets the check-in card fly this bubble's icon to the moodboard.
     var flight: Namespace.ID?
+    var diameter: CGFloat = 50
     let action: () -> Void
 
-    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 50
+    @ScaledMetric(relativeTo: .footnote) private var scale: CGFloat = 1
+
+    private var size: CGFloat { diameter * scale }
 
     var body: some View {
         Button(action: action) {
@@ -34,19 +40,37 @@ struct MoodBubble: View {
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
+    @ViewBuilder
     private var circle: some View {
+        if let face {
+            Image(face)
+                .resizable()
+                .scaledToFit()
+                .padding(isOn ? 5 : 0)
+                .background {
+                    if isOn {
+                        Circle().strokeBorder(Color.theme.accent, lineWidth: 2.5)
+                    }
+                }
+                .scaleEffect(isOn ? 1.06 : 1)
+                .animation(.snappy(duration: 0.2), value: isOn)
+        } else {
+            symbolCircle
+        }
+    }
+
+    private var symbolCircle: some View {
         ZStack {
             if isOutlined {
-                Circle().strokeBorder(Color.theme.textSecondary.opacity(0.35), lineWidth: 1.5)
+                Circle().fill(Color.theme.accentSoft)
             } else {
                 Circle()
                     .fill(isOn ? Color.theme.accent : Color.theme.surface.opacity(0.9))
                     .shadow(color: Color.theme.cardShadow.opacity(isOn ? 0 : 0.06), radius: 4, y: 2)
             }
             Image(systemName: symbol)
-                .font(.title3)
-                .foregroundStyle(isOn ? Color.theme.onAccent
-                                 : isOutlined ? Color.theme.textSecondary : Color.theme.accent)
+                .font(isOutlined ? .body.weight(.semibold) : .title3)
+                .foregroundStyle(isOn ? Color.theme.onAccent : Color.theme.accent)
                 .symbolEffect(.bounce, value: isOn)
         }
     }

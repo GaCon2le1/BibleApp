@@ -44,12 +44,12 @@ struct CheckInCard: View {
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: Spacing.sm) {
                     ForEach(bubbleMoods) { item in
-                        MoodBubble(title: item.title, symbol: item.symbol,
+                        MoodBubble(title: item.title, symbol: item.symbol, face: item.face,
                                    isOn: shownMood == item, flight: flight) {
                             pick(item)
                         }
                     }
-                    MoodBubble(title: "More", symbol: "ellipsis", isOn: false, isOutlined: true, action: onMore)
+                    MoodBubble(title: "More", symbol: "square.grid.2x2", isOn: false, isOutlined: true, action: onMore)
                 }
                 .padding(.horizontal, Spacing.m)
                 .padding(.vertical, Spacing.xs)
@@ -119,13 +119,18 @@ struct CheckInCard: View {
                 .foregroundStyle(isToday ? Color.theme.accent : Color.theme.textSecondary)
 
             ZStack {
-                if isActive {
+                if isActive, let mood = moods[day] {
+                    Image(mood.face)
+                        .resizable()
+                        .scaledToFit()
+                        .transition(.scale(scale: 0.4).combined(with: .opacity))
+                        .id(mood)
+                } else if isActive {
                     Circle().fill(Color.theme.accent)
-                    Image(systemName: moods[day]?.symbol ?? "checkmark")
+                    Image(systemName: "checkmark")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Color.theme.onAccent)
                         .transition(.scale(scale: 0.4).combined(with: .opacity))
-                        .id(moods[day])
                 } else if isToday {
                     Circle().stroke(Color.theme.accent.opacity(0.18), lineWidth: 2)
                     Circle()
@@ -152,12 +157,11 @@ struct CheckInCard: View {
     }
 
     private func flyer(_ mood: Mood) -> some View {
-        Image(systemName: mood.symbol)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(Color.theme.onAccent)
+        Image(mood.face)
+            .resizable()
+            .scaledToFit()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.theme.accent, in: Circle())
-            .shadow(color: Color.theme.accent.opacity(0.3), radius: 7, y: 6)
+            .shadow(color: Color.theme.cardShadow.opacity(0.18), radius: 7, y: 6)
             .matchedGeometryEffect(id: hasLanded ? "today" : "bubble-\(mood.title)",
                                    in: flight, properties: .frame, isSource: false)
             .allowsHitTesting(false)

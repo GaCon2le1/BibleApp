@@ -2,10 +2,22 @@
 
 Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs/product/`
 
+## 2026-12-15
+
+### Đã làm
+
+- Giai đoạn 0 (kế hoạch trong doc định hướng iOS): tab bar còn 3 tab Today · Bible · Saved. Feed và Listen bỏ khỏi tab bar (giữ code). Tab Bible tạm là màn trống `Views/Book/BookView.swift` có nút "Open today's verse", chờ giai đoạn 2
+- Live Activity tắt bằng `FeatureFlags.liveActivities = false`, chặn ngay trong `start` của `ReadingSessionController` và `LyricsActivityController`
+- Link `bibleapp://` từ widget giờ mở tab Today (trước mở Feed)
+- Today: dải nền trời che status bar khi cuộn (`statusBarScrim(.dawn)` trong `AppBackground.swift`)
+- Thẻ gợi ý thêm widget làm lại theo bản A2 của mockup `widget-phase1.html` (`WidgetPromptCard.swift`): thẻ trắng giống thẻ câu, điện thoại nhỏ bên trái ló lên từ mép thẻ, màn khoá có giờ thật và widget hiện đúng câu đang xem; widget nổi lên 1 lần khi thẻ hiện (tắt khi Reduce Motion). Điều kiện hiện và nút ✕ giữ như cũ. `PromptCard` không còn dùng, chưa xoá
+- Icon tâm trạng đổi từ SF Symbols sang 12 gương mặt màu (bản F2 trong mockup `mood-faces-v2.html`): SVG vector trong `Assets.xcassets/MoodFaces`, tên `Mood.face`. Dùng ở bubble Moodboard (chọn = viền Ribbon + phóng nhẹ), ô ngày trong tuần, icon bay khi chọn, sheet More. Nút More vẫn là SF Symbol. `Mood.symbol` giữ lại, chưa xoá
+
 ## 2026-12-02
 
 ### Đã làm
 
+- Sheet "More" làm lại theo mockup `more-sheet-v2.html` bản T1: nền Trời sớm, tiêu đề serif + dòng phụ, nút đóng ✕ kính, 12 tâm trạng thành thẻ ngang 2 cột (icon trái, tên serif + câu ngắn `Mood.hint`), sheet tự cao vừa nội dung nên không phải cuộn. Nút "More" trong thẻ check-in đổi sang nền hồng Ribbon nhạt + icon `square.grid.2x2`
 - **Today vòng 2** (mockup `home-v7.html`, `home-v8.html` bản C1):
   - Tiêu đề "Today" tự vẽ bằng New York, thẳng lề 20 với nội dung (large title hệ thống lệch 4pt, chỉ vẽ SF). Nút Settings kính (`ChromeGlass.swift`)
   - Gộp tâm trạng + streak thành `CheckInCard`, đặt trên thẻ câu: câu hỏi + "N-day streak", hàng nút tròn 50pt, nhãn MOODBOARD, 7 ô ngày 30pt có icon tâm trạng

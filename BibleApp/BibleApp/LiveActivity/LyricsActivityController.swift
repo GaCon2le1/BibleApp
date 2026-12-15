@@ -25,7 +25,8 @@ final class LyricsActivityController {
             return
         }
         end()
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        guard FeatureFlags.liveActivities,
+              ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         do {
             activity = try Activity.request(
                 attributes: ListeningAttributes(episodeID: episode.id, episodeTitle: episode.title),
