@@ -22,7 +22,7 @@ struct BookView: View {
         @Bindable var navigator = navigator
         NavigationStack(path: $navigator.path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     titleRow
                     ContinueReadingCard(state: state, fallback: todayEntry) { book, chapter, verse in
                         navigator.path.append(.chapter(book: book, chapter: chapter, verse: verse))
@@ -116,10 +116,19 @@ struct BookView: View {
         .padding(.bottom, Spacing.m)
     }
 
+    /// Chapters read per book, counted once per render rather than per cover.
+    private var readCounts: [String: Int] {
+        state.readChapters.reduce(into: [:]) { counts, key in
+            if let book = key.split(separator: ".").first { counts[String(book), default: 0] += 1 }
+        }
+    }
+
+    @ViewBuilder
     private func testament(old: Bool) -> some View {
         let shelves = BibleLibrary.shelves(for: translation).filter { $0.isOldTestament == old }
+        let counts = readCounts
         let count = shelves.reduce(0) { $0 + $1.books.count }
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
                 Text(old ? "Old Testament" : "New Testament")
                     .font(.system(.title2, design: .serif).weight(.semibold))
@@ -132,7 +141,8 @@ struct BookView: View {
             }
             .padding(.top, Spacing.xl)
             ForEach(shelves) { shelf in
-                ShelfRow(shelf: shelf, state: state, translation: translation,
+                ShelfRow(shelf: shelf, readCounts: counts, currentBook: state.lastReadBook,
+                         translation: translation,
                          onSeeAll: { navigator.path.append(.shelf(shelf.id)) },
                          onPick: { pickedBook = $0 })
             }
@@ -263,7 +273,8 @@ private struct TodayInContextRow: View {
 
 private struct ShelfRow: View {
     let shelf: BibleShelf
-    let state: UserState
+    let readCounts: [String: Int]
+    let currentBook: String?
     let translation: Translation
     let onSeeAll: () -> Void
     let onPick: (BibleBook) -> Void
@@ -288,7 +299,7 @@ private struct ShelfRow: View {
             .frame(minHeight: 44)
 
             ScrollView(.horizontal) {
-                HStack(alignment: .bottom, spacing: Spacing.sm) {
+                LazyHStack(alignment: .bottom, spacing: Spacing.sm) {
                     ForEach(shelf.books) { book in
                         Button { onPick(book) } label: {
                             spine(book)
@@ -308,10 +319,10 @@ private struct ShelfRow: View {
 
     private func spine(_ book: BibleBook) -> some View {
         let count = book.chapterCount(in: translation)
-        let read = state.readCount(of: book.id)
+        let read = readCounts[book.id] ?? 0
         return BookSpine(book: book, chapterCount: count,
                          progress: Double(read) / Double(max(count, 1)),
-                         isCurrent: state.lastReadBook == book.id,
+                         isCurrent: currentBook == book.id,
                          height: count >= 40 ? 132 : 122)
     }
 }

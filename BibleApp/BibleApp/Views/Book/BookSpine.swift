@@ -35,20 +35,13 @@ struct BookSpine: View {
             rule.padding(.top, 10 * scale)
             rule.frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 8 * scale)
 
-            ViewThatFits(in: .horizontal) {
-                ForEach([15.0, 14, 13, 12, 11], id: \.self) { size in
-                    Text(spineLines)
-                        .font(.system(size: size * scale, weight: .semibold, design: .serif))
-                        .lineSpacing(-1)
-                        .fixedSize()
-                }
-                Text(spineLines)
-                    .font(.system(size: 10 * scale, weight: .semibold, design: .serif))
-                    .minimumScaleFactor(0.6)
-            }
-            .foregroundStyle(Color(red: 0.984, green: 0.953, blue: 0.894))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 22 * scale)
+            Text(spineLines)
+                .font(.system(size: nameSize * scale, weight: .semibold, design: .serif))
+                .lineSpacing(-1)
+                .lineLimit(3)
+                .minimumScaleFactor(0.8)
+                .foregroundStyle(Color(red: 0.984, green: 0.953, blue: 0.894))
+                .padding(.top, 22 * scale)
                 .padding(.leading, 16 * scale)
                 .padding(.trailing, 10 * scale)
 
@@ -84,6 +77,7 @@ struct BookSpine: View {
         }
         .frame(width: width, height: height)
         .clipShape(shape)
+        .drawingGroup()
         .shadow(color: Color.theme.cardShadow.opacity(0.16), radius: 7, y: 6)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(book.name)
@@ -109,6 +103,13 @@ struct BookSpine: View {
         "Colossians": "Colos-\nsians", "Thessalonians": "Thessa-\nlonians", "Maccabees": "Macca-\nbees",
     ]
 
+    /// Largest size at which the longest cover line fits 60 pt, estimated
+    /// from its length so no text has to be measured.
+    private var nameSize: CGFloat {
+        let longest = spineLines.split(separator: "\n").map(\.count).max() ?? 1
+        return min(15, max(10, 60 / (CGFloat(longest) * 0.55)))
+    }
+
     private var rule: some View {
         Rectangle()
             .fill(Color.coverGold.opacity(0.75))
@@ -117,17 +118,11 @@ struct BookSpine: View {
             .padding(.trailing, 12 * scale)
     }
 
+    /// Paper seen from the side: a light edge that darkens toward the cover.
     private var pageEdge: some View {
-        Canvas { context, size in
-            var y: CGFloat = 0
-            var light = true
-            while y < size.height {
-                context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)),
-                             with: .color(light ? Color(red: 0.961, green: 0.929, blue: 0.863)
-                                                : Color(red: 0.890, green: 0.843, blue: 0.753)))
-                y += 1
-                light.toggle()
-            }
-        }
+        LinearGradient(colors: [Color(red: 0.890, green: 0.843, blue: 0.753),
+                                Color(red: 0.961, green: 0.929, blue: 0.863),
+                                Color(red: 0.925, green: 0.886, blue: 0.808)],
+                       startPoint: .leading, endPoint: .trailing)
     }
 }

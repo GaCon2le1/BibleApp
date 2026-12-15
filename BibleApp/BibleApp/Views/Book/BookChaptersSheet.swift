@@ -51,10 +51,9 @@ struct BookChaptersSheet: View {
         }
         .scrollIndicators(.hidden)
         .background(Color.theme.background.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.theme.background)
-        .presentationCornerRadius(34)
     }
 
     private var header: some View {

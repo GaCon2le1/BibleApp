@@ -57,8 +57,15 @@ enum BibleLibrary {
 
     static func book(_ id: String) -> BibleBook? { byID[id] }
 
+    private static let allShelves = makeShelves(withDeuterocanon: true)
+    private static let protestantShelves = makeShelves(withDeuterocanon: false)
+
     /// The shelves for a translation. The Catholic books only show in CPDV.
     static func shelves(for translation: Translation) -> [BibleShelf] {
+        translation == .cpdv ? allShelves : protestantShelves
+    }
+
+    private static func makeShelves(withDeuterocanon: Bool) -> [BibleShelf] {
         let layout: [(String, String, Bool, UInt32, [String])] = [
             ("law", "The Law", true, 0x7A5A34, ["Pentateuch"]),
             ("history", "History", true, 0x3F5F6B, ["Historical"]),
@@ -73,26 +80,36 @@ enum BibleLibrary {
         return layout.compactMap { id, title, isOld, color, groups in
             let shelfBooks = books.filter {
                 $0.isOldTestament == isOld && groups.contains($0.group)
-                    && (!$0.isDeuterocanon || translation == .cpdv)
+                    && (!$0.isDeuterocanon || withDeuterocanon)
             }
             guard !shelfBooks.isEmpty else { return nil }
             return BibleShelf(id: id, title: title, isOldTestament: isOld, color: color, books: shelfBooks)
         }
     }
 
+    private static let shelfByBook: [String: BibleShelf] = Dictionary(
+        allShelves.flatMap { shelf in shelf.books.map { ($0.id, shelf) } },
+        uniquingKeysWith: { first, _ in first })
+
     static func shelf(containing bookID: String) -> BibleShelf? {
-        shelves(for: .cpdv).first { $0.books.contains { $0.id == bookID } }
+        shelfByBook[bookID]
     }
 
-    /// The cover color of a book: its shelf's color, a shade lighter or
+    /// The cover color of each book: its shelf's color, a shade lighter or
     /// darker by position so neighbours don't blend.
-    static func coverColor(for bookID: String) -> Color {
-        guard let shelf = shelf(containing: bookID),
-              let index = shelf.books.firstIndex(where: { $0.id == bookID }) else {
-            return Color.theme.accent
-        }
+    private static let covers: [String: Color] = {
         let shades: [Double] = [0, 0.1, -0.08, 0.16, -0.04]
-        return Color(rgb: shelf.color, shade: shades[index % shades.count])
+        var result: [String: Color] = [:]
+        for shelf in allShelves {
+            for (index, book) in shelf.books.enumerated() {
+                result[book.id] = Color(rgb: shelf.color, shade: shades[index % shades.count])
+            }
+        }
+        return result
+    }()
+
+    static func coverColor(for bookID: String) -> Color {
+        covers[bookID] ?? Color.theme.accent
     }
 
     /// The book after this one in reading order, within the translation.

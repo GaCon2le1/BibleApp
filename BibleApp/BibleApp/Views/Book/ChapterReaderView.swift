@@ -14,6 +14,10 @@ struct ChapterReaderView: View {
     @State private var selected: Int?
     @State private var isChapterSheetPresented = false
     @State private var didCopy = 0
+    /// Furthest verse reached in this chapter; saved when the chapter closes,
+    /// so scrolling never writes to the store.
+    @State private var furthest = 0
+    @State private var didMarkRead = false
     @AppStorage(SettingsKeys.textSize) private var textSize = TextSizeChoice.standard.rawValue
 
     init(store: ContentStore, state: UserState, book: String, chapter: Int, verse: Int?) {
@@ -63,6 +67,8 @@ struct ChapterReaderView: View {
             }
             .task(id: "\(bookID).\(chapter).\(translation.rawValue)") {
                 openChapter()
+                furthest = 0
+                didMarkRead = false
                 try? await Task.sleep(for: .milliseconds(60))
                 if let highlight, let target = paragraphs.first(where: { $0.contains(highlight - 1) }) {
                     withAnimation(.smooth) { proxy.scrollTo(target.lowerBound + 1, anchor: UnitPoint(x: 0, y: 0.2)) }
@@ -105,6 +111,7 @@ struct ChapterReaderView: View {
                 }
             }
         }
+        .onDisappear { saveFurthest() }
         .sensoryFeedback(.selection, trigger: selected)
         .sensoryFeedback(.success, trigger: didCopy)
     }
@@ -192,7 +199,11 @@ struct ChapterReaderView: View {
         VStack(spacing: Spacing.m) {
             Color.clear
                 .frame(height: 1)
-                .onAppear { if !verses.isEmpty { state.markRead(book: bookID, chapter: chapter) } }
+                .onAppear {
+                    guard !verses.isEmpty, !didMarkRead else { return }
+                    didMarkRead = true
+                    state.markRead(book: bookID, chapter: chapter)
+                }
             HStack(spacing: Spacing.sm) {
                 if let previous = previousChapter {
                     chapterButton(title: previous.title, systemImage: "chevron.left", leading: true) {
@@ -259,6 +270,7 @@ struct ChapterReaderView: View {
     }
 
     private func go(to book: String, chapter: Int) {
+        saveFurthest()
         selected = nil
         highlight = nil
         bookID = book
@@ -271,11 +283,15 @@ struct ChapterReaderView: View {
         }
     }
 
-    /// Keeps the furthest verse reached in this chapter, for Continue reading.
     private func noteReached(verse: Int) {
+        if verse > furthest { furthest = verse }
+    }
+
+    /// Stores the furthest verse reached, for Continue reading.
+    private func saveFurthest() {
         guard state.lastReadBook == bookID, state.lastReadChapter == chapter,
-              verse > state.lastReadVerse else { return }
-        state.setReadingPosition(book: bookID, chapter: chapter, verse: verse)
+              furthest > state.lastReadVerse else { return }
+        state.setReadingPosition(book: bookID, chapter: chapter, verse: furthest)
     }
 
     private func reference(_ verse: Int) -> String {
