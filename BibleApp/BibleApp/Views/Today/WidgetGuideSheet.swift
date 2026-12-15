@@ -241,9 +241,10 @@ private struct GuideStage: View {
                 case .home: HomeScreenScene(step: step, text: text)
                 }
             }
-            .padding(.top, 22)
+            .scaleEffect(0.84, anchor: .top)
+            .padding(.top, 14)
         }
-        .frame(height: 330)
+        .frame(height: 330, alignment: .top)
         .clipShape(RoundedRectangle(cornerRadius: Radius.hero, style: .continuous))
         .environment(\.dynamicTypeSize, .large)
         .accessibilityHidden(true)
