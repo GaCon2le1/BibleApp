@@ -19,8 +19,34 @@ final class UserState {
     /// One entry per day a mood was picked, as "yyyy-MM-dd=mood". The last
     /// pick of a day wins. Drives the mood icons in the streak week.
     var moodLog: [String] = []
+    /// Chapters read to the end in the Bible tab, as "PSA.46".
+    var readChapters: [String] = []
+    /// Where the reader left off in the Bible tab.
+    var lastReadBook: String?
+    var lastReadChapter: Int = 0
+    var lastReadVerse: Int = 0
 
     init() {}
+
+    func isRead(book: String, chapter: Int) -> Bool {
+        readChapters.contains("\(book).\(chapter)")
+    }
+
+    func readCount(of book: String) -> Int {
+        readChapters.filter { $0.hasPrefix(book + ".") }.count
+    }
+
+    func markRead(book: String, chapter: Int) {
+        let key = "\(book).\(chapter)"
+        if !readChapters.contains(key) { readChapters.append(key) }
+        markActiveToday()
+    }
+
+    func setReadingPosition(book: String, chapter: Int, verse: Int) {
+        if lastReadBook != book { lastReadBook = book }
+        if lastReadChapter != chapter { lastReadChapter = chapter }
+        if lastReadVerse != verse { lastReadVerse = verse }
+    }
 
     /// The verse picked for today's mood, if a mood was picked today.
     var todaysMoodVerseID: String? {

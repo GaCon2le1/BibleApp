@@ -6,6 +6,8 @@ struct VerseContextSheet: View {
     let text: String
     let translation: String
     let context: String
+    /// Opens the verse's chapter in the Bible tab.
+    var onReadChapter: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
 
@@ -38,6 +40,21 @@ struct VerseContextSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Color.theme.surface,
                                     in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                        .padding(.top, Spacing.s)
+                    }
+
+                    if let onReadChapter {
+                        Button {
+                            dismiss()
+                            onReadChapter()
+                        } label: {
+                            Label("Read the whole chapter", systemImage: "book.pages")
+                                .font(.headline)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .foregroundStyle(Color.theme.accent)
+                                .background(Color.theme.accentSoft, in: Capsule())
+                        }
+                        .buttonStyle(PressableStyle())
                         .padding(.top, Spacing.s)
                     }
                 }

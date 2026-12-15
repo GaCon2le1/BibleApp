@@ -13,6 +13,7 @@ struct ContentView: View {
     @Query private var states: [UserState]
     @State private var store = ContentStore()
     @State private var selectedTab: RootTab = .today
+    @State private var bible = BibleNavigator()
     @State private var didCompleteFirstActivation = false
     @State private var isPlayerPresented = false
     @AppStorage(SettingsKeys.appearance) private var appearance = AppearanceChoice.auto.rawValue
@@ -39,7 +40,7 @@ struct ContentView: View {
                             }
                             .tabItem { Label("Today", systemImage: "sun.horizon") }
                             .tag(RootTab.today)
-                        BookView { selectedTab = .today }
+                        BookView(store: store, state: state)
                             .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
                                 MiniPlayerView { isPlayerPresented = true }
                             }
@@ -65,8 +66,12 @@ struct ContentView: View {
                     } message: {
                         Text(audio.alertMessage ?? "")
                     }
+                    .environment(bible)
                     .onChange(of: selectedTab) { _, _ in
                         ads.tabDidChange()
+                    }
+                    .onChange(of: bible.openRequests) { _, _ in
+                        selectedTab = .book
                     }
                     .onOpenURL { url in
                         guard url.scheme == "bibleapp" else { return }

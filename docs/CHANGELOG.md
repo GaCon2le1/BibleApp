@@ -6,6 +6,13 @@ Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs
 
 ### Đã làm
 
+- **Giai đoạn 2a · Tab Bible đọc cả chương** (mockup `bible-library-v2.html` L1 + `bible-reader.html` B1):
+  - Màn chính: thẻ Continue reading (cuốn sách nhỏ, câu đang dừng, tiến độ; chưa đọc gì thì gợi ý chương của câu hôm nay), dòng "Today's verse in context", Cựu Ước / Tân Ước chia kệ theo nhóm; gáy sách bìa cứng (viền ép kim, mép giấy, bóng gáy, sách dày cao hơn, tên dài ngắt có gạch nối), dải hồng ở sách đang đọc, vạch vàng tiến độ; See all (lưới 3 cột), tìm sách, menu đổi bản dịch; CPDV thêm kệ Deuterocanon
+  - Sheet chọn chương: bìa lớn, nhóm, câu giới thiệu từng sách (73 câu), "N of M read", lưới chương đỏ/hồng/ruy băng vàng chương có câu hôm nay
+  - Màn đọc B1: chữ serif liền đoạn theo cỡ chữ Settings, số câu nhỏ đỏ, câu mở từ Today tô vàng + ruy băng lề và tự cuộn tới; bấm câu → thanh Save (câu có trong thư viện, không CPDV) / Copy / Share; nút chương trước/sau (qua sách kế); đọc tới cuối chương → đánh dấu đã đọc + tính streak; nút tiêu đề mở sheet chương + đổi KJV/BSB/CPDV
+  - Today: sheet Context có nút "Read the whole chapter" → nhảy sang tab Bible đúng câu
+  - Dữ liệu: `tools/build_bible_text.py` tách `data/source` thành `Resources/bible/bible_<TR>_<BOOK>.json` (205 file, 13 MB chưa nén); `cpdv_verse_map.json` để tô đúng câu khi CPDV đánh số khác; `UserState` thêm readChapters/lastRead*
+  - Chưa thử trên máy; kiểm tra bằng render trên Mac (kệ, gáy sách, đoạn văn)
 - **Mặt tâm trạng R3** (mockup `mood-faces-v3.html`): vẫn phẳng, nền đậm hơn 10% theo màu nét, nét mặt to hơn 14% quanh tâm mặt, má hồng nhẹ mọi mặt (trừ Thankful vốn có); chi tiết phụ (? z … giọt, bóng tròn) giữ cỡ cũ
 - **Sheet hướng dẫn thêm widget làm lại theo G1** (mockup `widget-guide.html`): điện thoại nhỏ diễn từng bước (chạm giữ → Customize → ô dưới giờ → danh sách widget → widget hiện câu hôm nay), bước đang diễn nổi thành thẻ, bấm bước để nhảy tới, lặp 2,2 giây; gạt Lock Screen / Home Screen (3 bước Home Screen mới); nút Done; Reduce Motion chỉ hiện ảnh cuối. `RibbonShape` chuyển vào `Shared` dùng chung app, widget và sheet
 - **Giai đoạn 1 · Widget** (mockup `widget-phase1.html`):

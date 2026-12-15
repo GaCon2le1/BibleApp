@@ -21,6 +21,7 @@ struct TodayView: View {
     let state: UserState
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(BibleNavigator.self) private var bible
     @AppStorage("todayIntroDay") private var introDay = ""
 
     @State private var mood: Mood?
@@ -150,7 +151,9 @@ struct TodayView: View {
                     VerseContextSheet(reference: entry.reference,
                                       text: currentText ?? "",
                                       translation: shownTranslation.rawValue,
-                                      context: content[entry.id]?.context ?? "")
+                                      context: content[entry.id]?.context ?? "") {
+                        bible.open(book: entry.book, chapter: entry.chapter, verse: entry.verse)
+                    }
                 }
             }
             .sheet(isPresented: $isWidgetGuidePresented) {
