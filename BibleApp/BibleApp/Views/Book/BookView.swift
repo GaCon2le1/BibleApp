@@ -313,19 +313,8 @@ private struct ShelfGridView: View {
                         .padding(.top, 2)
                         .padding(.bottom, Spacing.ml)
                     LazyVStack(spacing: 0) {
-                        ForEach(shelf.books) { book in
-                            row(book)
-                            if book.id != shelf.books.last?.id {
-                                Rectangle()
-                                    .fill(Color.theme.separator.opacity(0.45))
-                                    .frame(height: 1)
-                                    .padding(.leading, 74)
-                            }
-                        }
+                        BookList(books: shelf.books, state: state, onPick: onPick)
                     }
-                    .background(Color.theme.card, in: RoundedRectangle(cornerRadius: Radius.card + 2, style: .continuous))
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.card + 2, style: .continuous))
-                    .shadow(color: Color.theme.cardShadow.opacity(0.08), radius: 12, y: 6)
                 }
                 .padding(.horizontal, Spacing.ml)
                 .padding(.bottom, Spacing.xxl + Spacing.l)
@@ -335,6 +324,87 @@ private struct ShelfGridView: View {
         .background { AppBackground(style: .dawn) }
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+}
+
+/// Find a book by name.
+private struct BookSearchView: View {
+    let state: UserState
+    let onPick: (BibleBook) -> Void
+
+    @State private var query = ""
+
+    private var results: [BibleBook] {
+        let books = BibleLibrary.books.filter { !$0.isDeuterocanon || state.preferredTranslation == .cpdv }
+        guard !query.isEmpty else { return books }
+        return books.filter { $0.name.localizedCaseInsensitiveContains(query) }
+    }
+
+    var body: some View {
+        let old = results.filter(\.isOldTestament)
+        let new = results.filter { !$0.isOldTestament }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                section("Old Testament", old)
+                section("New Testament", new)
+            }
+            .padding(.horizontal, Spacing.ml)
+            .padding(.bottom, Spacing.xxl + Spacing.l)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.immediately)
+        .background { AppBackground(style: .dawn) }
+        .overlay {
+            if results.isEmpty {
+                ContentUnavailableView.search(text: query)
+            }
+        }
+        .navigationTitle("Books")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search books")
+    }
+
+    @ViewBuilder
+    private func section(_ title: String, _ books: [BibleBook]) -> some View {
+        if !books.isEmpty {
+            Text(title.uppercased())
+                .font(.caption.weight(.bold))
+                .tracking(0.9)
+                .foregroundStyle(Color.theme.textSecondary)
+                .padding(.leading, Spacing.xs)
+                .padding(.top, Spacing.m)
+                .padding(.bottom, Spacing.s)
+                .accessibilityAddTraits(.isHeader)
+            BookList(books: books, state: state, onPick: onPick)
+                .padding(.bottom, Spacing.s)
+        }
+    }
+}
+
+/// Books in one rounded card, one row each: a small spine, the name, what
+/// the book is about and how much of it is read.
+private struct BookList: View {
+    let books: [BibleBook]
+    let state: UserState
+    let onPick: (BibleBook) -> Void
+
+    private var translation: Translation { state.preferredTranslation }
+
+    var body: some View {
+        LazyVStack(spacing: 0) {
+            ForEach(books) { book in
+                row(book)
+                if book.id != books.last?.id {
+                    Rectangle()
+                        .fill(Color.theme.separator.opacity(0.45))
+                        .frame(height: 1)
+                        .padding(.leading, 74)
+                }
+            }
+        }
+        .background(Color.theme.card, in: RoundedRectangle(cornerRadius: Radius.card + 2, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card + 2, style: .continuous))
+        .shadow(color: Color.theme.cardShadow.opacity(0.08), radius: 12, y: 6)
     }
 
     private func row(_ book: BibleBook) -> some View {
@@ -380,48 +450,5 @@ private struct ShelfGridView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows the chapters")
-    }
-}
-
-/// Find a book by name.
-private struct BookSearchView: View {
-    let state: UserState
-    let onPick: (BibleBook) -> Void
-
-    @State private var query = ""
-
-    private var results: [BibleBook] {
-        let books = BibleLibrary.books.filter { !$0.isDeuterocanon || state.preferredTranslation == .cpdv }
-        guard !query.isEmpty else { return books }
-        return books.filter { $0.name.localizedCaseInsensitiveContains(query) }
-    }
-
-    var body: some View {
-        List(results) { book in
-            Button { onPick(book) } label: {
-                HStack(spacing: Spacing.sm) {
-                    BookSpine(book: book, width: 30, height: 42)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(book.name)
-                            .font(.system(.body, design: .serif).weight(.semibold))
-                            .foregroundStyle(Color.theme.textPrimary)
-                        Text(book.blurb)
-                            .font(.footnote)
-                            .foregroundStyle(Color.theme.textSecondary)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            .listRowBackground(Color.theme.card)
-        }
-        .scrollContentBackground(.hidden)
-        .background(Color.theme.background.ignoresSafeArea())
-        .overlay {
-            if results.isEmpty {
-                ContentUnavailableView.search(text: query)
-            }
-        }
-        .navigationTitle("Books")
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search books")
     }
 }

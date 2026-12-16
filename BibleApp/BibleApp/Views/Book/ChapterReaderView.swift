@@ -18,6 +18,8 @@ struct ChapterReaderView: View {
     /// so scrolling never writes to the store.
     @State private var furthest = 0
     @State private var didMarkRead = false
+    /// Width of the text column, for setting the opening drop cap.
+    @State private var columnWidth: CGFloat = 0
     @AppStorage(SettingsKeys.textSize) private var textSize = TextSizeChoice.standard.rawValue
 
     init(store: ContentStore, state: UserState, book: String, chapter: Int, verse: Int?) {
@@ -63,6 +65,7 @@ struct ChapterReaderView: View {
                 .padding(.horizontal, 28)
                 .padding(.bottom, Spacing.xxl)
                 .frame(maxWidth: 680)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width - 56 } action: { columnWidth = $0 }
                 .frame(maxWidth: .infinity)
             }
             .task(id: "\(bookID).\(chapter).\(translation.rawValue)") {
@@ -77,6 +80,7 @@ struct ChapterReaderView: View {
                 }
             }
         }
+        .overlay(alignment: .top) { progressLine }
         .background(Color.theme.background.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -118,6 +122,19 @@ struct ChapterReaderView: View {
 
     // MARK: - Parts
 
+    /// How far into the chapter the reader is, as a hairline under the bar.
+    private var progressLine: some View {
+        let share = verses.isEmpty ? 0 : min(1, CGFloat(didMarkRead ? verses.count : furthest) / CGFloat(verses.count))
+        return GeometryReader { proxy in
+            Capsule()
+                .fill(Color.theme.accent.opacity(0.7))
+                .frame(width: proxy.size.width * share, height: 2)
+                .animation(.smooth(duration: 0.35), value: share)
+        }
+        .frame(height: 2)
+        .accessibilityHidden(true)
+    }
+
     private var titlePill: some View {
         Button { isChapterSheetPresented = true } label: {
             HStack(spacing: 6) {
@@ -139,22 +156,57 @@ struct ChapterReaderView: View {
         .accessibilityLabel("\(book?.title(chapter: chapter) ?? ""), \(translation.displayName). Choose a chapter")
     }
 
+    private var shelfTitle: String? {
+        BibleLibrary.shelves(for: translation).first { $0.books.contains { $0.id == bookID } }?.title
+    }
+
+    /// The book's own spine beside the chapter name, then a thin gold rule,
+    /// so the page opens like the book pulled from the shelf.
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text((book?.name ?? "").uppercased())
-                .font(.caption.weight(.bold))
-                .tracking(0.9)
-                .foregroundStyle(Color.theme.accent)
-            Text(bookID == "PSA" ? "Psalm \(chapter)" : "Chapter \(chapter)")
-                .font(.system(size: 34, weight: .semibold, design: .serif))
-                .foregroundStyle(Color.theme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .bottom, spacing: Spacing.m) {
+                if let book {
+                    let count = book.chapterCount(in: translation)
+                    ShelfSpine(book: book, chapterCount: count)
+                        .scaleEffect(0.5)
+                        .frame(width: ShelfSpine.spineWidth(chapters: count) * 0.5,
+                               height: ShelfSpine.spineHeight(for: book) * 0.5)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    if let shelfTitle {
+                        Text(shelfTitle.uppercased())
+                            .font(.caption.weight(.bold))
+                            .tracking(0.9)
+                            .foregroundStyle(Color.theme.accent)
+                    }
+                    Text(book?.name ?? "")
+                        .font(.system(.body, design: .serif))
+                        .foregroundStyle(Color.theme.textSecondary)
+                    Text(bookID == "PSA" ? "Psalm \(chapter)" : "Chapter \(chapter)")
+                        .font(.system(size: 34, weight: .semibold, design: .serif))
+                        .foregroundStyle(Color.theme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
+            GoldRule()
+                .padding(.top, Spacing.m)
         }
         .padding(.top, Spacing.m)
         .padding(.bottom, Spacing.ml)
     }
 
+    @ViewBuilder
     private func paragraph(_ range: Range<Int>) -> some View {
+        if range.lowerBound == 0, columnWidth > 0, let first = verses.first, first.count > 1,
+           first.first?.isLetter == true {
+            dropCapParagraph(range, first: first)
+        } else {
+            plainParagraph(range)
+        }
+    }
+
+    private func plainParagraph(_ range: Range<Int>) -> some View {
         Text(attributed(range))
             .font(.system(size: fontSize, design: .serif))
             .lineSpacing(fontSize * 0.42)
@@ -173,7 +225,74 @@ struct ChapterReaderView: View {
             }
     }
 
-    private func attributed(_ range: Range<Int>) -> AttributedString {
+    /// The chapter's first paragraph as in a printed Bible: a red initial two
+    /// lines tall, the words beside it measured to fill exactly those lines,
+    /// the rest running on full width below.
+    private func dropCapParagraph(_ range: Range<Int>, first: String) -> some View {
+        let body = UIFont.serif(size: fontSize)
+        let spacing = fontSize * 0.42
+        let pitch = body.lineHeight + spacing
+        let capSize = (pitch + body.capHeight) / UIFont.serif(size: 100, weight: .semibold).capHeight * 100
+        let capFont = UIFont.serif(size: capSize, weight: .semibold)
+        let initial = String(first.prefix(1))
+        let capWidth = ceil((initial as NSString).size(withAttributes: [.font: capFont]).width)
+        let gap: CGFloat = 6
+        let rest = String(first.dropFirst())
+        let split = DropCap.split(rest, width: columnWidth - capWidth - gap, font: body, spacing: spacing, lines: 2)
+        // Top of the initial's capital level with the first line's capitals.
+        let lift = (capFont.ascender - capFont.capHeight) - (body.ascender - body.capHeight)
+        return VStack(alignment: .leading, spacing: spacing) {
+            HStack(alignment: .top, spacing: gap) {
+                Text(initial)
+                    .font(.system(size: capSize, weight: .semibold, design: .serif))
+                    .foregroundStyle(Color.theme.accent)
+                    .fixedSize()
+                    .frame(width: capWidth, height: pitch * 2 - spacing, alignment: .topLeading)
+                    .offset(y: -lift)
+                    .accessibilityHidden(true)
+                Text(styled(split.head, verse: 1))
+                    .font(.system(size: fontSize, design: .serif))
+                    .lineSpacing(spacing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if !split.tail.isEmpty || range.count > 1 {
+                Text(attributed(range, firstVerseText: split.tail))
+                    .font(.system(size: fontSize, design: .serif))
+                    .lineSpacing(spacing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .foregroundStyle(Color.theme.textPrimary)
+        .tint(Color.theme.textPrimary)
+        .overlay(alignment: .topLeading) {
+            if highlight == 1 {
+                RibbonShape()
+                    .fill(Color.theme.accent)
+                    .frame(width: 5, height: 22)
+                    .offset(x: -15, y: 4)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(range.map { verses[$0] }.joined(separator: " "))
+    }
+
+    private func styled(_ string: String, verse number: Int) -> AttributedString {
+        var text = AttributedString(string)
+        text.link = URL(string: "verse://\(number)")
+        if number == selected {
+            text.backgroundColor = Color.theme.accentSoft
+        } else if number == highlight {
+            text.backgroundColor = .verseHighlight
+        }
+        return text
+    }
+
+    /// `firstVerseText` replaces verse 1 and drops its number, for the rest
+    /// of a paragraph that opens with a drop cap.
+    private func attributed(_ range: Range<Int>, firstVerseText: String? = nil) -> AttributedString {
         var result = AttributedString()
         for index in range {
             let number = index + 1
@@ -181,22 +300,23 @@ struct ChapterReaderView: View {
             label.font = .system(size: fontSize * 0.58, weight: .bold)
             label.foregroundColor = Color.theme.accent
             label.baselineOffset = fontSize * 0.34
-            var text = AttributedString(verses[index])
-            text.link = URL(string: "verse://\(number)")
-            if number == selected {
-                text.backgroundColor = Color.theme.accentSoft
-            } else if number == highlight {
-                text.backgroundColor = .verseHighlight
+            if index == 0, let firstVerseText {
+                // Verse 1 already ended beside the drop cap: start on verse 2.
+                if firstVerseText.isEmpty { continue }
+                result += styled(firstVerseText, verse: number)
+            } else {
+                result += label
+                result += styled(verses[index], verse: number)
             }
-            result += label
-            result += text
             if index + 1 < range.upperBound { result += AttributedString(" ") }
         }
         return result
     }
 
+    /// The chapter closes like a book's section: an ornament, a line saying
+    /// it's read, then the next chapter standing on a ledge as on the Bible tab.
     private var footer: some View {
-        VStack(spacing: Spacing.m) {
+        VStack(spacing: 0) {
             Color.clear
                 .frame(height: 1)
                 .onAppear {
@@ -204,36 +324,78 @@ struct ChapterReaderView: View {
                     didMarkRead = true
                     state.markRead(book: bookID, chapter: chapter)
                 }
-            HStack(spacing: Spacing.sm) {
+            Text("\u{2766}")
+                .font(.system(size: 22, design: .serif))
+                .foregroundStyle(Color.gold)
+                .accessibilityHidden(true)
+            (Text("You've read ") + Text(book?.title(chapter: chapter) ?? "").foregroundColor(Color.theme.textPrimary))
+                .font(.system(.body, design: .serif))
+                .foregroundStyle(Color.theme.textSecondary)
+                .padding(.top, Spacing.xs)
+                .padding(.bottom, Spacing.l)
+            if let next = nextChapter, let nextBook = BibleLibrary.book(next.book) {
+                Button { go(to: next.book, chapter: next.chapter) } label: {
+                    upNext(nextBook, chapter: next.chapter, title: next.title)
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Up next, \(next.title)")
+                WoodLedge()
+            }
+            HStack {
                 if let previous = previousChapter {
-                    chapterButton(title: previous.title, systemImage: "chevron.left", leading: true) {
-                        go(to: previous.book, chapter: previous.chapter)
+                    Button { go(to: previous.book, chapter: previous.chapter) } label: {
+                        Label(previous.title, systemImage: "chevron.left")
+                            .labelStyle(TightLabelStyle())
                     }
+                    .accessibilityLabel("Previous chapter, \(previous.title)")
                 }
                 Spacer(minLength: 0)
-                if let next = nextChapter {
-                    chapterButton(title: next.title, systemImage: "chevron.right", leading: false) {
-                        go(to: next.book, chapter: next.chapter)
-                    }
-                }
+                Button("All chapters") { isChapterSheetPresented = true }
             }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.theme.textSecondary)
+            .buttonStyle(.plain)
+            .frame(minHeight: 44)
+            .padding(.horizontal, Spacing.xs)
+            .padding(.top, Spacing.sm)
         }
         .padding(.top, Spacing.l)
     }
 
-    private func chapterButton(title: String, systemImage: String, leading: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                if leading { Image(systemName: systemImage).font(.footnote.weight(.bold)) }
-                Text(title).font(.subheadline.weight(.semibold))
-                if !leading { Image(systemName: systemImage).font(.footnote.weight(.bold)) }
+    private func upNext(_ next: BibleBook, chapter: Int, title: String) -> some View {
+        let opening = BibleText.verses(of: next.id, chapter: chapter, in: translation).first ?? ""
+        return HStack(alignment: .bottom, spacing: Spacing.m) {
+            ShelfSpine(book: next, chapterCount: next.chapterCount(in: translation))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("UP NEXT")
+                    .font(.caption.weight(.bold))
+                    .tracking(0.9)
+                    .foregroundStyle(Color.theme.accent)
+                Text(title)
+                    .font(.system(.title2, design: .serif).weight(.semibold))
+                    .foregroundStyle(Color.theme.textPrimary)
+                Text(opening)
+                    .font(.system(.callout, design: .serif))
+                    .foregroundStyle(Color.theme.textSecondary)
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                HStack {
+                    Spacer(minLength: 0)
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(Color.theme.onAccent)
+                        .frame(width: 48, height: 48)
+                        .background(Color.theme.accent, in: Circle())
+                        .shadow(color: Color.theme.accent.opacity(0.3), radius: 6, y: 3)
+                }
+                .padding(.top, Spacing.s)
             }
-            .foregroundStyle(leading ? Color.theme.textPrimary : Color.theme.onAccent)
-            .padding(.horizontal, Spacing.m)
-            .frame(minHeight: 44)
-            .background(leading ? Color.theme.cardButton : Color.theme.accent, in: Capsule())
+            .padding(.bottom, Spacing.sm)
         }
-        .buttonStyle(.plain)
+        .padding(.horizontal, Spacing.xs)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     // MARK: - Logic
@@ -310,6 +472,73 @@ struct ChapterReaderView: View {
         UIPasteboard.general.string = "\(verses[verse - 1]) — \(reference(verse)) (\(translation.rawValue))"
         didCopy += 1
     }
+}
+
+enum DropCap {
+    /// Splits `text` where `lines` lines of `width` are full, at a word break.
+    static func split(_ text: String, width: CGFloat, font: UIFont, spacing: CGFloat, lines: Int)
+        -> (head: String, tail: String) {
+        guard width > 40 else { return ("", text) }
+        let style = NSMutableParagraphStyle()
+        style.lineSpacing = spacing
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: style]
+        let limit = font.lineHeight * CGFloat(lines) + spacing * CGFloat(lines - 1) + 1
+        func fits(_ candidate: String) -> Bool {
+            let box = (candidate as NSString).boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
+                                                           options: [.usesLineFragmentOrigin], attributes: attributes, context: nil)
+            return ceil(box.height) <= limit
+        }
+        if fits(text) { return (text, "") }
+        let words = text.split(separator: " ", omittingEmptySubsequences: false)
+        var low = 1, high = words.count - 1, best = 1
+        while low <= high {
+            let mid = (low + high) / 2
+            if fits(words[..<mid].joined(separator: " ")) { best = mid; low = mid + 1 } else { high = mid - 1 }
+        }
+        return (words[..<best].joined(separator: " "), words[best...].joined(separator: " "))
+    }
+}
+
+extension UIFont {
+    static func serif(size: CGFloat, weight: UIFont.Weight = .regular) -> UIFont {
+        let base = UIFont.systemFont(ofSize: size, weight: weight)
+        guard let descriptor = base.fontDescriptor.withDesign(.serif) else { return base }
+        return UIFont(descriptor: descriptor, size: size)
+    }
+}
+
+/// A thin gold rule with a diamond in the middle.
+private struct GoldRule: View {
+    var body: some View {
+        HStack(spacing: Spacing.s) {
+            line(.leading)
+            Image(systemName: "diamond.fill")
+                .font(.system(size: 6))
+                .foregroundStyle(Color.gold)
+            line(.trailing)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func line(_ fade: UnitPoint) -> some View {
+        LinearGradient(colors: [Color.gold.opacity(0), Color.gold.opacity(0.7)],
+                       startPoint: fade, endPoint: fade == .leading ? .trailing : .leading)
+            .frame(height: 1)
+    }
+}
+
+private struct TightLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon.font(.caption.weight(.bold))
+            configuration.title
+        }
+    }
+}
+
+extension Color {
+    /// The foil gold of the spines' lettering, for ornaments.
+    static let gold = Color(light: 0xB8913F, dark: 0xD9BC7A)
 }
 
 /// The bar under a tapped verse.
