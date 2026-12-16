@@ -49,6 +49,8 @@ struct SettingsView: View {
     @AppStorage(SettingsKeys.textSize) private var textSize = TextSizeChoice.standard.rawValue
     @AppStorage(SettingsKeys.verseTime) private var verseTime = 7 * 3600.0
     @AppStorage(SettingsKeys.dailyReminder) private var dailyReminder = true
+    @State private var notificationsDenied = false
+    @Environment(\.scenePhase) private var scenePhase
 
     private var translation: Binding<Translation> {
         Binding(get: { state.preferredTranslation },
@@ -119,6 +121,20 @@ struct SettingsView: View {
                 .foregroundStyle(Color.theme.textPrimary)
             } header: {
                 sectionHeader("Daily verse")
+            } footer: {
+                if dailyReminder && notificationsDenied {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Notifications are turned off for this app, so the reminder can't arrive.")
+                        Button("Turn on in iOS Settings") {
+                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.theme.accent)
+                    }
+                    .font(.footnote)
+                }
             }
             .listRowBackground(Color.theme.surface.opacity(0.92))
 
@@ -159,6 +175,14 @@ struct SettingsView: View {
         .scrollContentBackground(.hidden)
         .background { AppBackground(style: .sky) }
         .navigationTitle("Settings")
+        .task(id: scenePhase) { notificationsDenied = await DailyReminder.isDenied() }
+        .onChange(of: dailyReminder) { _, isOn in
+            guard isOn else { return }
+            Task {
+                _ = await DailyReminder.requestPermission()
+                notificationsDenied = await DailyReminder.isDenied()
+            }
+        }
     }
 
     private var streakSummary: some View {

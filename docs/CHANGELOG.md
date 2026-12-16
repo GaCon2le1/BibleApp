@@ -6,6 +6,11 @@ Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs
 
 ### Đã làm (chưa commit, build OK, chưa xem trên máy)
 
+- **Giai đoạn 4 · Hoàn thiện (16/12, đang làm):**
+  - Thông báo hằng ngày (`Content/DailyReminder.swift`): lên lịch 7 ngày tới đúng giờ "New verse at", nội dung là câu của ngày đó (tham chiếu + chữ), làm lại mỗi lần refresh widget. Tắt toggle hoặc iOS chặn thông báo thì xoá lịch. Bật toggle trong Settings mới xin quyền; bị chặn thì Settings hiện dòng giải thích + "Turn on in iOS Settings"
+  - Xin đánh giá 1 lần sau lần thứ 3 chọn tâm trạng hoặc lưu câu (`ReviewPrompt`), chờ 1.2 giây cho xong thao tác rồi mới hiện
+  - Ảnh chia sẻ S1 (mockup `bible-share.html`): nút Share ở thẻ câu Today và thanh câu ở màn đọc mở `ShareVerseSheet`: Story 9:16 hoặc Square, 8 theme widget (chưa khoá Premium tới giai đoạn 3), ảnh rộng 1080 px, ruy băng đỏ thò từ mép trên, tên app tạm "Bible Verse Widget"; nút Copy text + Share image. Theme và khổ được nhớ
+
 - **Tab Bible · tủ sách gáy thật** (mockup `bible-library-v4-spines.html` R1 + `bible-library-v6.html` N2):
   - Thứ tự: tiêu đề → thẻ Continue → thanh Old Testament / New Testament → tủ sách (mở sẵn Ước của sách đang đọc)
   - Tủ gỗ sồi (tối = óc chó): vách sau có bóng, ván kệ có mặt trên + cạnh trước vân gỗ + biển đồng tên nhóm, "N books ›" ở kệ trên 6 cuốn (mở lưới See all), kệ ngắn có chặn sách đồng hoặc vài cuốn nằm chồng

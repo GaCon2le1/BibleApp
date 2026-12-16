@@ -25,6 +25,8 @@ enum VerseDay {
 enum VerseWidgetUpdater {
     private static let versesPerMood = 5
     private static let daysAhead = 3
+    /// Reminders go a week ahead, so they keep coming if the app isn't opened.
+    private static let reminderDays = 7
 
     /// Applies taps made on the widget, then writes what the widget needs for
     /// the next few days and reloads it. Leaves the old data if text fails to load.
@@ -35,7 +37,7 @@ enum VerseWidgetUpdater {
 
         let calendar = Calendar.current
         let firstStart = VerseDay.start()
-        let starts = (0..<daysAhead).compactMap { calendar.date(byAdding: .day, value: $0, to: firstStart) }
+        let starts = (0..<reminderDays).compactMap { calendar.date(byAdding: .day, value: $0, to: firstStart) }
         let dayEntries = starts.compactMap { start in
             VerseOfTheDay.entry(in: store.index, on: VerseDay.dayDate(at: start)).map { (start, $0) }
         }
@@ -64,7 +66,9 @@ enum VerseWidgetUpdater {
             return WidgetVerse(id: entry.id, reference: entry.reference, text: text)
         }
 
-        let days = dayEntries.compactMap { start, entry in widgetVerse(entry).map { WidgetDay(start: start, verse: $0) } }
+        let allDays = dayEntries.compactMap { start, entry in widgetVerse(entry).map { WidgetDay(start: start, verse: $0) } }
+        await DailyReminder.schedule(allDays.map { DailyReminder.Day(start: $0.start, reference: $0.verse.reference, text: $0.verse.text) })
+        let days = Array(allDays.prefix(daysAhead))
         guard !days.isEmpty else { return }
         let widgetMoods = moodEntries.map { mood, entries in
             WidgetMood(raw: mood.rawValue, title: mood.title, eyebrow: mood.eyebrow,

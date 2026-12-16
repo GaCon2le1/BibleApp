@@ -68,6 +68,7 @@ final class UserState {
         if let raw {
             moodLog.append("\(key)=\(raw)")
             markActiveToday()
+            ReviewPrompt.noteMoment()
         }
     }
 
@@ -144,6 +145,7 @@ final class UserState {
             savedIDs.remove(at: index)
         } else {
             savedIDs.append(id)
+            ReviewPrompt.noteMoment()
         }
     }
 

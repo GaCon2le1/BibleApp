@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import StoreKit
 
 private enum RootTab: Hashable {
     case today
@@ -18,6 +19,9 @@ struct ContentView: View {
     @State private var isPlayerPresented = false
     @AppStorage(SettingsKeys.appearance) private var appearance = AppearanceChoice.auto.rawValue
     @AppStorage(SettingsKeys.verseTime) private var verseTime = 7 * 3600.0
+    @AppStorage(SettingsKeys.dailyReminder) private var dailyReminder = true
+    @AppStorage(ReviewPrompt.dueKey) private var reviewDue = false
+    @Environment(\.requestReview) private var requestReview
     private let audio = AudioPlayer.shared
     let ads: AdsCoordinator
 
@@ -105,6 +109,17 @@ struct ContentView: View {
         .onChange(of: verseTime) { _, _ in
             guard let state = states.first else { return }
             Task { await VerseWidgetUpdater.refresh(store: store, state: state) }
+        }
+        .onChange(of: dailyReminder) { _, _ in
+            guard let state = states.first else { return }
+            Task { await VerseWidgetUpdater.refresh(store: store, state: state) }
+        }
+        .task(id: reviewDue) {
+            guard reviewDue else { return }
+            // Let the save or mood pick finish before the system sheet shows.
+            try? await Task.sleep(for: .seconds(1.2))
+            reviewDue = false
+            requestReview()
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             guard newPhase == .active else { return }

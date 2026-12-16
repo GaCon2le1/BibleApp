@@ -17,6 +17,7 @@ struct VerseHeroCard: View {
     var textReveal: Double = 1
 
     @ScaledMetric(relativeTo: .title2) private var buttonSize: CGFloat = 44
+    @State private var isSharing = false
 
     private let ribbonWidth: CGFloat = 22
     private let ribbonHeight: CGFloat = 72
@@ -108,12 +109,17 @@ struct VerseHeroCard: View {
             .accessibilityLabel(isSaved ? "Remove from saved" : "Save verse")
             .sensoryFeedback(.success, trigger: isSaved) { _, new in new }
 
-            ShareLink(item: "“\(text ?? "")” — \(reference) (\(translation))") {
+            Button { isSharing = true } label: {
                 Image(systemName: "square.and.arrow.up")
                     .foregroundStyle(Color.theme.textPrimary)
                     .modifier(RoundButton(size: buttonSize))
             }
             .accessibilityLabel("Share verse")
+            .disabled(text == nil)
+            .sheet(isPresented: $isSharing) {
+                ShareVerseSheet(eyebrow: eyebrow, text: text ?? "", reference: reference, translation: translation)
+                    .presentationDragIndicator(.visible)
+            }
 
             if let onAnother {
                 Button(action: onAnother) {

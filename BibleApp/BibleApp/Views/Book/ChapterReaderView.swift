@@ -552,6 +552,8 @@ private struct VerseActionBar: View {
     let onSave: () -> Void
     let onClose: () -> Void
 
+    @State private var isSharing = false
+
     var body: some View {
         HStack(spacing: 0) {
             Text(reference)
@@ -564,12 +566,11 @@ private struct VerseActionBar: View {
                 barButton(isSaved ? "heart.fill" : "heart", label: isSaved ? "Saved" : "Save", action: onSave)
             }
             barButton("doc.on.doc", label: "Copy", action: onCopy)
-            ShareLink(item: "\(text) — \(reference) (\(translation))") {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.body.weight(.semibold))
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Share")
+            barButton("square.and.arrow.up", label: "Share") { isSharing = true }
+                .sheet(isPresented: $isSharing) {
+                    ShareVerseSheet(eyebrow: nil, text: text, reference: reference, translation: translation)
+                        .presentationDragIndicator(.visible)
+                }
             barButton("xmark", label: "Close", action: onClose)
                 .padding(.trailing, Spacing.s)
         }
