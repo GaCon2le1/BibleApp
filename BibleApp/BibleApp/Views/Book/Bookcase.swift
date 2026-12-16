@@ -17,6 +17,8 @@ struct BookcaseShelf: View {
     let onPick: (BibleBook) -> Void
 
     @State private var pulled: String?
+    /// The bay's inner width, to tell whether the lying books fit.
+    @State private var bayWidth: CGFloat = 330
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -52,14 +54,24 @@ struct BookcaseShelf: View {
                 ForEach(books) { book in
                     spineButton(book)
                 }
-                if used < 300 { filler(for: shelf) }
+                // Only on a shelf with room to spare, so nothing is cut at the edge.
+                let room = bayWidth - 28 - used
+                if room >= 44 { filler(for: shelf, room: room) }
             }
             .padding(.horizontal, 14)
             .padding(.top, 48)
         }
         .scrollIndicators(.hidden)
         .frame(minHeight: 238, alignment: .bottom)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { bayWidth = $0 }
         .background { wall }
+        .overlay {
+            // The side posts shade the books where they run into them.
+            LinearGradient(stops: [.init(color: .black.opacity(0.16), location: 0), .init(color: .clear, location: 0.05),
+                                   .init(color: .clear, location: 0.95), .init(color: .black.opacity(0.16), location: 1)],
+                           startPoint: .leading, endPoint: .trailing)
+                .allowsHitTesting(false)
+        }
         .overlay(alignment: .top) {
             HStack {
                 plate(shelf.title)
@@ -124,18 +136,20 @@ struct BookcaseShelf: View {
 
     /// Fills a short shelf: three books lying flat, gilt rules across
     /// their spines and the cream page block at the end.
-    private func filler(for shelf: BibleShelf) -> some View {
+    private func filler(for shelf: BibleShelf, room: CGFloat) -> some View {
+        // Shrinks to the room left so it never runs past the side post.
+        let scale = min(1, (room - 18) / 66)
         let books: [(width: CGFloat, height: CGFloat, shade: Double, inset: CGFloat)] =
             [(60, 17, -0.08, 6), (54, 15, 0, 2), (66, 19, 0.16, 0)]
         return VStack(alignment: .leading, spacing: 1) {
             ForEach(0..<3, id: \.self) { k in
                 let book = books[k]
                 LyingBook(color: Color(rgb: shelf.color, shade: book.shade))
-                    .frame(width: book.width, height: book.height)
-                    .padding(.leading, book.inset)
+                    .frame(width: book.width * scale, height: book.height)
+                    .padding(.leading, book.inset * scale)
             }
         }
-        .padding(.leading, 14)
+        .padding(.leading, 10 + 4 * scale)
         .padding(.trailing, 4)
         .accessibilityHidden(true)
     }
@@ -221,14 +235,15 @@ struct TestamentTabs: View {
             tab("Old Testament", isNew: false)
             tab("New Testament", isNew: true)
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 10)
     }
 
     private func tab(_ title: String, isNew: Bool) -> some View {
         let isOn = showsNew == isNew
         let shape = UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12, style: .continuous)
         return Button {
-            withAnimation(reduceMotion ? nil : .smooth(duration: 0.22)) { showsNew = isNew }
+            guard showsNew != isNew else { return }
+            withAnimation(reduceMotion ? nil : .smooth(duration: 0.32)) { showsNew = isNew }
         } label: {
             Text(title)
                 .font(.system(.subheadline, design: .serif).weight(.semibold))
@@ -240,13 +255,35 @@ struct TestamentTabs: View {
                         shape.fill(LinearGradient(colors: [Wood.surfTop, Wood.edgeHi], startPoint: .top, endPoint: .bottom))
                             .overlay(alignment: .top) { Color.white.opacity(0.35).frame(height: 1).padding(.horizontal, 10) }
                     } else {
-                        shape.fill(Wood.side.opacity(0.4))
+                        shape.fill(LinearGradient(colors: [Wood.side.opacity(0.35), Wood.side.opacity(0.55)],
+                                                  startPoint: .top, endPoint: .bottom))
                     }
                 }
                 .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+}
+
+/// A single floating board of the bookcase's wood, for a book to stand on
+/// outside the case.
+struct WoodLedge: View {
+    var body: some View {
+        LinearGradient(stops: [.init(color: Wood.surfTop, location: 0), .init(color: Wood.edge, location: 0.6),
+                               .init(color: Wood.edgeLo, location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .overlay {
+                Image(uiImage: ShelfTextures.grain)
+                    .resizable()
+                    .blendMode(.multiply)
+                    .opacity(0.4)
+            }
+            .frame(height: 12)
+            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
+            .shadow(color: Color(red: 0.35, green: 0.24, blue: 0.12).opacity(0.3), radius: 5, y: 5)
+            .padding(.horizontal, 6)
+            .accessibilityHidden(true)
     }
 }
 

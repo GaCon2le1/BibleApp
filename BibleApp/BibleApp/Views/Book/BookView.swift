@@ -30,7 +30,7 @@ struct BookView: View {
                         navigator.path.append(.chapter(book: book, chapter: chapter, verse: verse))
                     }
                     TestamentTabs(showsNew: $showsNew)
-                        .padding(.top, Spacing.ml)
+                        .padding(.top, Spacing.l)
                     // Each shelf is its own row of the lazy stack, so only
                     // the shelves on screen are drawn.
                     let shelves = BibleLibrary.shelves(for: translation).filter { $0.isOldTestament != showsNew }
@@ -41,6 +41,11 @@ struct BookView: View {
                                       isLast: shelf.id == shelves.last?.id,
                                       onSeeAll: { navigator.path.append(.shelf($0)) },
                                       onPick: { pickedBook = $0 })
+                            // The old shelves go at once and the new ones
+                            // slide in from the tab's side, so the two sets
+                            // never fade over each other.
+                            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(x: showsNew ? 36 : -36)),
+                                                    removal: .identity))
                     }
                 }
                 .padding(.horizontal, Spacing.ml)
@@ -129,8 +134,10 @@ struct BookView: View {
 
 // MARK: - Continue reading
 
-/// Where reading stopped, with today's verse folded in: a line at the foot
-/// when it's in another chapter, a tag on the title when it's in this one.
+/// Where reading stopped: the book standing on a wooden ledge with the
+/// chapter beside it, right on the background. Today's verse is folded in:
+/// a line under the ledge when it's in another chapter, a tag on the title
+/// when it's in this one.
 private struct ContinueReadingCard: View {
     let state: UserState
     /// Today's verse: the place to start before anything is read.
@@ -155,38 +162,40 @@ private struct ContinueReadingCard: View {
             let todayHere = !spot.isStart && today?.book == spot.book.id && todayChapter == spot.chapter
             VStack(spacing: 0) {
                 main(spot, todayHere: todayHere)
+                WoodLedge()
                 if let today, !spot.isStart, !todayHere {
-                    Rectangle()
-                        .fill(Color.theme.separator.opacity(0.45))
-                        .frame(height: 1)
                     Button { onOpen(today.book, today.chapter, today.verse) } label: {
-                        HStack(spacing: Spacing.sm) {
+                        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                             RibbonShape()
-                                .fill(Color.theme.accent)
-                                .frame(width: 9, height: 15)
-                            Text("Today's verse")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(Color.theme.textPrimary)
-                            Text(today.reference)
-                                .font(.subheadline)
+                                .fill(Color(red: 0.788, green: 0.647, blue: 0.357))
+                                .frame(width: 7, height: 12)
+                            Text("TODAY'S VERSE")
+                                .font(.caption.weight(.bold))
+                                .tracking(0.9)
                                 .foregroundStyle(Color.theme.textSecondary)
+                            Text(today.reference)
+                                .font(.system(.callout, design: .serif).weight(.semibold))
+                                .foregroundStyle(Color.theme.textPrimary)
                                 .lineLimit(1)
                             Spacer(minLength: 0)
                             Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(Color.theme.textSecondary)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.theme.textSecondary.opacity(0.7))
                         }
                         .padding(.horizontal, Spacing.m)
-                        .frame(minHeight: 48)
+                        .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .padding(.top, Spacing.xs)
                     .accessibilityLabel("Today's verse in context, \(today.reference)")
+                    // Closes the reading corner off from the bookcase below.
+                    Rectangle()
+                        .fill(Color.theme.separator.opacity(0.6))
+                        .frame(height: 1)
+                        .padding(.horizontal, Spacing.m)
                 }
             }
-            .background(Color.theme.card, in: RoundedRectangle(cornerRadius: Radius.card + 2, style: .continuous))
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card + 2, style: .continuous))
-            .shadow(color: Color.theme.cardShadow.opacity(0.1), radius: 12, y: 6)
         }
     }
 
@@ -199,64 +208,59 @@ private struct ContinueReadingCard: View {
         let read = min(state.readCount(of: spot.book.id), count)
         let percent = Int((Double(read) / Double(count) * 100).rounded())
         return Button { onOpen(spot.book.id, spot.chapter, spot.verse) } label: {
-            HStack(alignment: .center, spacing: Spacing.m) {
-                ShelfSpine(book: spot.book, chapterCount: count, compact: true)
+            HStack(alignment: .bottom, spacing: Spacing.m) {
+                ShelfSpine(book: spot.book, chapterCount: count)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(spot.isStart ? "START WITH TODAY'S VERSE" : "CONTINUE READING")
                         .font(.caption.weight(.bold))
                         .tracking(0.9)
                         .foregroundStyle(Color.theme.accent)
-                    HStack(spacing: Spacing.s) {
-                        Text(spot.book.title(chapter: spot.chapter))
-                            .font(.system(.title2, design: .serif).weight(.semibold))
-                            .foregroundStyle(Color.theme.textPrimary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        if todayHere {
-                            Text("Today's verse")
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(Color(light: 0x8A5A10, dark: 0xE9C98A))
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .background(Color.verseHighlight, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                .fixedSize()
-                        }
+                    Text(spot.book.title(chapter: spot.chapter))
+                        .font(.system(.title2, design: .serif).weight(.semibold))
+                        .foregroundStyle(Color.theme.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    if todayHere {
+                        Text("Today's verse")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(Color(light: 0x8A5A10, dark: 0xE9C98A))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Color.verseHighlight, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .padding(.bottom, 2)
                     }
                     Text(quote)
-                        .font(.system(.subheadline, design: .serif))
+                        .font(.system(.callout, design: .serif))
                         .foregroundStyle(Color.theme.textSecondary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
-                    if read > 0 {
-                        ProgressCapsule(value: Double(read) / Double(count))
-                            .frame(height: 4)
-                            .padding(.top, Spacing.s)
-                        HStack {
-                            Text("\(read) of \(count) read")
-                            Spacer()
-                            Text("\(percent)%")
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            if read > 0 {
+                                ProgressCapsule(value: Double(read) / Double(count))
+                                    .frame(width: 120, height: 4)
+                                Text("\(read) of \(count) read · \(percent)%")
+                            } else {
+                                Text("Verse \(verse) of \(verses.count)")
+                            }
                         }
-                        .font(.caption2.weight(.semibold))
+                        .font(.caption.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(Color.theme.textSecondary)
-                    } else {
-                        Text("Verse \(verse) of \(verses.count)")
-                            .font(.caption.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(Color.theme.textSecondary)
-                            .padding(.top, Spacing.xs)
+                        Spacer(minLength: 0)
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(Color.theme.onAccent)
+                            .frame(width: 48, height: 48)
+                            .background(Color.theme.accent, in: Circle())
+                            .shadow(color: Color.theme.accent.opacity(0.3), radius: 6, y: 3)
+                            .accessibilityHidden(true)
                     }
+                    .padding(.top, Spacing.s)
                 }
-                Image(systemName: "play.fill")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(Color.theme.onAccent)
-                    .frame(width: 44, height: 44)
-                    .background(Color.theme.accent, in: Circle())
-                    .accessibilityHidden(true)
+                .padding(.bottom, Spacing.sm)
             }
-            .padding(.vertical, 14)
-            .padding(.leading, 14)
-            .padding(.trailing, Spacing.m)
+            .padding(.horizontal, Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -282,38 +286,100 @@ private struct ProgressCapsule: View {
 
 // MARK: - Shelves
 
-/// Every book of one shelf, three across.
+/// Every book of one shelf as a list: a small spine, the name, what the
+/// book is about and how much of it is read.
 private struct ShelfGridView: View {
     let shelfID: String
     let state: UserState
     let onPick: (BibleBook) -> Void
 
+    private var translation: Translation { state.preferredTranslation }
+
     private var shelf: BibleShelf? {
-        BibleLibrary.shelves(for: state.preferredTranslation).first { $0.id == shelfID }
+        BibleLibrary.shelves(for: translation).first { $0.id == shelfID }
     }
 
     var body: some View {
         ScrollView {
             if let shelf {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.m), count: 3),
-                          spacing: Spacing.l) {
-                    ForEach(shelf.books) { book in
-                        let count = book.chapterCount(in: state.preferredTranslation)
-                        Button { onPick(book) } label: {
-                            BookSpine(book: book, chapterCount: count,
-                                      progress: Double(state.readCount(of: book.id)) / Double(max(count, 1)),
-                                      isCurrent: state.lastReadBook == book.id,
-                                      width: 98, height: 140)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(shelf.title)
+                        .font(.screenTitle)
+                        .foregroundStyle(Color.theme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("\(shelf.books.count) books")
+                        .font(.subheadline)
+                        .foregroundStyle(Color.theme.textSecondary)
+                        .padding(.top, 2)
+                        .padding(.bottom, Spacing.ml)
+                    LazyVStack(spacing: 0) {
+                        ForEach(shelf.books) { book in
+                            row(book)
+                            if book.id != shelf.books.last?.id {
+                                Rectangle()
+                                    .fill(Color.theme.separator.opacity(0.45))
+                                    .frame(height: 1)
+                                    .padding(.leading, 74)
+                            }
                         }
-                        .buttonStyle(PressableStyle())
                     }
+                    .background(Color.theme.card, in: RoundedRectangle(cornerRadius: Radius.card + 2, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.card + 2, style: .continuous))
+                    .shadow(color: Color.theme.cardShadow.opacity(0.08), radius: 12, y: 6)
                 }
-                .padding(Spacing.ml)
+                .padding(.horizontal, Spacing.ml)
+                .padding(.bottom, Spacing.xxl + Spacing.l)
             }
         }
-        .background(Color.theme.background.ignoresSafeArea())
-        .navigationTitle(shelf?.title ?? "")
-        .navigationBarTitleDisplayMode(.large)
+        .scrollIndicators(.hidden)
+        .background { AppBackground(style: .dawn) }
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ book: BibleBook) -> some View {
+        let count = book.chapterCount(in: translation)
+        let read = min(state.readCount(of: book.id), count)
+        return Button { onPick(book) } label: {
+            HStack(spacing: Spacing.m) {
+                // A shelf spine at half size, in a slot of fixed width so
+                // the names line up whatever the book's thickness.
+                ShelfSpine(book: book, chapterCount: count, isCurrent: state.lastReadBook == book.id)
+                    .scaleEffect(0.5, anchor: .center)
+                    .frame(width: 44, height: 92)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(book.name)
+                        .font(.system(.title3, design: .serif).weight(.semibold))
+                        .foregroundStyle(Color.theme.textPrimary)
+                    Text(book.blurb)
+                        .font(.footnote)
+                        .foregroundStyle(Color.theme.textSecondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    HStack(spacing: 0) {
+                        Text("\(count) chapters")
+                            .foregroundStyle(Color.theme.textSecondary)
+                        if read > 0 {
+                            Text(" · \(read) read")
+                                .foregroundStyle(Color.theme.accent)
+                        }
+                    }
+                    .font(.caption.weight(.semibold))
+                    .padding(.top, 2)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.theme.textSecondary.opacity(0.7))
+            }
+            .padding(.vertical, Spacing.sm)
+            .padding(.leading, Spacing.m)
+            .padding(.trailing, Spacing.m)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Shows the chapters")
     }
 }
 

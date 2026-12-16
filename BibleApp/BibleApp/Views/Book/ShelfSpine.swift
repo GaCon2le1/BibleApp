@@ -18,7 +18,7 @@ struct ShelfSpine: View {
     }
 
     static func spineHeight(for book: BibleBook) -> CGFloat {
-        156 + CGFloat(seed(book.name) % 34)
+        162 + CGFloat(seed(book.name) % 20)
     }
 
     /// The same small hash for a name on every launch.
