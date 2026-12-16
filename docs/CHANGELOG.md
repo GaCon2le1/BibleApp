@@ -2,6 +2,21 @@
 
 Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs/product/`
 
+## 2026-12-16
+
+### Đã làm (chưa commit, build OK, chưa xem trên máy)
+
+- **Tab Bible · tủ sách gáy thật** (mockup `bible-library-v4-spines.html` R1 + `bible-library-v6.html` N2):
+  - Thứ tự: tiêu đề → thẻ Continue → thanh Old Testament / New Testament → tủ sách (mở sẵn Ước của sách đang đọc)
+  - Tủ gỗ sồi (tối = óc chó): vách sau có bóng, ván kệ có mặt trên + cạnh trước vân gỗ + biển đồng tên nhóm, "N books ›" ở kệ trên 6 cuốn (mở lưới See all), kệ ngắn có chặn sách đồng hoặc vài cuốn nằm chồng
+  - Gáy sách `ShelfSpine`: dày theo số chương, cao lệch theo tên, bo tròn + vân da, 3 kiểu bìa (da có gân + khung tối / vải viền vàng / nhãn giấy), tên in dọc mạ vàng, số chương ở chân, ruy băng đỏ ở sách đang đọc; bấm → sách rút lên rồi mở sheet chương
+  - Sửa đơ khi mở tab Bible: mỗi kệ là một dòng riêng của danh sách lười (chỉ vẽ kệ đang thấy), gáy trong kệ cũng vẽ lười, mỗi gáy gộp bóng + ruy băng vào một lớp; bóng ván kệ vẽ bằng dải mờ thay vì bóng động
+  - Chỉnh cho hài hoà: tủ thẳng mép 20pt với thẻ Continue; Old/New thành 2 tab gỗ trên nóc tủ (tab đang chọn liền với thanh nóc); See all màu nâu gỗ, chữ nhỏ hơn (chỉ nút ▶ còn đỏ); Continue chưa đọc chương nào thì hiện "Verse X of Y" thay thanh tiến độ 0%; thêm khoảng trống đáy để tab bar không che kệ cuối
+  - Tủ màu sồi nhạt hơn (vách #F2EADD, gỗ #D6BD98) cho hợp nền trời sớm
+  - Thẻ Continue (mockup `bible-library-v7.html` A): gáy nhỏ, chương, câu, tiến độ = số chương đã đọc ("3 of 24 read", %), nút ▶; câu hôm nay gộp vào thẻ: chương khác → dòng "Today's verse · ref ›" ở đáy thẻ, cùng chương → nhãn vàng "Today's verse" cạnh tên chương; bỏ thẻ riêng Today's verse in context
+  - Kệ ngắn: 3 cuốn nằm chồng có gân vàng + mép giấy (F1), bỏ chặn sách đồng; hàng đầu mỗi kệ: biển đồng tên nhóm bên trái + See all bên phải (mọi kệ), ván kệ để trơn
+- **Sheet chương bản B** (mockup `chapter-picker-v3.html` B): cuộn → phần màu bìa thu thành thanh nhỏ (bìa, tên, nút Start/Continue), cuộn tiếp hết lưới số (sách dài như Psalms), rồi lưới nở thành danh sách câu mở đầu, cuộn ngược gom lại; dừng cuộn luôn rơi vào đầu/cuối mỗi đoạn; bỏ dải số + nút lưới của v2, bỏ chia Book I–V của Psalms
+
 ## 2026-12-15
 
 ### Đã làm
