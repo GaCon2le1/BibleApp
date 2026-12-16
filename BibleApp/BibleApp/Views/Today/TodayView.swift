@@ -120,7 +120,7 @@ struct TodayView: View {
                     if showsWidgetPrompt {
                         WidgetPromptCard(reference: currentEntry?.reference ?? "",
                                          text: currentText ?? "",
-                                         onShow: { isWidgetGuidePresented = true },
+                                         onShow: { Track.widgetGuideOpen(source: "today"); isWidgetGuidePresented = true },
                                          onDismiss: { withAnimation(.smooth) { state.hasDismissedWidgetPrompt = true } })
                         .transition(.opacity)
                         .introRise(shown(.blocks), delay: 0.24)
@@ -137,7 +137,7 @@ struct TodayView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: TodayRoute.self) { route in
                 switch route {
-                case .settings: SettingsView(state: state, onAddWidget: { isWidgetGuidePresented = true })
+                case .settings: SettingsView(state: state, onAddWidget: { Track.widgetGuideOpen(source: "settings"); isWidgetGuidePresented = true })
                 }
             }
             .sheet(isPresented: $isMoodPickerPresented) {

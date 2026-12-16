@@ -38,7 +38,10 @@ final class UserState {
 
     func markRead(book: String, chapter: Int) {
         let key = "\(book).\(chapter)"
-        if !readChapters.contains(key) { readChapters.append(key) }
+        if !readChapters.contains(key) {
+            readChapters.append(key)
+            Track.chapterComplete(book: book, chapter: chapter)
+        }
         markActiveToday()
     }
 
@@ -68,6 +71,7 @@ final class UserState {
         if let raw {
             moodLog.append("\(key)=\(raw)")
             markActiveToday()
+            Track.moodSelect(raw)
             ReviewPrompt.noteMoment()
         }
     }
@@ -125,11 +129,14 @@ final class UserState {
 
     func setTopics(_ topics: Set<Topic>) {
         topicsRaw = topics.map(\.rawValue).sorted()
+        if !hasCompletedOnboarding { Track.onboardingComplete() }
         hasCompletedOnboarding = true
     }
 
     func setPreferredTranslation(_ translation: Translation) {
+        guard preferredTranslationRaw != translation.rawValue else { return }
         preferredTranslationRaw = translation.rawValue
+        Track.translationChange(translation.rawValue)
     }
 
     /// Marking a card seen is also what counts a day toward the streak.
@@ -143,8 +150,10 @@ final class UserState {
     func toggleSaved(_ id: String) {
         if let index = savedIDs.firstIndex(of: id) {
             savedIDs.remove(at: index)
+            Track.verseSave(saved: false)
         } else {
             savedIDs.append(id)
+            Track.verseSave(saved: true)
             ReviewPrompt.noteMoment()
         }
     }

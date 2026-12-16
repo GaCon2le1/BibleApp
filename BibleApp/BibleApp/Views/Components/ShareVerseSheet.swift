@@ -7,6 +7,8 @@ struct ShareVerseSheet: View {
     let text: String
     let reference: String
     let translation: String
+    /// Where the sheet was opened from, for analytics.
+    let source: String
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.displayScale) private var displayScale
@@ -73,6 +75,7 @@ struct ShareVerseSheet: View {
                 Button {
                     UIPasteboard.general.string = "“\(text)” — \(reference) (\(translation))"
                     didCopy += 1
+                    Track.verseCopy(source: "share_sheet")
                 } label: {
                     Text("Copy text")
                         .frame(maxWidth: .infinity, minHeight: 50)
@@ -88,6 +91,9 @@ struct ShareVerseSheet: View {
                     }
                     .foregroundStyle(Color.theme.onAccent)
                     .layoutPriority(1)
+                    .simultaneousGesture(TapGesture().onEnded {
+                        Track.shareImage(format: formatRaw, theme: themeRaw)
+                    })
                 } else {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 50)
                 }
@@ -100,6 +106,7 @@ struct ShareVerseSheet: View {
         }
         .background(Color.theme.background.ignoresSafeArea())
         .task(id: "\(themeRaw).\(formatRaw)") { render() }
+        .onAppear { Track.shareOpen(source: source) }
         .sensoryFeedback(.success, trigger: didCopy)
         .sensoryFeedback(.selection, trigger: themeRaw)
     }

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A130C3E3304F1AB000DBEEFA /* BibleFeedKit in Frameworks */ = {isa = PBXBuildFile; productRef = A130C3E2304F1AB000DBEEFA /* BibleFeedKit */; };
 		A130C3F2304F1AB000DBEEF3 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A130C3F1304F1AB000DBEEF2 /* GoogleMobileAds */; };
+		A130C4F2304F1AB000DBEEF3 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A130C4F1304F1AB000DBEEF2 /* FirebaseAnalytics */; };
 		B2A10000000000000000000B /* BibleAppWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2A100000000000000000001 /* BibleAppWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -89,6 +90,7 @@
 			files = (
 				A130C3E3304F1AB000DBEEFA /* BibleFeedKit in Frameworks */,
 				A130C3F2304F1AB000DBEEF3 /* GoogleMobileAds in Frameworks */,
+				A130C4F2304F1AB000DBEEF3 /* FirebaseAnalytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -146,6 +148,7 @@
 			packageProductDependencies = (
 				A130C3E2304F1AB000DBEEFA /* BibleFeedKit */,
 				A130C3F1304F1AB000DBEEF2 /* GoogleMobileAds */,
+				A130C4F1304F1AB000DBEEF2 /* FirebaseAnalytics */,
 			);
 			productName = BibleApp;
 			productReference = A130C3CC304E714300DBEEFA /* BibleApp.app */;
@@ -204,6 +207,7 @@
 			packageReferences = (
 				A130C3E1304F1AB000DBEEFA /* XCLocalSwiftPackageReference "../packages/BibleFeedKit" */,
 				A130C3F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				A130C4F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A130C3CD304E714300DBEEFA /* Products */;
@@ -577,6 +581,14 @@
 				minimumVersion = 13.9.0;
 			};
 		};
+		A130C4F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -588,6 +600,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A130C3F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
+		};
+		A130C4F1304F1AB000DBEEF2 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A130C4F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

@@ -117,7 +117,7 @@ struct VerseHeroCard: View {
             .accessibilityLabel("Share verse")
             .disabled(text == nil)
             .sheet(isPresented: $isSharing) {
-                ShareVerseSheet(eyebrow: eyebrow, text: text ?? "", reference: reference, translation: translation)
+                ShareVerseSheet(eyebrow: eyebrow, text: text ?? "", reference: reference, translation: translation, source: "today")
                     .presentationDragIndicator(.visible)
             }
 

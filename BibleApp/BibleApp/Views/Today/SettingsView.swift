@@ -177,6 +177,7 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .task(id: scenePhase) { notificationsDenied = await DailyReminder.isDenied() }
         .onChange(of: dailyReminder) { _, isOn in
+            Track.reminderToggle(on: isOn)
             guard isOn else { return }
             Task {
                 _ = await DailyReminder.requestPermission()

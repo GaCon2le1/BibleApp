@@ -120,6 +120,7 @@ struct ContentView: View {
             try? await Task.sleep(for: .seconds(1.2))
             reviewDue = false
             requestReview()
+            Track.reviewPrompt()
         }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             guard newPhase == .active else { return }

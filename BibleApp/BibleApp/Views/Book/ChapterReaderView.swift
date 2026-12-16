@@ -440,6 +440,7 @@ struct ChapterReaderView: View {
     }
 
     private func openChapter() {
+        Track.chapterOpen(book: bookID, chapter: chapter)
         if state.lastReadBook != bookID || state.lastReadChapter != chapter {
             state.setReadingPosition(book: bookID, chapter: chapter, verse: highlight ?? 1)
         }
@@ -565,10 +566,10 @@ private struct VerseActionBar: View {
             if canSave {
                 barButton(isSaved ? "heart.fill" : "heart", label: isSaved ? "Saved" : "Save", action: onSave)
             }
-            barButton("doc.on.doc", label: "Copy", action: onCopy)
+            barButton("doc.on.doc", label: "Copy") { Track.verseCopy(source: "reader"); onCopy() }
             barButton("square.and.arrow.up", label: "Share") { isSharing = true }
                 .sheet(isPresented: $isSharing) {
-                    ShareVerseSheet(eyebrow: nil, text: text, reference: reference, translation: translation)
+                    ShareVerseSheet(eyebrow: nil, text: text, reference: reference, translation: translation, source: "reader")
                         .presentationDragIndicator(.visible)
                 }
             barButton("xmark", label: "Close", action: onClose)
