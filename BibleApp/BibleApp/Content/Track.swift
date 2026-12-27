@@ -15,6 +15,12 @@ enum Track {
     static func reminderToggle(on: Bool) { log("reminder_toggle", ["on": on ? 1 : 0]) }
     static func widgetGuideOpen(source: String) { log("widget_guide_open", ["source": source]) }
     static func reviewPrompt() { log("review_prompt") }
+    static func widgetAdded(family: String) { log("widget_added", ["family": family]) }
+
+    /// Lets the funnel split people with a widget on screen from those without.
+    static func setHasWidget(_ has: Bool) {
+        Analytics.setUserProperty(has ? "yes" : "no", forName: "has_widget")
+    }
 
     private static func log(_ name: String, _ parameters: [String: Any]? = nil) {
         Analytics.logEvent(name, parameters: parameters)

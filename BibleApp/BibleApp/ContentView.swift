@@ -101,6 +101,7 @@ struct ContentView: View {
         .task {
             await ReadingSessionController.shared.reconcile()
             LyricsActivityController.shared.endStray()
+            await WidgetPresence.track()
         }
         .task(id: "\(store.index.count)-\(states.first?.preferredTranslationRaw ?? "")") {
             guard !store.index.isEmpty, let state = states.first else { return }
@@ -125,6 +126,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { oldPhase, newPhase in
             guard newPhase == .active else { return }
             Task { await ReadingSessionController.shared.reconcile() }
+            Task { await WidgetPresence.track() }
             if let state = states.first {
                 Task { await VerseWidgetUpdater.refresh(store: store, state: state) }
             }

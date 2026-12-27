@@ -2,9 +2,19 @@
 
 Ghi theo ngày, mới nhất ở trên. Tài liệu sản phẩm nằm ở `docs/product/`
 
+## 2026-12-17
+
+- **Gửi UI sang Android** (repo `vanvu09/android-bible-app`, đã push 97e7943): `reference/ios/` chụp lại code iOS ở a8b669d (bản trước 783f196). Mới thêm: tủ sách gỗ (`Bookcase`, `ShelfSpine`, `ShelfTextures`), sheet chương B, màn đọc có drop cap + chương tiếp, `ShareVerseSheet`, `DailyReminder`, `Track` (Android dùng cùng tên event). README ở đó chỉ màn nào ở file nào; `CLAUDE.md` bên Android ghi những gì mới so với a86df9c (bản Compose đang theo). Crashlytics + `widget_added` chưa commit nên chưa gửi
+
 ## 2026-12-16
 
 ### Đã làm (chưa commit, build OK, chưa xem trên máy)
+
+- **Đo lường thêm (16/12 tối):**
+  - Event `widget_added{family}`: mỗi lần mở app so các cỡ widget đang đặt (WidgetCenter) với lần trước, cỡ mới → 1 event (`Content/WidgetPresence.swift`); user property `has_widget` yes/no để tách phễu. Today dùng chung hàm đọc widget
+  - Crashlytics: thêm FirebaseCrashlytics vào app + bước build "Upload Crashlytics Symbols" (bỏ qua bản Debug), tắt script sandbox cho target app để script đọc được dSYM. Chưa thử bản Release/TestFlight
+- **Doc danh sách tính năng** (https://claude.ai/artifact/5VG6neQvWGuWvF2kPfUVUq): tick lại checklist theo code a8b669d, "Kế hoạch làm tiếp" viết lại theo 6 giai đoạn, bỏ dòng "Quảng cáo trên iOS" ở Không làm. AdMob ID thật: Will tự làm
+- **Mockup chờ chọn** `bible-standby-custom.html`: StandBy S1 câu to + đồng hồ Apple / S2 câu + widget tâm trạng·streak / S3 ánh nến; màn chỉnh widget (theme, 5 font, ảnh nền + làm tối) C1 3 tab / C2 xem trước dính trên / C3 như màn chính thật. Đề xuất chỗ mở: Settings nhóm Widget, cuối màn hướng dẫn thêm widget. Onboarding + paywall tạm bỏ theo ý Will
 
 - **Giai đoạn 4 · Hoàn thiện (16/12, đang làm):**
   - Thông báo hằng ngày (`Content/DailyReminder.swift`): lên lịch 7 ngày tới đúng giờ "New verse at", nội dung là câu của ngày đó (tham chiếu + chữ), làm lại mỗi lần refresh widget. Tắt toggle hoặc iOS chặn thông báo thì xoá lịch. Bật toggle trong Settings mới xin quyền; bị chặn thì Settings hiện dòng giải thích + "Turn on in iOS Settings"

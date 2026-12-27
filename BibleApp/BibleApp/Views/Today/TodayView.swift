@@ -303,12 +303,7 @@ struct TodayView: View {
     }
 
     private func refreshWidgetPresence() async {
-        let configurations = await withCheckedContinuation { continuation in
-            WidgetCenter.shared.getCurrentConfigurations { result in
-                continuation.resume(returning: (try? result.get()) ?? [])
-            }
-        }
-        hasWidget = !configurations.isEmpty
+        hasWidget = !(await WidgetPresence.configurations()).isEmpty
     }
 }
 
