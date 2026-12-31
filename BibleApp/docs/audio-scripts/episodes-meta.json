@@ -1,0 +1,14 @@
+[
+  {"id": "hope-en", "title": "Hope", "subtitle": "Romans 15:13"},
+  {"id": "peace-en", "title": "Peace", "subtitle": "John 14:27"},
+  {"id": "anxiety-en", "title": "Anxiety", "subtitle": "1 Peter 5:7"},
+  {"id": "grief-en", "title": "Grief", "subtitle": "Psalm 34:18"},
+  {"id": "strength-en", "title": "Strength", "subtitle": "Isaiah 40:31"},
+  {"id": "forgiveness-en", "title": "Forgiveness", "subtitle": "Matthew 6:14"},
+  {"id": "love-en", "title": "Love", "subtitle": "1 John 4:19"},
+  {"id": "worth-en", "title": "Worth", "subtitle": "Matthew 10:31"},
+  {"id": "gratitude-en", "title": "Gratitude", "subtitle": "1 Thessalonians 5:18"},
+  {"id": "guidance-en", "title": "Guidance", "subtitle": "Proverbs 3:5-6"},
+  {"id": "purpose-en", "title": "Purpose", "subtitle": "Jeremiah 29:11"},
+  {"id": "doubt-en", "title": "Doubt", "subtitle": "Mark 9:24"}
+]

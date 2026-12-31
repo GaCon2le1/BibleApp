@@ -9,6 +9,7 @@ nonisolated struct ListeningAttributes: ActivityAttributes {
         var current: String?
         var next: String?
         var isPlaying: Bool
+        var prayer: PrayerActivityState? = nil
     }
 
     var episodeID: String

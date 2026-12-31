@@ -2,6 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchCream</string>
+	</dict>
+	<key>CFBundleDisplayName</key>
+	<string>Ribbon</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your verse wallpaper to Photos so you can use it on your Lock Screen.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Literata-Variable.ttf</string>
+	</array>
 	<!-- TODO: replace with the app's real AdMob App ID before release. -->
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -25,7 +38,7 @@
 		<string>audio</string>
 	</array>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>This identifier lets us show you ads that are more relevant to you.</string>
+	<string>Ribbon uses your device’s advertising identifier to show more relevant ads and measure their performance across apps and websites.</string>
 	<!--
 	  TODO: before release, replace this with the full current list from
 	  https://developers.google.com/admob/ios/choose-networks - only Google's

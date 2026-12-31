@@ -9,103 +9,25 @@ final class UserState {
     var topicsRaw: [String] = []
     var activeDays: [Date] = []
     var hasCompletedOnboarding: Bool = false
-    var preferredTranslationRaw: String = Translation.kjv.rawValue
-    /// The mood picked on Today and the verse shown for it. Only honored on
-    /// the day it was picked; the next day Today starts from the verse of the day.
-    var moodRaw: String?
-    var moodVerseID: String?
-    var moodDate: Date?
-    var hasDismissedWidgetPrompt: Bool = false
-    /// One entry per day a mood was picked, as "yyyy-MM-dd=mood". The last
-    /// pick of a day wins. Drives the mood icons in the streak week.
-    var moodLog: [String] = []
-    /// Chapters read to the end in the Bible tab, as "PSA.46".
-    var readChapters: [String] = []
-    /// Where the reader left off in the Bible tab.
-    var lastReadBook: String?
-    var lastReadChapter: Int = 0
-    var lastReadVerse: Int = 0
+    var preferredTranslationRaw: String = Translation.bsb.rawValue
+    var lastReadID: String = "PSA.23.2"
+    var readingHistory: [String] = []
+    var highlightIDs: [String] = []
+    var activeJourney: String = "Finding Peace"
+    private var progressByJourney: [String: Int]?
+    private var notesByVerse: [String: String]?
+    private var moodsByDay: [String: String]?
+    private var prayerDates: [String] = []
+    private var dailyChoiceDate: Date?
+    private var chosenVerseID: String?
+    private var dailyHistory: [String: [String]]?
+    private var dailyReadingDays: [String]?
 
-    init() {}
+    var journeyProgress: [String: Int] { progressByJourney ?? [:] }
+    var notes: [String: String] { notesByVerse ?? [:] }
 
-    func isRead(book: String, chapter: Int) -> Bool {
-        readChapters.contains("\(book).\(chapter)")
-    }
-
-    func readCount(of book: String) -> Int {
-        readChapters.filter { $0.hasPrefix(book + ".") }.count
-    }
-
-    func markRead(book: String, chapter: Int) {
-        let key = "\(book).\(chapter)"
-        if !readChapters.contains(key) {
-            readChapters.append(key)
-            Track.chapterComplete(book: book, chapter: chapter)
-        }
-        markActiveToday()
-    }
-
-    func setReadingPosition(book: String, chapter: Int, verse: Int) {
-        if lastReadBook != book { lastReadBook = book }
-        if lastReadChapter != chapter { lastReadChapter = chapter }
-        if lastReadVerse != verse { lastReadVerse = verse }
-    }
-
-    /// The verse picked for today's mood, if a mood was picked today.
-    var todaysMoodVerseID: String? {
-        guard let moodDate, Calendar.current.isDateInToday(moodDate) else { return nil }
-        return moodVerseID
-    }
-
-    var todaysMood: String? {
-        guard let moodDate, Calendar.current.isDateInToday(moodDate) else { return nil }
-        return moodRaw
-    }
-
-    func setMood(_ raw: String?, verseID: String?) {
-        moodRaw = raw
-        moodVerseID = verseID
-        moodDate = raw == nil ? nil : .now
-        let key = Self.dayKey(.now)
-        moodLog.removeAll { $0.hasPrefix(key + "=") }
-        if let raw {
-            moodLog.append("\(key)=\(raw)")
-            markActiveToday()
-            Track.moodSelect(raw)
-            ReviewPrompt.noteMoment()
-        }
-    }
-
-    /// Mood picked on each day, keyed by the start of that day.
-    var moodsByDay: [Date: String] {
-        var result: [Date: String] = [:]
-        for entry in moodLog {
-            let parts = entry.split(separator: "=", maxSplits: 1).map(String.init)
-            guard parts.count == 2, let day = Self.date(fromKey: parts[0]) else { continue }
-            result[day] = parts[1]
-        }
-        return result
-    }
-
-    var isActiveToday: Bool {
-        activeDays.contains { Calendar.current.isDateInToday($0) }
-    }
-
-    /// Counts today toward the streak. Seeing the verse on Today is enough.
-    func markActiveToday() {
-        guard !isActiveToday else { return }
-        activeDays.append(Calendar.current.startOfDay(for: .now))
-    }
-
-    private static func dayKey(_ date: Date) -> String {
-        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-    }
-
-    private static func date(fromKey key: String) -> Date? {
-        let numbers = key.split(separator: "-").compactMap { Int($0) }
-        guard numbers.count == 3 else { return nil }
-        return Calendar.current.date(from: DateComponents(year: numbers[0], month: numbers[1], day: numbers[2]))
+    init() {
+        if FeatureFlags.compactLayout { preferredTranslationRaw = Translation.kjv.rawValue }
     }
 
     var topics: Set<Topic> {
@@ -123,14 +45,15 @@ final class UserState {
         StreakCalculator.currentStreak(activeDays: Set(activeDays), today: .now)
     }
 
-    var longestStreak: Int {
-        StreakCalculator.longestStreak(activeDays: Set(activeDays))
-    }
-
     func setTopics(_ topics: Set<Topic>) {
         topicsRaw = topics.map(\.rawValue).sorted()
-        if !hasCompletedOnboarding { Track.onboardingComplete() }
+        completeOnboarding()
+    }
+
+    func completeOnboarding() {
+        guard !hasCompletedOnboarding else { return }
         hasCompletedOnboarding = true
+        Track.onboardingComplete()
     }
 
     func setPreferredTranslation(_ translation: Translation) {
@@ -144,7 +67,10 @@ final class UserState {
         if !seenIDs.contains(id) {
             seenIDs.append(id)
         }
-        markActiveToday()
+        let today = Calendar.current.startOfDay(for: .now)
+        if !activeDays.contains(where: { Calendar.current.isDate($0, inSameDayAs: today) }) {
+            activeDays.append(today)
+        }
     }
 
     func toggleSaved(_ id: String) {
@@ -154,11 +80,116 @@ final class UserState {
         } else {
             savedIDs.append(id)
             Track.verseSave(saved: true)
-            ReviewPrompt.noteMoment()
         }
     }
 
-    func reopenTopicPicker() {
-        hasCompletedOnboarding = false
+    func recordRead(_ id: String) {
+        lastReadID = id
+        readingHistory = [id] + readingHistory.filter { $0 != id }.prefix(99)
+        markSeen(id)
+    }
+
+    func toggleHighlight(_ id: String) {
+        if highlightIDs.contains(id) {
+            highlightIDs.removeAll { $0 == id }
+        } else {
+            highlightIDs.insert(id, at: 0)
+        }
+    }
+
+    func setNote(_ text: String, for id: String) {
+        var updated = notes
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        updated[id] = trimmed.isEmpty ? nil : trimmed
+        notesByVerse = updated
+    }
+
+    func advanceJourney(_ title: String, through day: Int) {
+        var updated = journeyProgress
+        updated[title] = max(updated[title, default: 0], min(day, 7))
+        progressByJourney = updated
+        activeJourney = title
+    }
+
+    private func key(for date: Date) -> String {
+        DailyJourney.key(for: date)
+    }
+
+    func dailyJourney(on date: Date, journalKeys: [String]) -> DailyJourney {
+        DailyJourney(on: date, readingDays: Set(dailyReadingDays ?? []),
+                     prayerDates: Set(prayerDates), journalKeys: journalKeys)
+    }
+
+    /// Choosing a mood also marks a verse seen, so seenIDs and activeDays
+    /// cannot tell us whether the person actually read today's passage.
+    func finishDailyReading(on date: Date, verseID: String) {
+        let day = key(for: date)
+        var days = dailyReadingDays ?? []
+        guard !days.contains(day) else { return }
+        days.append(day)
+        dailyReadingDays = days
+        markSeen(verseID)
+    }
+
+    func mood(on day: Date) -> RibbonMood? {
+        guard let name = moodsByDay?[key(for: day)] else { return nil }
+        return RibbonMood.all.first { $0.name == name }
+    }
+
+    func recordedVerse(on date: Date) -> String? {
+        dailyHistory?[key(for: date)]?.last
+    }
+
+    func setMood(_ mood: RibbonMood?, on date: Date, in store: ContentStore) {
+        if let mood, self.mood(on: date) == mood, chosenVerseID != nil { return }
+        let current = dailyVerseID(in: store, on: date)
+        var moods = moodsByDay ?? [:]
+        moods[key(for: date)] = mood?.name
+        moodsByDay = moods
+        dailyChoiceDate = date
+        chosenVerseID = nil
+        if let mood {
+            Track.moodSelect(mood.name.lowercased())
+            chooseNext(for: mood, on: date, in: store, current: current)
+        }
+    }
+
+    func chooseNext(for mood: RibbonMood?, on date: Date, in store: ContentStore, current: String) {
+        var history = dailyHistory ?? [:]
+        let calendar = Calendar(identifier: .gregorian)
+        let recent = Set((0...30).flatMap { offset -> [String] in
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: date) else { return [] }
+            return history[key(for: day)] ?? []
+        })
+        let readings = store.readings(for: topics)
+        guard let id = readings.next(topic: mood?.topic, anchors: mood?.verseIDs ?? [],
+                                     excluding: recent, current: current, seen: seenSet) else { return }
+        let today = key(for: date)
+        var visits = history[today] ?? []
+        if !visits.contains(current) { visits.append(current) }
+        visits.removeAll { $0 == id }
+        visits.append(id)
+        history[today] = visits
+        dailyHistory = history
+        chosenVerseID = id
+        dailyChoiceDate = date
+        markSeen(id)
+    }
+
+    func dailyVerseID(in store: ContentStore, on date: Date) -> String {
+        if let dailyChoiceDate, Calendar.current.isDate(dailyChoiceDate, inSameDayAs: date),
+           let chosenVerseID { return chosenVerseID }
+        return store.readings(for: topics).verse(on: date) ?? "PSA.23.2"
+    }
+
+    func hasPrayed(on date: Date, evening: Bool) -> Bool {
+        prayerDates.contains(key(for: date) + (evening ? "-pm" : "-am"))
+    }
+
+    func finishPrayer(on date: Date, evening: Bool, verseID: String) {
+        if !hasPrayed(on: date, evening: evening) {
+            prayerDates.append(key(for: date) + (evening ? "-pm" : "-am"))
+        }
+        markSeen(verseID)
     }
 }

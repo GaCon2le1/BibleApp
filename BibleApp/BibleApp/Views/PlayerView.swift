@@ -11,7 +11,7 @@ struct PlayerView: View {
 
     var body: some View {
         VStack(spacing: 28) {
-            Spacer(minLength: 0)
+            ListeningTimerButton().frame(maxWidth: .infinity, alignment: .trailing)
             Image("AudioArtwork")
                 .resizable()
                 .scaledToFit()
@@ -74,8 +74,14 @@ struct PlayerView: View {
             Button {
                 audio.togglePlayPause()
             } label: {
-                Image(systemName: audio.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                    .font(.system(size: 68))
+                if audio.isPlaying && audio.isBuffering {
+                    ProgressView()
+                        .controlSize(.large)
+                        .frame(width: 68, height: 68)
+                } else {
+                    Image(systemName: audio.isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                        .font(.system(size: 68))
+                }
             }
             .accessibilityLabel(audio.isPlaying ? "Pause" : "Play")
             Button {

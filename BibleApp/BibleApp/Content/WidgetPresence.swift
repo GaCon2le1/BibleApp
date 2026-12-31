@@ -10,10 +10,10 @@ enum WidgetPresence {
     /// Launch and becoming active both ask at once; one check is enough.
     private static var isChecking = false
 
-    static func configurations() async -> [WidgetInfo] {
+    static func configurations() async -> [WidgetInfo]? {
         await withCheckedContinuation { continuation in
             WidgetCenter.shared.getCurrentConfigurations { result in
-                continuation.resume(returning: (try? result.get()) ?? [])
+                continuation.resume(returning: try? result.get())
             }
         }
     }
@@ -22,7 +22,8 @@ enum WidgetPresence {
         guard !isChecking else { return }
         isChecking = true
         defer { isChecking = false }
-        let placed = Set(await configurations().map { "\($0.family)" })
+        guard let widgets = await configurations() else { return }
+        let placed = Set(widgets.map { "\($0.family)" })
         let defaults = UserDefaults.standard
         let seen = Set(defaults.stringArray(forKey: seenKey) ?? [])
         for family in placed.subtracting(seen).sorted() {

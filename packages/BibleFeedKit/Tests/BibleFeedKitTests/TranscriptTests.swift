@@ -37,10 +37,10 @@ private let transcript = Transcript(lines: [
     #expect(unsorted.line(at: 2)?.text == "A")
 }
 
-@Test func decodesToolOutputIgnoringEnd() throws {
+@Test func decodesToolOutputWithEnd() throws {
     let json = #"{"lines": [{"start": 5.5, "end": 7, "text": "Hai"}, {"start": 1.25, "end": 5.5, "text": "Một"}]}"#
     let decoded = try Transcript.decode(Data(json.utf8))
-    #expect(decoded.lines == [TranscriptLine(start: 1.25, text: "Một"), TranscriptLine(start: 5.5, text: "Hai")])
+    #expect(decoded.lines == [TranscriptLine(start: 1.25, end: 5.5, text: "Một"), TranscriptLine(start: 5.5, end: 7, text: "Hai")])
 }
 
 @Test func indexFollowsLineStarts() {

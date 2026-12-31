@@ -1,0 +1,100 @@
+{
+  "episodes": [
+    {
+      "id": "hope-en",
+      "title": "Hope",
+      "subtitle": "Romans 15:13",
+      "file": "hope-en.m4a",
+      "durationSeconds": 408.177,
+      "transcript": "hope-en.transcript.json"
+    },
+    {
+      "id": "peace-en",
+      "title": "Peace",
+      "subtitle": "John 14:27",
+      "file": "peace-en.m4a",
+      "durationSeconds": 388.634,
+      "transcript": "peace-en.transcript.json"
+    },
+    {
+      "id": "anxiety-en",
+      "title": "Anxiety",
+      "subtitle": "1 Peter 5:7",
+      "file": "anxiety-en.m4a",
+      "durationSeconds": 391.398,
+      "transcript": "anxiety-en.transcript.json"
+    },
+    {
+      "id": "grief-en",
+      "title": "Grief",
+      "subtitle": "Psalm 34:18",
+      "file": "grief-en.m4a",
+      "durationSeconds": 386.682,
+      "transcript": "grief-en.transcript.json"
+    },
+    {
+      "id": "strength-en",
+      "title": "Strength",
+      "subtitle": "Isaiah 40:31",
+      "file": "strength-en.m4a",
+      "durationSeconds": 407.344,
+      "transcript": "strength-en.transcript.json"
+    },
+    {
+      "id": "forgiveness-en",
+      "title": "Forgiveness",
+      "subtitle": "Matthew 6:14",
+      "file": "forgiveness-en.m4a",
+      "durationSeconds": 400.009,
+      "transcript": "forgiveness-en.transcript.json"
+    },
+    {
+      "id": "love-en",
+      "title": "Love",
+      "subtitle": "1 John 4:19",
+      "file": "love-en.m4a",
+      "durationSeconds": 381.78,
+      "transcript": "love-en.transcript.json"
+    },
+    {
+      "id": "worth-en",
+      "title": "Worth",
+      "subtitle": "Matthew 10:31",
+      "file": "worth-en.m4a",
+      "durationSeconds": 368.739,
+      "transcript": "worth-en.transcript.json"
+    },
+    {
+      "id": "gratitude-en",
+      "title": "Gratitude",
+      "subtitle": "1 Thessalonians 5:18",
+      "file": "gratitude-en.m4a",
+      "durationSeconds": 386.884,
+      "transcript": "gratitude-en.transcript.json"
+    },
+    {
+      "id": "guidance-en",
+      "title": "Guidance",
+      "subtitle": "Proverbs 3:5-6",
+      "file": "guidance-en.m4a",
+      "durationSeconds": 408.46,
+      "transcript": "guidance-en.transcript.json"
+    },
+    {
+      "id": "purpose-en",
+      "title": "Purpose",
+      "subtitle": "Jeremiah 29:11",
+      "file": "purpose-en.m4a",
+      "durationSeconds": 389.303,
+      "transcript": "purpose-en.transcript.json"
+    },
+    {
+      "id": "doubt-en",
+      "title": "Doubt",
+      "subtitle": "Mark 9:24",
+      "file": "doubt-en.m4a",
+      "durationSeconds": 376.731,
+      "transcript": "doubt-en.transcript.json"
+    }
+  ]
+}

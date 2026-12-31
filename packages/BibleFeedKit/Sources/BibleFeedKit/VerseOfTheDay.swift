@@ -10,11 +10,15 @@ public enum VerseOfTheDay {
                              calendar: Calendar = .current) -> VerseIndexEntry? {
         let tierOne = verses.filter { $0.tier == 1 }
         let pool = tierOne.isEmpty ? verses : tierOne
+        return scheduled(in: pool, on: date, calendar: calendar)
+    }
+
+    /// Walk an already curated schedule without applying the feed tier filter again.
+    static func scheduled(in pool: [VerseIndexEntry], on date: Date,
+                          calendar: Calendar) -> VerseIndexEntry? {
         guard !pool.isEmpty else { return nil }
 
-        let epoch = calendar.startOfDay(for: Date(timeIntervalSinceReferenceDate: 0))
-        let today = calendar.startOfDay(for: date)
-        let days = calendar.dateComponents([.day], from: epoch, to: today).day ?? 0
+        let days = TodayClock.day(date, calendar: calendar)
 
         let count = pool.count
         var stride = 7919

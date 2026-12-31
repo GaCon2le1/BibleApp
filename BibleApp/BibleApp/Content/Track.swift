@@ -19,10 +19,12 @@ enum Track {
 
     /// Lets the funnel split people with a widget on screen from those without.
     static func setHasWidget(_ has: Bool) {
+        guard !BibleAppApp.isRunningUITests else { return }
         Analytics.setUserProperty(has ? "yes" : "no", forName: "has_widget")
     }
 
     private static func log(_ name: String, _ parameters: [String: Any]? = nil) {
+        guard !BibleAppApp.isRunningUITests else { return }
         Analytics.logEvent(name, parameters: parameters)
     }
 }

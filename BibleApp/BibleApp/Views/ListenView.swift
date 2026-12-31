@@ -1,13 +1,16 @@
 import SwiftUI
 import BibleFeedKit
 
-/// The Listen tab: bundled episodes and how far each has been heard.
+/// The Listen tab: the episodes and how far each has been heard.
 struct ListenView: View {
     let onOpenPlayer: () -> Void
 
-    private let episodes = EpisodeLibrary.bundled.episodes
+    private let library = EpisodeLibrary.shared
     private let audio = AudioPlayer.shared
     private let progress = PlaybackProgressStore()
+    private let downloads = DownloadManager.shared
+
+    private var episodes: [Episode] { library.episodes }
 
     var body: some View {
         NavigationStack {
@@ -18,20 +21,31 @@ struct ListenView: View {
                                            description: Text("Audio episodes could not be loaded."))
                 } else {
                     List(episodes) { episode in
-                        Button {
-                            audio.play(episode)
-                            onOpenPlayer()
-                        } label: {
-                            EpisodeRow(episode: episode,
-                                       position: position(of: episode),
-                                       isCurrent: audio.current?.id == episode.id)
+                        HStack(spacing: 4) {
+                            Button {
+                                audio.play(episode)
+                                onOpenPlayer()
+                            } label: {
+                                EpisodeRow(episode: episode,
+                                           position: position(of: episode),
+                                           isCurrent: audio.current?.id == episode.id)
+                            }
+                            .buttonStyle(.plain)
+                            DownloadButton(episode: episode)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
             }
             .navigationTitle("Listen")
+            .refreshable { await library.refresh() }
+            .alert("Download", isPresented: Binding(get: { downloads.alertMessage != nil },
+                                                    set: { if !$0 { downloads.alertMessage = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(downloads.alertMessage ?? "")
+            }
         }
+        .task { await library.refresh() }
     }
 
     /// The live position for the loaded episode, the saved one otherwise.
@@ -85,6 +99,55 @@ private struct EpisodeRow: View {
             Text(PlaybackTime.format(duration))
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Download, progress ring or "downloaded" mark for one episode. Hidden while
+/// there is no server to download from.
+private struct DownloadButton: View {
+    let episode: Episode
+    private let downloads = DownloadManager.shared
+    @State private var confirmingRemoval = false
+
+    var body: some View {
+        if AudioConfig.baseURL != nil {
+            control
+                .buttonStyle(.plain)
+                .font(.title2)
+                .foregroundStyle(.tint)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+    }
+
+    @ViewBuilder
+    private var control: some View {
+        if downloads.downloaded.contains(episode.file) {
+            Button { confirmingRemoval = true } label: {
+                Image(systemName: "arrow.down.circle.fill")
+            }
+            .accessibilityLabel("Downloaded. Remove download")
+            .confirmationDialog("Remove this download?", isPresented: $confirmingRemoval,
+                                titleVisibility: .visible) {
+                Button("Remove Download", role: .destructive) { downloads.delete(episode) }
+            }
+        } else if let fraction = downloads.progress[episode.file] {
+            Button { downloads.cancel(episode) } label: {
+                ZStack {
+                    ProgressView(value: fraction)
+                        .progressViewStyle(.circular)
+                    Image(systemName: "stop.fill")
+                        .font(.system(size: 8))
+                }
+                .frame(width: 24, height: 24)
+            }
+            .accessibilityLabel("Cancel download")
+        } else {
+            Button { downloads.download(episode) } label: {
+                Image(systemName: "arrow.down.circle")
+            }
+            .accessibilityLabel("Download")
         }
     }
 }

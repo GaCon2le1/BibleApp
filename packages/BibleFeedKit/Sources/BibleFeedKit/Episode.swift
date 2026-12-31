@@ -1,14 +1,17 @@
 import Foundation
 
-/// One listenable audio episode bundled with the app.
+/// One listenable audio episode, streamed from the server or bundled with the app.
 public struct Episode: Codable, Identifiable, Hashable, Sendable {
     public let id: String
     public let title: String
     public let subtitle: String
-    /// Bundle file name including its extension, e.g. "test.mp3".
+    /// Audio file name including its extension, e.g. "test.m4a". Flat: it is
+    /// the path under the server's base URL and the name of the bundled or
+    /// downloaded copy.
     public let file: String
     public let durationSeconds: Double
-    /// Bundle file name of the karaoke transcript, if the episode has one.
+    /// File name of the karaoke transcript, if the episode has one. Same rules
+    /// as `file`.
     public let transcript: String?
 
     public init(id: String, title: String, subtitle: String, file: String,

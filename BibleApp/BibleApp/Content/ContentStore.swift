@@ -7,6 +7,26 @@ final class ContentStore {
     private(set) var loadFailed = false
     private var indexByID: [String: VerseIndexEntry] = [:]
     private let shardStore: ShardStore
+    private(set) var prayers: DailyPrayers?
+    private var candidates: [String] = []
+    @ObservationIgnored private var cachedReadings: (topics: Set<Topic>, value: DailyReadings)?
+
+    func readings(for topics: Set<Topic>) -> DailyReadings {
+        if let cachedReadings, cachedReadings.topics == topics { return cachedReadings.value }
+        let readings = DailyReadings(index: index, candidates: candidates, interests: topics)
+        cachedReadings = (topics, readings)
+        return readings
+    }
+
+    private func resource<T: Decodable>(_ name: String) -> T? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let value = try? JSONDecoder().decode(T.self, from: data) else {
+            assertionFailure("Unable to read Today resource: \(name)")
+            return nil
+        }
+        return value
+    }
 
     init() {
         shardStore = ShardStore(capacity: 5) { shard in
@@ -27,6 +47,9 @@ final class ContentStore {
         do {
             let data = try Data(contentsOf: url)
             let decoded = try JSONDecoder().decode(FeedIndex.self, from: data)
+            candidates = resource("daily_candidates") ?? []
+            prayers = resource("daily_prayers")
+            cachedReadings = nil
             index = decoded.verses
             indexByID = Dictionary(uniqueKeysWithValues: decoded.verses.map { ($0.id, $0) })
             loadFailed = false

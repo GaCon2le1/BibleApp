@@ -1,0 +1,257 @@
+[
+  {
+    "episode": {
+      "id": "psalm-90",
+      "title": "The work of my hands",
+      "subtitle": "Psalm 90:14–17",
+      "file": "psalm-90.m4a",
+      "durationSeconds": 28.292
+    },
+    "topic": "purpose",
+    "collection": "Before work",
+    "prayer": "Lord, help me give my full attention to one task today. Let my work be a kindness to someone else.",
+    "verseID": "PSA.90.14",
+    "lines": [
+      {
+        "text": "O satisfy us early with thy mercy; that we may rejoice and be glad all our days.",
+        "start": 0.18,
+        "end": 6.215
+      },
+      {
+        "text": "Make us glad according to the days wherein thou hast afflicted us, and the years wherein we have seen evil.",
+        "start": 6.215,
+        "end": 13.1
+      },
+      {
+        "text": "Let thy work appear unto thy servants, and thy glory unto their children.",
+        "start": 13.1,
+        "end": 18.135
+      },
+      {
+        "text": "And let the beauty of the Lord our God be upon us: and establish thou the work of our hands upon us; yea, the work of our hands establish thou it.",
+        "start": 18.135,
+        "end": 28.292
+      }
+    ]
+  },
+  {
+    "episode": {
+      "id": "psalm-143",
+      "title": "Show me the way",
+      "subtitle": "Psalm 143:8–10",
+      "file": "psalm-143.m4a",
+      "durationSeconds": 23.345
+    },
+    "topic": "guidance",
+    "collection": "Before work",
+    "prayer": "God, when I open my calendar, show me where to leave room for someone who needs me.",
+    "verseID": "PSA.143.8",
+    "lines": [
+      {
+        "text": "Cause me to hear thy lovingkindness in the morning; for in thee do I trust: cause me to know the way wherein I should walk; for I lift up my soul unto thee.",
+        "start": 0.18,
+        "end": 10.845
+      },
+      {
+        "text": "Deliver me, O Lord, from mine enemies: I flee unto thee to hide me.",
+        "start": 10.845,
+        "end": 15.745
+      },
+      {
+        "text": "Teach me to do thy will; for thou art my God: thy spirit is good; lead me into the land of uprightness.",
+        "start": 15.745,
+        "end": 23.345
+      }
+    ]
+  },
+  {
+    "episode": {
+      "id": "psalm-121",
+      "title": "Coming home safely",
+      "subtitle": "Psalm 121:5–8",
+      "file": "psalm-121.m4a",
+      "durationSeconds": 20.109
+    },
+    "topic": "love",
+    "collection": "For my family",
+    "prayer": "Father, I entrust each person on my mind to you. Stay close to those I cannot reach today.",
+    "verseID": "PSA.121.5",
+    "lines": [
+      {
+        "text": "The Lord is thy keeper: the Lord is thy shade upon thy right hand.",
+        "start": 0.18,
+        "end": 4.965
+      },
+      {
+        "text": "The sun shall not smite thee by day, nor the moon by night.",
+        "start": 4.965,
+        "end": 9.05
+      },
+      {
+        "text": "The Lord shall preserve thee from all evil: he shall preserve thy soul.",
+        "start": 9.05,
+        "end": 13.71
+      },
+      {
+        "text": "The Lord shall preserve thy going out and thy coming in from this time forth, and even for evermore.",
+        "start": 13.71,
+        "end": 20.109
+      }
+    ]
+  },
+  {
+    "episode": {
+      "id": "psalm-133",
+      "title": "Under one roof",
+      "subtitle": "Psalm 133:1–3",
+      "file": "psalm-133.m4a",
+      "durationSeconds": 25.213
+    },
+    "topic": "love",
+    "collection": "For my family",
+    "prayer": "Lord, give me the patience to put my phone down and hear the whole story when we sit together.",
+    "verseID": "PSA.133.1",
+    "lines": [
+      {
+        "text": "Behold, how good and how pleasant it is for brethren to dwell together in unity!",
+        "start": 0.18,
+        "end": 5.805
+      },
+      {
+        "text": "It is like the precious ointment upon the head, that ran down upon the beard, even Aaron’s beard: that went down to the skirts of his garments;",
+        "start": 5.805,
+        "end": 15.475
+      },
+      {
+        "text": "As the dew of Hermon, and as the dew that descended upon the mountains of Zion: for there the Lord commanded the blessing, even life for evermore.",
+        "start": 15.475,
+        "end": 25.213
+      }
+    ]
+  },
+  {
+    "episode": {
+      "id": "psalm-141",
+      "title": "Guard my words",
+      "subtitle": "Psalm 141:1–3",
+      "file": "psalm-141.m4a",
+      "durationSeconds": 18.585
+    },
+    "topic": "guidance",
+    "collection": "A hard conversation",
+    "prayer": "God, you know the words I have rehearsed. Help me pause long enough to hear the other person.",
+    "verseID": "PSA.141.1",
+    "lines": [
+      {
+        "text": "Lord, I cry unto thee: make haste unto me; give ear unto my voice, when I cry unto thee.",
+        "start": 0.18,
+        "end": 6.665
+      },
+      {
+        "text": "Let my prayer be set forth before thee as incense; and the lifting up of my hands as the evening sacrifice.",
+        "start": 6.665,
+        "end": 13.98
+      },
+      {
+        "text": "Set a watch, O Lord, before my mouth; keep the door of my lips.",
+        "start": 13.98,
+        "end": 18.585
+      }
+    ]
+  },
+  {
+    "episode": {
+      "id": "psalm-19",
+      "title": "An honest apology",
+      "subtitle": "Psalm 19:12–14",
+      "file": "psalm-19.m4a",
+      "durationSeconds": 24.382
+    },
+    "topic": "forgiveness",
+    "collection": "A hard conversation",
+    "prayer": "Lord, help me name what I did without making excuses. Show me one way to repair the harm.",
+    "verseID": "PSA.19.12",
+    "lines": [
+      {
+        "text": "Who can understand his errors? cleanse thou me from secret faults.",
+        "start": 0.18,
+        "end": 4.55
+      },
+      {
+        "text": "Keep back thy servant also from presumptuous sins; let them not have dominion over me: then shall I be upright, and I shall be innocent from the great transgression.",
+        "start": 4.55,
+        "end": 15.91
+      },
+      {
+        "text": "Let the words of my mouth, and the meditation of my heart, be acceptable in thy sight, O Lord, my strength, and my redeemer.",
+        "start": 15.91,
+        "end": 24.382
+      }
+    ]
+  },
+  {
+    "episode": {
+      "id": "psalm-4",
+      "title": "I lie down in peace",
+      "subtitle": "Psalm 4:6–8",
+      "file": "psalm-4.m4a",
+      "durationSeconds": 20.304
+    },
+    "topic": "peace",
+    "collection": "When sleep won’t come",
+    "prayer": "Lord, the house is quiet and my thoughts are still moving. I leave tomorrow in your hands.",
+    "verseID": "PSA.4.6",
+    "lines": [
+      {
+        "text": "There be many that say, Who will shew us any good? Lord, lift thou up the light of thy countenance upon us.",
+        "start": 0.18,
+        "end": 7.35
+      },
+      {
+        "text": "Thou hast put gladness in my heart, more than in the time that their corn and their wine increased.",
+        "start": 7.35,
+        "end": 13.745
+      },
+      {
+        "text": "I will both lay me down in peace, and sleep: for thou, Lord, only makest me dwell in safety.",
+        "start": 13.745,
+        "end": 20.304
+      }
+    ]
+  },
+  {
+    "episode": {
+      "id": "psalm-3",
+      "title": "Through the night",
+      "subtitle": "Psalm 3:3–6",
+      "file": "psalm-3.m4a",
+      "durationSeconds": 22.63
+    },
+    "topic": "strength",
+    "collection": "When sleep won’t come",
+    "prayer": "Father, when I wake in the dark, remind me that you are here. Help me rest again.",
+    "verseID": "PSA.3.3",
+    "lines": [
+      {
+        "text": "But thou, O Lord, art a shield for me; my glory, and the lifter up of mine head.",
+        "start": 0.18,
+        "end": 6.02
+      },
+      {
+        "text": "I cried unto the Lord with my voice, and he heard me out of his holy hill. Selah.",
+        "start": 6.02,
+        "end": 11.74
+      },
+      {
+        "text": "I laid me down and slept; I awaked; for the Lord sustained me.",
+        "start": 11.74,
+        "end": 16.575
+      },
+      {
+        "text": "I will not be afraid of ten thousands of people, that have set themselves against me round about.",
+        "start": 16.575,
+        "end": 22.63
+      }
+    ]
+  }
+]

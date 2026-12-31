@@ -5,6 +5,7 @@ struct LibraryView: View {
     let store: ContentStore
     let state: UserState
 
+    @State private var editingTopics = false
     @State private var filter: Topic?
     @State private var loadedContent: [String: VerseContent] = [:]
 
@@ -82,6 +83,7 @@ struct LibraryView: View {
                 }
             }
             .navigationTitle("Saved")
+            .fullScreenCover(isPresented: $editingTopics) { OnboardingView(state: state) }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
@@ -103,7 +105,7 @@ struct LibraryView: View {
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Edit topics") {
-                        state.reopenTopicPicker()
+                        editingTopics = true
                     }
                     .font(.subheadline)
                 }

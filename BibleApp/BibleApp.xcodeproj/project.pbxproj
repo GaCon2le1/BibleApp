@@ -12,6 +12,10 @@
 		A130C4F2304F1AB000DBEEF3 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A130C4F1304F1AB000DBEEF2 /* FirebaseAnalytics */; };
 		A130C4F4304F1AB000DBEEF5 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = A130C4F3304F1AB000DBEEF4 /* FirebaseCrashlytics */; };
 		B2A10000000000000000000B /* BibleAppWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2A100000000000000000001 /* BibleAppWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BA511CA0A0B0C0D000000020 /* ../data/source/BSB.json in Resources */ = {isa = PBXBuildFile; fileRef = BA511CA0A0B0C0D000000010 /* ../data/source/BSB.json */; };
+		BA511CA0A0B0C0D000000021 /* ../data/source/KJV.json in Resources */ = {isa = PBXBuildFile; fileRef = BA511CA0A0B0C0D000000011 /* ../data/source/KJV.json */; };
+		BA511CA0A0B0C0D000000022 /* ../data/source/CPDV.json in Resources */ = {isa = PBXBuildFile; fileRef = BA511CA0A0B0C0D000000012 /* ../data/source/CPDV.json */; };
+		BA511CA0A0B0C0D000000023 /* ../data/curation/cpdv_verse_map.json in Resources */ = {isa = PBXBuildFile; fileRef = BA511CA0A0B0C0D000000013 /* ../data/curation/cpdv_verse_map.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -21,6 +25,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = B2A100000000000000000004;
 			remoteInfo = BibleAppWidgets;
+		};
+		B2A20000000000000000000D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A130C3C4304E714300DBEEFA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A130C3CB304E714300DBEEFA;
+			remoteInfo = BibleApp;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -41,6 +52,11 @@
 /* Begin PBXFileReference section */
 		A130C3CC304E714300DBEEFA /* BibleApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BibleApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2A100000000000000000001 /* BibleAppWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BibleAppWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B2A200000000000000000001 /* RibbonUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RibbonUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		BA511CA0A0B0C0D000000010 /* ../data/source/BSB.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../data/source/BSB.json; sourceTree = SOURCE_ROOT; };
+		BA511CA0A0B0C0D000000011 /* ../data/source/KJV.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../data/source/KJV.json; sourceTree = SOURCE_ROOT; };
+		BA511CA0A0B0C0D000000012 /* ../data/source/CPDV.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../data/source/CPDV.json; sourceTree = SOURCE_ROOT; };
+		BA511CA0A0B0C0D000000013 /* ../data/curation/cpdv_verse_map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = ../data/curation/cpdv_verse_map.json; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -82,6 +98,11 @@
 			path = Shared;
 			sourceTree = "<group>";
 		};
+		B2A200000000000000000002 /* RibbonUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RibbonUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -103,6 +124,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2A200000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -111,7 +139,12 @@
 			children = (
 				A130C3CE304E714300DBEEFA /* BibleApp */,
 				B2A100000000000000000002 /* BibleAppWidgets */,
+				B2A200000000000000000002 /* RibbonUITests */,
 				B2A10000000000000000000F /* Shared */,
+				BA511CA0A0B0C0D000000010 /* ../data/source/BSB.json */,
+				BA511CA0A0B0C0D000000011 /* ../data/source/KJV.json */,
+				BA511CA0A0B0C0D000000012 /* ../data/source/CPDV.json */,
+				BA511CA0A0B0C0D000000013 /* ../data/curation/cpdv_verse_map.json */,
 				A130C3CD304E714300DBEEFA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -121,6 +154,7 @@
 			children = (
 				A130C3CC304E714300DBEEFA /* BibleApp.app */,
 				B2A100000000000000000001 /* BibleAppWidgets.appex */,
+				B2A200000000000000000001 /* RibbonUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -181,6 +215,27 @@
 			productReference = B2A100000000000000000001 /* BibleAppWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		B2A200000000000000000004 /* RibbonUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B2A200000000000000000008 /* Build configuration list for PBXNativeTarget "RibbonUITests" */;
+			buildPhases = (
+				B2A200000000000000000005 /* Sources */,
+				B2A200000000000000000006 /* Frameworks */,
+				B2A200000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B2A20000000000000000000E /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B2A200000000000000000002 /* RibbonUITests */,
+			);
+			name = RibbonUITests;
+			productName = RibbonUITests;
+			productReference = B2A200000000000000000001 /* RibbonUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -196,6 +251,10 @@
 					};
 					B2A100000000000000000004 = {
 						CreatedOnToolsVersion = 26.4;
+					};
+					B2A200000000000000000004 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = A130C3CB304E714300DBEEFA;
 					};
 				};
 			};
@@ -220,6 +279,7 @@
 			targets = (
 				A130C3CB304E714300DBEEFA /* BibleApp */,
 				B2A100000000000000000004 /* BibleAppWidgets */,
+				B2A200000000000000000004 /* RibbonUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -229,10 +289,21 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BA511CA0A0B0C0D000000020 /* ../data/source/BSB.json in Resources */,
+				BA511CA0A0B0C0D000000021 /* ../data/source/KJV.json in Resources */,
+				BA511CA0A0B0C0D000000022 /* ../data/source/CPDV.json in Resources */,
+				BA511CA0A0B0C0D000000023 /* ../data/curation/cpdv_verse_map.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B2A100000000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B2A200000000000000000007 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -264,7 +335,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Debug builds have no dSYM; symbols matter for TestFlight and App Store builds.\nif [ \"${CONFIGURATION}\" = \"Debug\" ]; then\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+			shellScript = "# Debug builds have no dSYM; symbols matter for TestFlight and App Store builds.\nif [ \"${CONFIGURATION}\" = \"Debug\" ] || [ \"$CODE_SIGNING_ALLOWED\" = \"NO\" ]; then\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -283,6 +354,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B2A200000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -290,6 +368,11 @@
 			isa = PBXTargetDependency;
 			target = B2A100000000000000000004 /* BibleAppWidgets */;
 			targetProxy = B2A10000000000000000000D /* PBXContainerItemProxy */;
+		};
+		B2A20000000000000000000E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A130C3CB304E714300DBEEFA /* BibleApp */;
+			targetProxy = B2A20000000000000000000D /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -413,8 +496,7 @@
 		A130C3D8304E714400DBEEFA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = RibbonIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/BibleApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -430,13 +512,11 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
@@ -461,8 +541,7 @@
 		A130C3D9304E714400DBEEFA /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = RibbonIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/BibleApp.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -478,13 +557,11 @@
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
@@ -517,7 +594,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BibleAppWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible Widgets";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -547,7 +624,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BibleAppWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible Widgets";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -563,6 +640,38 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B2A200000000000000000009 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = A6U459NUFN;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.trailbyte.bible.widget.RibbonUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = BibleApp;
+			};
+			name = Debug;
+		};
+		B2A20000000000000000000A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = A6U459NUFN;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.trailbyte.bible.widget.RibbonUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = BibleApp;
 			};
 			name = Release;
 		};
@@ -592,6 +701,15 @@
 			buildConfigurations = (
 				B2A100000000000000000009 /* Debug */,
 				B2A10000000000000000000A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B2A200000000000000000008 /* Build configuration list for PBXNativeTarget "RibbonUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B2A200000000000000000009 /* Debug */,
+				B2A20000000000000000000A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

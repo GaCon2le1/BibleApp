@@ -3,10 +3,12 @@ import Foundation
 /// One karaoke line: shown from `start` until the next line begins.
 public struct TranscriptLine: Codable, Hashable, Sendable {
     public let start: Double
+    public let end: Double?
     public let text: String
 
-    public init(start: Double, text: String) {
+    public init(start: Double, end: Double? = nil, text: String) {
         self.start = start
+        self.end = end
         self.text = text
     }
 }
