@@ -3,68 +3,90 @@ import BibleFeedKit
 
 struct OnboardingView: View {
     let state: UserState
-
+    @Environment(\.dismiss) private var dismiss
+    private var editing: Bool { state.hasCompletedOnboarding }
     @State private var chosen: Set<Topic>
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.ribbonMotion) private var motion
 
     init(state: UserState) {
         self.state = state
         _chosen = State(initialValue: state.topics)
     }
 
-    private let columns = [GridItem(.adaptive(minimum: 110), spacing: 12)]
     private var canContinue: Bool { (3...5).contains(chosen.count) }
 
     var body: some View {
-        VStack(spacing: 24) {
-            VStack(spacing: 8) {
-                Text("What's on your mind?")
-                    .font(.largeTitle.bold())
-                Text("Pick three to five. We'll start there.")
-                    .foregroundStyle(.secondary)
-            }
-            .multilineTextAlignment(.center)
-
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(Topic.allCases, id: \.self) { topic in
-                    Button {
-                        toggle(topic)
-                    } label: {
-                        Text(topic.rawValue.capitalized)
-                            .font(.callout.weight(.medium))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
+        ScrollView {
+            VStack(spacing: 16) {
+                HStack(spacing: 10) {
+                    RibbonBookmark().frame(width: 23, height: 38)
+                    Text("Ribbon").font(.ribbonSerif(28, weight: .semibold)).tracking(-1.1)
+                    Spacer()
+                    Button(editing ? "Cancel" : "Skip for now") {
+                        if editing { dismiss() }
+                        else { state.setTopics([]) }
                     }
-                    .buttonStyle(.plain)
-                    .background(chosen.contains(topic) ? Color.accentColor : Color(.secondarySystemBackground))
-                    .foregroundStyle(chosen.contains(topic) ? Color.white : Color.primary)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44)
+                        .buttonStyle(RibbonPressStyle())
                 }
+                .padding(.bottom, 84)
+                .ribbonEntrance()
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("What’s on your mind?")
+                        .font(.ribbonSerif(27, weight: .semibold)).tracking(-1)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(FeatureFlags.verseFeed ? "Pick 3 to 5 topics for your verse feed." : "Pick 3 to 5 topics for your daily verses.")
+                        .font(.subheadline).foregroundStyle(Color.ribbonMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .ribbonEntrance(1)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 136 : 95), spacing: 8)], spacing: 8) {
+                    ForEach(RibbonMood.all) { item in
+                        let selected = chosen.contains(item.topic)
+                        RibbonMoodButton(mood: item, selected: selected, action: {
+                            if selected {
+                                chosen.remove(item.topic)
+                            } else if chosen.count < 5 {
+                                chosen.insert(item.topic)
+                            }
+                        }, title: item.topic.rawValue.capitalized)
+                        .disabled(!selected && chosen.count >= 5)
+                        .opacity(!selected && chosen.count >= 5 ? 0.45 : 1)
+                    }
+                }
+                .ribbonEntrance(2)
             }
-
-            Spacer()
-
-            VStack(spacing: 12) {
-                Button("Continue") {
-                    state.setTopics(chosen)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(!canContinue)
-
-                Button("Skip for now") {
-                    state.setTopics([])
-                }
-                .font(.footnote)
+            .padding(.horizontal, 22)
+            .padding(.top, 12)
+            .padding(.bottom, 20)
+            .frame(maxWidth: 600)
+            .frame(maxWidth: .infinity)
+        }
+        .safeAreaInset(edge: .bottom) {
+            Button(chosen.isEmpty ? "Continue" : "Continue (\(chosen.count) selected)") {
+                let shouldDismiss = editing
+                state.setTopics(chosen)
+                if shouldDismiss { dismiss() }
             }
+            .buttonStyle(RibbonActionStyle())
+            .disabled(!canContinue)
+            .opacity(canContinue ? 1 : 0.48)
+            .contentTransition(.opacity)
+            .animation(motion.fade, value: chosen.count)
+            .frame(maxWidth: 560)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 8)
+            .background(Color.ribbonCream)
+            .ribbonEntrance(3)
         }
-        .padding(24)
-    }
-
-    private func toggle(_ topic: Topic) {
-        if chosen.contains(topic) {
-            chosen.remove(topic)
-        } else if chosen.count < 5 {
-            chosen.insert(topic)
+        .background(alignment: .top) {
+            DailyLandscape(art: "RibbonDawn")
+                .frame(height: 220)
+                .ignoresSafeArea(edges: .top)
         }
+        .foregroundStyle(Color.ribbonInk)
+        .background(Color.ribbonCream.ignoresSafeArea())
     }
 }

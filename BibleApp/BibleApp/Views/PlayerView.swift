@@ -11,7 +11,7 @@ struct PlayerView: View {
 
     var body: some View {
         VStack(spacing: 28) {
-            Spacer(minLength: 0)
+            ListeningTimerButton().frame(maxWidth: .infinity, alignment: .trailing)
             Image("AudioArtwork")
                 .resizable()
                 .scaledToFit()

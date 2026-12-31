@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "JHN.14.27",
+    "scripture": 36.92,
+    "verseStart": 46.0,
+    "reflection": 226.0,
+    "start": 357.7,
+    "end": 375.7
+  },
   "lines": [
     {
       "start": 0.0,
@@ -342,13 +350,8 @@
     },
     {
       "start": 361.26,
-      "end": 364.72,
-      "text": "Give me the peace you promised, the kind that does not depend on my"
-    },
-    {
-      "start": 364.72,
       "end": 367.42,
-      "text": "circumstances."
+      "text": "Give me the peace you promised, the kind that does not depend on my circumstances."
     },
     {
       "start": 367.42,

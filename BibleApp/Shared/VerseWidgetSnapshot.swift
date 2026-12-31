@@ -20,12 +20,16 @@ struct VerseWidgetSnapshot: Codable, Equatable {
 }
 
 enum VerseWidgetStore {
-    static let groupID = "group.com.trailbyte.bible.widget"
+    nonisolated static let groupID = "group.com.trailbyte.bible.widget"
     private static let key = "verseOfTheDaySnapshot"
 
-    static func load() -> VerseWidgetSnapshot? {
-        guard let data = UserDefaults(suiteName: groupID)?.data(forKey: key) else { return nil }
-        return try? JSONDecoder().decode(VerseWidgetSnapshot.self, from: data)
+    static func schedule() -> [VerseWidgetSnapshot] {
+        guard let data = UserDefaults(suiteName: groupID)?.data(forKey: key) else { return [] }
+        let decoder = JSONDecoder()
+        if let days = try? decoder.decode([VerseWidgetSnapshot].self, from: data) { return days }
+        // Retain the last verse from installs before the multi-day timeline.
+        if let previous = try? decoder.decode(VerseWidgetSnapshot.self, from: data) { return [previous] }
+        return []
     }
 
     /// Save/unsave requests made from the widget. The extension cannot write
@@ -46,8 +50,8 @@ enum VerseWidgetStore {
         UserDefaults(suiteName: groupID)?.removeObject(forKey: overridesKey)
     }
 
-    static func save(_ snapshot: VerseWidgetSnapshot) {
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+    static func save(_ schedule: [VerseWidgetSnapshot]) {
+        guard let data = try? JSONEncoder().encode(schedule) else { return }
         UserDefaults(suiteName: groupID)?.set(data, forKey: key)
     }
 }

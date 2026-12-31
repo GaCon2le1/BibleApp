@@ -86,7 +86,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
             try? FileManager.default.removeItem(at: destination)
             saved = (try? FileManager.default.moveItem(at: location, to: destination)) != nil
         }
-        Task { @MainActor in DownloadManager.shared.finish(file, saved: saved) }
+        Task { @MainActor [saved] in DownloadManager.shared.finish(file, saved: saved) }
     }
 
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,

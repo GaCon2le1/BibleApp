@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "ROM.15.13",
+    "scripture": 36.64,
+    "verseStart": 45.52,
+    "reflection": 235.18,
+    "start": 375.6,
+    "end": 394.6
+  },
   "lines": [
     {
       "start": 0.0,

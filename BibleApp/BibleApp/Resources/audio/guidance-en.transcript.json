@@ -1,4 +1,13 @@
 {
+  "prayer": {
+    "verseID": "PRO.3.5",
+    "additionalVerseIDs": ["PRO.3.6"],
+    "scripture": 37.23,
+    "verseStart": 46.62,
+    "reflection": 239.74,
+    "start": 373.63,
+    "end": 395.63
+  },
   "lines": [
     {
       "start": 0.0,

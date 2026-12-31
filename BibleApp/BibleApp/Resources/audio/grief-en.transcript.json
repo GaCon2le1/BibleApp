@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "PSA.34.18",
+    "scripture": 37.08,
+    "verseStart": 46.43,
+    "reflection": 206.41,
+    "start": 355.22,
+    "end": 372.22
+  },
   "lines": [
     {
       "start": 0.0,
@@ -357,13 +365,8 @@
     },
     {
       "start": 367.42,
-      "end": 367.42,
-      "text": "And when I am ready, bring me comfort, in your time."
-    },
-    {
-      "start": 367.42,
       "end": 370.66,
-      "text": "Amen."
+      "text": "And when I am ready, bring me comfort, in your time."
     },
     {
       "start": 377.48,

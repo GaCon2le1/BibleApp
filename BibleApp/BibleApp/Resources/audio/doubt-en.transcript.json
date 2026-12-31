@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "MRK.9.24",
+    "scripture": 36.87,
+    "verseStart": 45.5,
+    "reflection": 211.09,
+    "start": 345.84,
+    "end": 362.84
+  },
   "lines": [
     {
       "start": 0.0,
@@ -337,13 +345,8 @@
     },
     {
       "start": 346.24,
-      "end": 346.53,
-      "text": "Lord, I believe."
-    },
-    {
-      "start": 346.53,
       "end": 350.36,
-      "text": "Help my unbelief."
+      "text": "Lord, I believe. Help my unbelief."
     },
     {
       "start": 350.36,

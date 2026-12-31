@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "ISA.40.31",
+    "scripture": 37.08,
+    "verseStart": 45.9,
+    "reflection": 245.62,
+    "start": 374.15,
+    "end": 394.15
+  },
   "lines": [
     {
       "start": 0.0,

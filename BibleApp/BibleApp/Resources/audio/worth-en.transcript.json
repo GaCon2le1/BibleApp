@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "MAT.10.31",
+    "scripture": 36.96,
+    "verseStart": 45.58,
+    "reflection": 197.59,
+    "start": 336.58,
+    "end": 355.58
+  },
   "lines": [
     {
       "start": 0.0,

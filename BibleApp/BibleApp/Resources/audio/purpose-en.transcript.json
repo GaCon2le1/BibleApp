@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "JER.29.11",
+    "scripture": 37.0,
+    "verseStart": 46.13,
+    "reflection": 216.38,
+    "start": 356.45,
+    "end": 375.45
+  },
   "lines": [
     {
       "start": 0.0,
@@ -317,13 +325,8 @@
     },
     {
       "start": 361.98,
-      "end": 366.28,
-      "text": "Help me to trust you with the long road, and to be faithful in the small place"
-    },
-    {
-      "start": 366.28,
       "end": 368.46,
-      "text": "where I stand today."
+      "text": "Help me to trust you with the long road, and to be faithful in the small place where I stand today."
     },
     {
       "start": 368.46,

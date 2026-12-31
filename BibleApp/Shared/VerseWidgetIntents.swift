@@ -3,7 +3,7 @@ import WidgetKit
 
 /// Tapped from the widget's bookmark button. Runs in the widget extension, so
 /// it only records the request; the app applies it to `UserState` later.
-nonisolated struct ToggleVerseSavedIntent: AppIntent {
+struct ToggleVerseSavedIntent: AppIntent {
     static let title: LocalizedStringResource = "Save Verse"
     static let isDiscoverable = false
 
@@ -17,7 +17,7 @@ nonisolated struct ToggleVerseSavedIntent: AppIntent {
         self.saved = saved
     }
 
-    func perform() async throws -> some IntentResult {
+    @MainActor func perform() async throws -> some IntentResult {
         VerseWidgetStore.setSavedOverride(verseID, saved: saved)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()

@@ -23,6 +23,7 @@ final class ReadingSessionController {
     }
 
     func start(minutes: Int, ids: [String]) async {
+        guard FeatureFlags.verseFeed else { return }
         await serialized { await self.startSession(minutes: minutes, ids: ids) }
     }
 
@@ -109,7 +110,7 @@ final class ReadingSessionController {
         }
         let live = activity(for: session)
         let isLive = live.map { $0.activityState == .active } ?? false
-        if session.queue.isExpired(now: .now) || !isLive {
+        if !FeatureFlags.verseFeed || session.queue.isExpired(now: .now) || !isLive {
             finish(session)
             await live?.end(nil, dismissalPolicy: .immediate)
         } else {

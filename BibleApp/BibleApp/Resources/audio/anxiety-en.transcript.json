@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "1PE.5.7",
+    "scripture": 37.15,
+    "verseStart": 46.77,
+    "reflection": 214.97,
+    "start": 359.92,
+    "end": 376.92
+  },
   "lines": [
     {
       "start": 0.0,
@@ -367,13 +375,8 @@
     },
     {
       "start": 374.5,
-      "end": 374.5,
-      "text": "Remind me that you care for me."
-    },
-    {
-      "start": 374.5,
       "end": 375.98,
-      "text": "Amen."
+      "text": "Remind me that you care for me."
     },
     {
       "start": 382.14,

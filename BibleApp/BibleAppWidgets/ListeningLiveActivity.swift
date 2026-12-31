@@ -2,54 +2,70 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// The lyrics card: transcript lines of the playing episode, shown next to
-/// the system Now Playing player, which handles playback controls.
 struct ListeningLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ListeningAttributes.self) { context in
-            LyricsLockScreenView(context: context)
-                .widgetURL(Self.listenURL)
+            if let prayer = context.state.prayer {
+                PrayerActivityView(prayer: prayer, line: context.state.current, playing: context.state.isPlaying)
+                    .activityBackgroundTint(Color(red: 0.07, green: 0.14, blue: 0.20))
+                    .activitySystemActionForegroundColor(.white)
+                    .widgetURL(prayer.url)
+            } else {
+                LyricsLockScreenView(context: context)
+                    .widgetURL(Self.listenURL)
+            }
         } dynamicIsland: { context in
-            DynamicIsland {
+            let state = context.state
+            let prayer = state.prayer
+            let symbol = prayer?.symbol ?? "quote.bubble.fill"
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.attributes.episodeTitle, systemImage: "quote.bubble.fill")
+                    Label(prayer?.phase ?? context.attributes.episodeTitle, systemImage: symbol)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .padding(.leading, prayer == nil ? 0 : 10)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    PlaybackIndicator(isPlaying: context.state.isPlaying)
-                        .font(.caption.weight(.semibold))
+                    if let prayer {
+                        PrayerClock(prayer: prayer).font(.caption.weight(.medium))
+                            .padding(.trailing, 12)
+                    } else {
+                        PlaybackIndicator(isPlaying: state.isPlaying).font(.caption.weight(.semibold))
+                    }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(context.state.current ?? context.attributes.episodeTitle)
-                            .font(.system(.body, design: .serif).weight(.semibold))
-                            .lineLimit(2)
-                        if let next = context.state.next {
-                            Text(next)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                    if let prayer {
+                        PrayerActivityView(prayer: prayer, line: state.current,
+                                           playing: state.isPlaying, island: true)
+                    } else {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(state.current ?? context.attributes.episodeTitle)
+                                .font(.system(.body, design: .serif).weight(.semibold))
+                                .lineLimit(2)
+                            if let next = state.next {
+                                Text(next).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            }
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // Keeps the first letters clear of the island's rounded
-                    // bottom corners.
-                    .padding(.horizontal, 12)
                 }
             } compactLeading: {
-                Image(systemName: "quote.bubble.fill")
+                Image(systemName: symbol)
             } compactTrailing: {
-                PlaybackIndicator(isPlaying: context.state.isPlaying)
+                if let prayer, state.isPlaying {
+                    PrayerClock(prayer: prayer, compact: true).font(.caption2).frame(maxWidth: 45)
+                } else {
+                    PlaybackIndicator(isPlaying: state.isPlaying)
+                }
             } minimal: {
-                Image(systemName: "quote.bubble.fill")
+                Image(systemName: state.isPlaying ? symbol : "pause.fill")
             }
-            .widgetURL(Self.listenURL)
+            .widgetURL(prayer?.url ?? Self.listenURL)
         }
     }
 
-    /// Tapping the card opens the app on the Listen tab.
     private static let listenURL = URL(string: "bibleapp://listen")
 }
 

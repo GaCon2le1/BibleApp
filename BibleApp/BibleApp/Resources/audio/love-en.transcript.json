@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "1JN.4.19",
+    "scripture": 36.8,
+    "verseStart": 46.63,
+    "reflection": 212.78,
+    "start": 351.02,
+    "end": 367.02
+  },
   "lines": [
     {
       "start": 0.0,
@@ -347,13 +355,8 @@
     },
     {
       "start": 363.62,
-      "end": 363.62,
-      "text": "especially the ones who are hard to love."
-    },
-    {
-      "start": 363.62,
       "end": 366.0,
-      "text": "Amen."
+      "text": "especially the ones who are hard to love."
     },
     {
       "start": 372.58,

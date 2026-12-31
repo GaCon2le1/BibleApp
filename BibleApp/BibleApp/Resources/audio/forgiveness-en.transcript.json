@@ -1,4 +1,12 @@
 {
+  "prayer": {
+    "verseID": "MAT.6.14",
+    "scripture": 37.44,
+    "verseStart": 46.05,
+    "reflection": 216.43,
+    "start": 366.86,
+    "end": 386.86
+  },
   "lines": [
     {
       "start": 0.0,
@@ -357,13 +365,8 @@
     },
     {
       "start": 376.5,
-      "end": 380.49,
-      "text": "Forgive me where I have hurt others, and teach me to forgive as I have been"
-    },
-    {
-      "start": 380.49,
       "end": 382.48,
-      "text": "forgiven."
+      "text": "Forgive me where I have hurt others, and teach me to forgive as I have been forgiven."
     },
     {
       "start": 382.48,
