@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		A130C3E3304F1AB000DBEEFA /* BibleFeedKit in Frameworks */ = {isa = PBXBuildFile; productRef = A130C3E2304F1AB000DBEEFA /* BibleFeedKit */; };
 		A130C3F2304F1AB000DBEEF3 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A130C3F1304F1AB000DBEEF2 /* GoogleMobileAds */; };
+		A130C4F2304F1AB000DBEEF3 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A130C4F1304F1AB000DBEEF2 /* FirebaseAnalytics */; };
+		A130C4F4304F1AB000DBEEF5 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = A130C4F3304F1AB000DBEEF4 /* FirebaseCrashlytics */; };
 		B2A10000000000000000000B /* BibleAppWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B2A100000000000000000001 /* BibleAppWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -89,6 +91,8 @@
 			files = (
 				A130C3E3304F1AB000DBEEFA /* BibleFeedKit in Frameworks */,
 				A130C3F2304F1AB000DBEEF3 /* GoogleMobileAds in Frameworks */,
+				A130C4F2304F1AB000DBEEF3 /* FirebaseAnalytics in Frameworks */,
+				A130C4F4304F1AB000DBEEF5 /* FirebaseCrashlytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -132,6 +136,7 @@
 				A130C3C9304E714300DBEEFA /* Frameworks */,
 				A130C3CA304E714300DBEEFA /* Resources */,
 				B2A10000000000000000000C /* Embed Foundation Extensions */,
+				A130C4F5304F1AB000DBEEF6 /* Upload Crashlytics Symbols */,
 			);
 			buildRules = (
 			);
@@ -146,6 +151,8 @@
 			packageProductDependencies = (
 				A130C3E2304F1AB000DBEEFA /* BibleFeedKit */,
 				A130C3F1304F1AB000DBEEF2 /* GoogleMobileAds */,
+				A130C4F1304F1AB000DBEEF2 /* FirebaseAnalytics */,
+				A130C4F3304F1AB000DBEEF4 /* FirebaseCrashlytics */,
 			);
 			productName = BibleApp;
 			productReference = A130C3CC304E714300DBEEFA /* BibleApp.app */;
@@ -204,6 +211,7 @@
 			packageReferences = (
 				A130C3E1304F1AB000DBEEFA /* XCLocalSwiftPackageReference "../packages/BibleFeedKit" */,
 				A130C3F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				A130C4F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A130C3CD304E714300DBEEFA /* Products */;
@@ -232,6 +240,33 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A130C4F5304F1AB000DBEEF6 /* Upload Crashlytics Symbols */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Upload Crashlytics Symbols";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Debug builds have no dSYM; symbols matter for TestFlight and App Store builds.\nif [ \"${CONFIGURATION}\" = \"Debug\" ]; then\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A130C3C8304E714300DBEEFA /* Sources */ = {
@@ -378,6 +413,7 @@
 		A130C3D8304E714400DBEEFA /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/BibleApp.entitlements;
@@ -400,7 +436,7 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
@@ -425,6 +461,7 @@
 		A130C3D9304E714400DBEEFA /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Config/BibleApp.entitlements;
@@ -447,7 +484,7 @@
 				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.4;
@@ -480,7 +517,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BibleAppWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible Widgets";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -510,7 +547,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BibleAppWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible Widgets";
-				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -577,6 +614,14 @@
 				minimumVersion = 13.9.0;
 			};
 		};
+		A130C4F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -588,6 +633,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A130C3F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
 			productName = GoogleMobileAds;
+		};
+		A130C4F1304F1AB000DBEEF2 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A130C4F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		A130C4F3304F1AB000DBEEF4 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A130C4F0304F1AB000DBEEF1 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

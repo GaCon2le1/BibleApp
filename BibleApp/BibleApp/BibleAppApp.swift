@@ -1,9 +1,14 @@
 import SwiftUI
 import SwiftData
+import FirebaseCore
 
 @main
 struct BibleAppApp: App {
     @State private var ads = AdsCoordinator()
+
+    init() {
+        FirebaseApp.configure()
+    }
 
     var body: some Scene {
         WindowGroup {

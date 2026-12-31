@@ -47,7 +47,8 @@ final class ReadingSessionController {
     // MARK: - Operations
 
     private func startSession(minutes: Int, ids: [String]) async {
-        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+        guard FeatureFlags.liveActivities,
+              ActivityAuthorizationInfo().areActivitiesEnabled else {
             alertMessage = "Turn on Live Activities for this app in Settings to use reflection sessions."
             return
         }

@@ -1,0 +1,546 @@
+<title>Bản Đồ Phân Khúc Kinh Thánh</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;1,400&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: single reading column; overview matrix → segment cards → gap → research themes. Same palette as competitor-research.html */
+:root{
+  --bg:#EAE6DA; --surface:#F5F2E8; --surface-2:#FFFFFF; --border:#D9D0BC;
+  --text:#221E17; --text-muted:#6E6656;
+  --accent:#93642A; --accent-strong:#7A4F1F; --accent-soft:#EADCB8;
+  --ok:#43563E; --ok-soft:#DEE5D6;
+  --warn:#A23B22; --warn-soft:#F1DCD3;
+  --mid:#8A6A12; --mid-soft:#F2E7C4;
+  --shadow:0 1px 2px rgba(40,30,10,0.06);
+  --f-display:'Newsreader', Georgia, serif;
+  --f-body:'Public Sans', system-ui, sans-serif;
+  --f-mono:'IBM Plex Mono', ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15120D; --surface:#1C1811; --surface-2:#221D15; --border:#3A3324;
+    --text:#EAE4D6; --text-muted:#A99F8A;
+    --accent:#CD9C55; --accent-strong:#E0B06A; --accent-soft:rgba(205,156,85,0.16);
+    --ok:#8CA684; --ok-soft:rgba(140,166,132,0.14);
+    --warn:#E08A70; --warn-soft:rgba(224,138,112,0.14);
+    --mid:#D8B860; --mid-soft:rgba(216,184,96,0.14);
+    --shadow:0 1px 2px rgba(0,0,0,0.4); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15120D; --surface:#1C1811; --surface-2:#221D15; --border:#3A3324;
+  --text:#EAE4D6; --text-muted:#A99F8A;
+  --accent:#CD9C55; --accent-strong:#E0B06A; --accent-soft:rgba(205,156,85,0.16);
+  --ok:#8CA684; --ok-soft:rgba(140,166,132,0.14);
+  --warn:#E08A70; --warn-soft:rgba(224,138,112,0.14);
+  --mid:#D8B860; --mid-soft:rgba(216,184,96,0.14);
+  --shadow:0 1px 2px rgba(0,0,0,0.4); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-body);line-height:1.6;
+  padding-block:48px;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));}
+.wrap{max-width:920px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+a{color:var(--accent-strong)}
+.eyebrow{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+header{margin-bottom:40px}
+header h1{font-size:clamp(1.8rem,5vw,2.3rem);font-weight:600;margin-top:8px}
+header .sub{font-family:var(--f-display);font-style:italic;color:var(--text-muted);font-size:1.12rem;margin-top:8px;max-width:66ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border);font-size:.82rem;color:var(--text-muted)}
+section{margin-bottom:52px}
+section>h2{font-size:1.45rem;font-weight:600;margin-bottom:6px}
+.lede{color:var(--text-muted);max-width:70ch;margin:0 0 22px;font-size:.94rem}
+
+/* layers */
+.layers{display:flex;flex-direction:column;gap:6px}
+.layer{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:baseline;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px 16px}
+.layer b{font-family:var(--f-display);font-size:1.02rem}
+.layer span{font-size:.88rem;color:var(--text-muted)}
+
+/* matrix */
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.86rem}
+th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:center}
+thead th{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+tbody th{text-align:left;font-family:var(--f-display);font-weight:600;font-size:.95rem;white-space:nowrap}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:none}
+.d{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.d.half{background:transparent;border:2px solid var(--accent)}
+td.state{text-align:left}
+
+/* pills */
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px;white-space:nowrap}
+.p-closed{color:var(--text-muted);background:var(--border)}
+.p-crowd{color:var(--warn);background:var(--warn-soft)}
+.p-hot{color:var(--mid);background:var(--mid-soft)}
+.p-open{color:var(--ok);background:var(--ok-soft)}
+
+/* segment cards */
+.segs{display:flex;flex-direction:column;gap:18px}
+.seg{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:var(--shadow)}
+.seg.gap{border-color:var(--ok);background:var(--ok-soft)}
+.seg-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-bottom:10px}
+.seg-head h3{font-size:1.25rem;font-weight:600}
+.seg-head .num{font-family:var(--f-mono);font-size:.72rem;color:var(--accent);display:block;margin-bottom:2px}
+.job{font-family:var(--f-display);font-style:italic;font-size:1.04rem;color:var(--accent-strong);margin:0 0 16px;max-width:68ch}
+.seg-body{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}
+.seg-body>div{min-width:0}
+.seg h4{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:0 0 6px;font-weight:600}
+.seg p{margin:0;font-size:.88rem}
+.comp{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px;font-size:.88rem}
+.comp li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--border);padding-bottom:4px}
+.comp li:last-child{border-bottom:none}
+.comp .m{font-family:var(--f-mono);font-size:.72rem;color:var(--text-muted);text-align:right;white-space:nowrap}
+.comp .u{color:var(--text-muted);font-style:italic}
+.q{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+.q ul{margin:0;padding-left:18px;font-size:.87rem}
+
+/* themes */
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.theme{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;min-width:0}
+.theme h3{font-size:1.08rem;font-weight:600;margin-bottom:4px}
+.theme .why{font-size:.85rem;color:var(--text-muted);margin:0 0 8px}
+.theme ul{margin:0;padding-left:18px;font-size:.86rem}
+.theme .src{font-family:var(--f-mono);font-size:.7rem;color:var(--accent-strong);margin-top:10px}
+.prio{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:4px}
+.dirs{display:flex;flex-direction:column;gap:18px}
+.dir{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:24px;box-shadow:var(--shadow)}
+.dir.top{border:2px solid var(--accent)}
+.dir .thesis{font-family:var(--f-display);font-size:1.08rem;margin:6px 0 16px;max-width:68ch}
+.dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.dir-grid>div{min-width:0}
+.dir h4{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:0 0 6px;font-weight:600}
+.dir p,.dir li{font-size:.88rem}
+.dir p{margin:0}
+.dir ul{margin:0;padding-left:18px}
+.kill{margin-top:16px;padding:12px 16px;border-radius:8px;background:var(--warn-soft);font-size:.86rem}
+.kill b{color:var(--warn)}
+.avoid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.avoid>div{border:1px solid var(--border);border-radius:8px;padding:14px;background:var(--surface);font-size:.86rem;min-width:0}
+.avoid b{display:block;font-family:var(--f-display);font-size:1rem;margin-bottom:4px}
+@media (max-width:640px){.dir-grid,.avoid{grid-template-columns:1fr}.dir{padding:18px}}
+.plat{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pcol{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:var(--shadow);min-width:0}
+.pcol h3{font-size:1.3rem;font-weight:600}
+.pcol .tag-line{font-family:var(--f-display);font-style:italic;color:var(--accent-strong);margin:4px 0 14px;font-size:1rem}
+.pblock{padding:12px 0;border-top:1px solid var(--border)}
+.pblock h4{font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:0 0 6px;font-weight:600}
+.pblock ul{margin:0;padding-left:18px;font-size:.87rem}
+.pblock p{margin:0;font-size:.87rem}
+.chk{font-family:var(--f-mono);font-size:.64rem;color:var(--mid);background:var(--mid-soft);padding:1px 5px;border-radius:3px;white-space:nowrap}
+.road{list-style:none;padding:0;margin:20px 0 0;counter-reset:r;display:flex;flex-direction:column;gap:10px}
+.road li{counter-increment:r;position:relative;padding:14px 18px 14px 52px;background:var(--surface);border:1px solid var(--border);border-radius:10px;font-size:.88rem}
+.road li::before{content:counter(r);position:absolute;left:18px;top:12px;font-family:var(--f-display);font-size:1.4rem;font-weight:600;color:var(--accent)}
+.road b{font-family:var(--f-display);font-size:1rem}
+@media (max-width:640px){.plat{grid-template-columns:1fr}.pcol{padding:18px}}
+.note{font-size:.8rem;color:var(--text-muted);margin-top:10px;max-width:75ch}
+footer{color:var(--text-muted);font-size:.78rem;border-top:1px solid var(--border);padding-top:16px}
+@media (max-width:640px){
+  .seg-body,.themes{grid-template-columns:1fr}
+  .layer{grid-template-columns:1fr;gap:2px}
+  .seg{padding:18px}
+}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Phân khúc thị trường · 15/11/2026 · dùng kèm “Toàn Cảnh App Kinh Thánh”</div>
+  <h1>Bản đồ phân khúc app Kinh Thánh</h1>
+  <p class="sub">Chia thị trường theo việc người dùng “thuê” app làm, không theo tên app. Mỗi nhóm giải quyết một yếu tố khác nhau, có đối thủ riêng và một bộ câu hỏi business riêng cần research.</p>
+  <div class="legend">
+    <span><b>Đo 15/11</b> = rating/hạng lấy từ App Store US trong bản nghiên cứu</span>
+    <span><i>chưa đo</i> = app được biết đến trong ngành, chưa kiểm tra số liệu</span>
+  </div>
+</header>
+
+<section>
+  <h2>Năm tầng giá trị của một app Kinh Thánh</h2>
+  <p class="lede">Mọi app trong thị trường đều là tổ hợp của các tầng dưới đây. Tầng 1 gần như miễn phí vì YouVersion. Tiền nằm ở các tầng 2–5, nơi mỗi phân khúc chọn một yếu tố để làm thật tốt.</p>
+  <div class="layers">
+    <div class="layer"><b>1 · Nội dung</b><span>Văn bản, bản dịch, audio, video. Chi phí chính là bản quyền bản dịch (NIV, ESV…).</span></div>
+    <div class="layer"><b>2 · Định dạng</b><span>Đọc, nghe, xem, widget, feed vuốt. Quyết định app chen vào khoảnh khắc nào trong ngày.</span></div>
+    <div class="layer"><b>3 · Thói quen</b><span>Streak, nhắc nhở, chặn app, kế hoạch đọc. Yếu tố giữ chân.</span></div>
+    <div class="layer"><b>4 · Hiểu</b><span>Giải thích bối cảnh, ngôn ngữ gốc, AI hỏi đáp, ghi chú bài giảng.</span></div>
+    <div class="layer"><b>5 · Cảm xúc &amp; danh tính</b><span>Cầu nguyện, bình an, cộng đồng, giáo phái (Công giáo), độ tuổi.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Tổng quan: phân khúc × yếu tố</h2>
+  <p class="lede">Chấm đặc = yếu tố cốt lõi của phân khúc. Chấm rỗng = có nhưng phụ. Cột cuối là mức cạnh tranh hiện tại.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th style="text-align:left">Phân khúc</th><th>Nội dung</th><th>Định dạng</th><th>Thói quen</th><th>Hiểu</th><th>Cảm xúc</th><th style="text-align:left">Cạnh tranh</th></tr></thead>
+    <tbody>
+      <tr><th>1 · Nền tảng đọc</th><td><span class="d"></span></td><td></td><td><span class="d half"></span></td><td></td><td></td><td class="state"><span class="pill p-closed">Đã đóng</span></td></tr>
+      <tr><th>2 · Học sâu</th><td><span class="d half"></span></td><td></td><td></td><td><span class="d"></span></td><td></td><td class="state"><span class="pill p-hot">Ngách, chưa rõ</span></td></tr>
+      <tr><th>3 · Widget thụ động</th><td></td><td><span class="d"></span></td><td><span class="d half"></span></td><td></td><td><span class="d half"></span></td><td class="state"><span class="pill p-crowd">Đông, có lãi</span></td></tr>
+      <tr><th>4 · Chống doomscroll</th><td></td><td><span class="d"></span></td><td><span class="d"></span></td><td></td><td></td><td class="state"><span class="pill p-crowd">Đông</span></td></tr>
+      <tr><th>5 · Xem &amp; nghe</th><td><span class="d"></span></td><td><span class="d"></span></td><td></td><td></td><td><span class="d half"></span></td><td class="state"><span class="pill p-hot">Nóng, rủi ro</span></td></tr>
+      <tr><th>6 · AI đồng hành</th><td></td><td></td><td><span class="d half"></span></td><td><span class="d"></span></td><td><span class="d half"></span></td><td class="state"><span class="pill p-crowd">Bão hoà</span></td></tr>
+      <tr><th>7 · Cầu nguyện &amp; devotional</th><td><span class="d half"></span></td><td></td><td><span class="d"></span></td><td></td><td><span class="d"></span></td><td class="state"><span class="pill p-hot">Có người lớn</span></td></tr>
+      <tr><th>8 · Nhà thờ &amp; bài giảng</th><td></td><td></td><td></td><td><span class="d"></span></td><td><span class="d half"></span></td><td class="state"><span class="pill p-crowd">Đông</span></td></tr>
+      <tr><th>9 · Khoảnh khắc khó khăn</th><td></td><td></td><td></td><td><span class="d half"></span></td><td><span class="d"></span></td><td class="state"><span class="pill p-open">Trống trong top 100</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Lát cắt ngang áp dụng cho mọi phân khúc: <b>giáo phái</b> (Công giáo), <b>độ tuổi</b> (trẻ em, Gen Z) và <b>ngôn ngữ/quốc gia</b>. Ví dụ Hallow là “Cầu nguyện × Công giáo”.</p>
+</section>
+
+<section>
+  <h2>Chi tiết từng phân khúc</h2>
+  <p class="lede">Mỗi thẻ gồm: việc người dùng thuê app làm, yếu tố cốt lõi, đối thủ, cách kiếm tiền và các câu hỏi business cần research tiếp.</p>
+  <div class="segs">
+
+  <article class="seg">
+    <div class="seg-head"><div><span class="num">Phân khúc 1</span><h3>Nền tảng đọc</h3></div><span class="pill p-closed">Đã đóng</span></div>
+    <p class="job">“Cho tôi đọc Kinh Thánh, đúng bản dịch tôi quen, mọi lúc, miễn phí.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>Bible (YouVersion)</span><span class="m">13.89M rating · #3 free · đo</span></li>
+        <li><span>Bible Gateway</span><span class="m u">chưa đo</span></li>
+        <li><span>Blue Letter Bible</span><span class="m u">chưa đo</span></li>
+        <li><span>Olive Tree</span><span class="m u">chưa đo</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>Số bản dịch, offline, audio, kế hoạch đọc. YouVersion 100% miễn phí, sống bằng quyên góp của Life.Church. Không có cách cạnh tranh trực diện.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Điều khoản YouVersion Platform: có cho dùng bản dịch có bản quyền miễn phí không?</li>
+      <li>Bản dịch public domain dùng được ngay (KJV, WEB, BSB) đủ cho thị trường nào?</li>
+      <li>Phí license NIV/ESV cho app thương mại là bao nhiêu?</li>
+    </ul></div>
+  </article>
+
+  <article class="seg">
+    <div class="seg-head"><div><span class="num">Phân khúc 2</span><h3>Học sâu</h3></div><span class="pill p-hot">Ngách, chưa rõ</span></div>
+    <p class="job">“Giúp tôi hiểu đoạn này thật sự nói gì: bối cảnh, ngôn ngữ gốc, chú giải.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>Logos (Faithlife)</span><span class="m u">chưa đo</span></li>
+        <li><span>Blue Letter Bible</span><span class="m u">chưa đo</span></li>
+        <li><span>Bible Word Study (team Scroll)</span><span class="m">#67 doanh thu Sách · đo</span></li>
+        <li><span>Ascension (Công giáo)</span><span class="m">#16 doanh thu · đo</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>Độ tin cậy học thuật. Logos bán thư viện sách số, mô hình khác hẳn subscription tuần. Người dùng ít nhưng có thể trả cao.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Quy mô: bao nhiêu người là “học viên nghiêm túc” (mục sư, sinh viên thần học, nhóm nhỏ)?</li>
+      <li>Họ đang trả bao nhiêu và trả cho ai?</li>
+      <li>Có đủ lớn để nuôi một app indie không?</li>
+    </ul></div>
+  </article>
+
+  <article class="seg">
+    <div class="seg-head"><div><span class="num">Phân khúc 3</span><h3>Widget thụ động</h3></div><span class="pill p-crowd">Đông, có lãi</span></div>
+    <p class="job">“Cho đức tin xuất hiện trên màn hình mà tôi không phải nhớ mở app.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>Bible Widgets</span><span class="m">128.6K · #7 doanh thu · đo</span></li>
+        <li><span>Bible Path</span><span class="m">47.7K · #20 doanh thu · đo</span></li>
+        <li><span>Bible Chat (tính năng phụ)</span><span class="m">đo</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>Tiếp xúc không tốn công. Sản phẩm mỏng nhưng doanh thu cao ($14.99/tháng). Rào cản xây dựng thấp, nên khó giữ khác biệt.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Retention của app widget: người dùng có ở lại khi không mở app?</li>
+      <li>Chi phí cài (CPI) cho từ khoá “bible widget” trên Apple Ads?</li>
+    </ul></div>
+  </article>
+
+  <article class="seg">
+    <div class="seg-head"><div><span class="num">Phân khúc 4</span><h3>Chống doomscroll</h3></div><span class="pill p-crowd">Đông</span></div>
+    <p class="job">“Tôi lướt TikTok rồi thấy tội lỗi. Hãy thay thế hoặc chặn thói quen đó.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>Scroll The Bible</span><span class="m">20.5K · #4 doanh thu Sách · đo</span></li>
+        <li><span>BibleScroll (chặn app)</span><span class="m">10K · #11 doanh thu · đo</span></li>
+        <li><span>Holy Minutes</span><span class="m">ra 03/11 · #97 Sách · đo</span></li>
+        <li><span>Bible Chat (đã copy feed vuốt)</span><span class="m">đo</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>Hai cách: thay thế (feed vuốt từng câu) và chặn (Screen Time API). Tăng nhanh nhất nhóm cũ, nhưng 3 app mới vào chỉ trong 9 tháng.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Phân khúc còn lớn lên hay đã chạm trần?</li>
+      <li>Phiên bản Android (không có Screen Time API) đang có ai làm?</li>
+    </ul></div>
+  </article>
+
+  <article class="seg">
+    <div class="seg-head"><div><span class="num">Phân khúc 5</span><h3>Xem &amp; nghe</h3></div><span class="pill p-hot">Nóng, rủi ro</span></div>
+    <p class="job">“Đọc chữ khó quá. Cho tôi xem hoặc nghe câu chuyện.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>BibleWatch</span><span class="m">15K · #12 doanh thu Sách · đo</span></li>
+        <li><span>Bible Shorts</span><span class="m">4.6K · #14 doanh thu · 74% 1–2★</span></li>
+        <li><span>Sacred Shorts · Faithe</span><span class="m">#39 · #33 doanh thu · đo</span></li>
+        <li><span>Bible Bff (audio giọng người)</span><span class="m">#36 doanh thu · đo</span></li>
+        <li><span>HealMusic (nhạc Kinh Thánh)</span><span class="m">#27 doanh thu Sách · đo</span></li>
+        <li><span>Dwell (audio Bible)</span><span class="m u">chưa đo</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>Định dạng mới, chi phí sản xuất nội dung cao. Giá tuần, review xấu nhất ngành. Video AI đang bị báo chí soi về độ trung thành với văn bản.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Tăng trưởng này đến từ quảng cáo trả phí hay organic? (cần dữ liệu ads library)</li>
+      <li>Chi phí sản xuất một tập video/audio và tần suất ra nội dung?</li>
+    </ul></div>
+  </article>
+
+  <article class="seg">
+    <div class="seg-head"><div><span class="num">Phân khúc 6</span><h3>AI đồng hành</h3></div><span class="pill p-crowd">Bão hoà</span></div>
+    <p class="job">“Tôi có một câu hỏi về đời sống. Trả lời tôi dựa trên Kinh Thánh, không phán xét.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>Bible Chat</span><span class="m">374.5K · #1 doanh thu · đo</span></li>
+        <li><span>Haven</span><span class="m">150.4K · #9 doanh thu · đứng yên</span></li>
+        <li><span>Creed (nhân vật Lenny)</span><span class="m">76K · #58 doanh thu · đo</span></li>
+        <li><span>Truthly (Công giáo)</span><span class="m">#29 doanh thu · đo</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>AI là tính năng cơ bản, không còn là khác biệt. Gánh nặng niềm tin lớn: YouVersion công khai nói AI trích sai 15–60%. Bible Chat thắng nhờ bộ tính năng rộng, không phải nhờ AI.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Chi phí API AI mỗi người dùng trả phí so với doanh thu?</li>
+      <li>Vì sao Haven đứng yên còn Creed tăng: khác ở nhân vật hay ở kênh UA?</li>
+    </ul></div>
+  </article>
+
+  <article class="seg">
+    <div class="seg-head"><div><span class="num">Phân khúc 7</span><h3>Cầu nguyện &amp; devotional</h3></div><span class="pill p-hot">Có người lớn</span></div>
+    <p class="job">“Cho tôi một nghi thức mỗi ngày để cầu nguyện và tìm bình an.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>Hallow (Công giáo)</span><span class="m">383K · #4 doanh thu · đo</span></li>
+        <li><span>Pray.com</span><span class="m u">chưa đo</span></li>
+        <li><span>Glorify · Abide</span><span class="m u">chưa đo</span></li>
+        <li><span>Lectio 365</span><span class="m u">chưa đo</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>Giống app thiền (Calm/Headspace) nhưng cho đức tin: audio có hướng dẫn, nhạc, lịch phụng vụ. Hallow cho thấy người dùng Công giáo sẵn sàng trả tiền.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Phía Tin Lành có “Hallow” nào chưa? Glorify/Abide đang ở đâu trên chart?</li>
+      <li>Doanh thu ước tính của Hallow và giá gói?</li>
+    </ul></div>
+  </article>
+
+  <article class="seg">
+    <div class="seg-head"><div><span class="num">Phân khúc 8</span><h3>Nhà thờ &amp; bài giảng</h3></div><span class="pill p-crowd">Đông</span></div>
+    <p class="job">“Tôi nghe bài giảng Chủ nhật rồi quên mất. Giúp tôi giữ lại và áp dụng.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>Bible Note</span><span class="m">24.5K · #27 doanh thu · đo</span></li>
+        <li><span>Theovia · Vessel</span><span class="m">1.4K · 81 rating · đo</span></li>
+        <li><span>Subsplash · Church Center (B2B)</span><span class="m u">chưa đo</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>Hai mô hình: B2C (ghi âm + AI tóm tắt, giá tuần) và B2B (bán cho nhà thờ, nhà thờ phát cho tín đồ). B2C đã có ít nhất 3 app cùng hướng.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Thị trường B2B church software: ai đang bán, giá bao nhiêu mỗi nhà thờ?</li>
+      <li>Kênh bán cho nhà thờ có phù hợp với team nhỏ không?</li>
+    </ul></div>
+  </article>
+
+  <article class="seg gap">
+    <div class="seg-head"><div><span class="num">Phân khúc 9 · khoảng trống</span><h3>Khoảnh khắc khó khăn</h3></div><span class="pill p-open">Trống trong top 100</span></div>
+    <p class="job">“Tôi vừa mất người thân / đang cô đơn / đang nghi ngờ đức tin. Đồng hành cùng tôi qua giai đoạn này.”</p>
+    <div class="seg-body">
+      <div><h4>Đối thủ</h4><ul class="comp">
+        <li><span>Chưa có app chuyên biệt trong top 100</span><span class="m">đo 15/11</span></li>
+        <li><span>Bible Chat “Panic Button”, mở chương theo cảm xúc</span><span class="m">tính năng phụ</span></li>
+      </ul></div>
+      <div><h4>Yếu tố &amp; kiếm tiền</h4><p>Nỗi đau có tên gọi rõ, có khoảnh khắc sử dụng rõ. Thử thách: nhu cầu theo giai đoạn (người dùng có thể rời đi khi qua giai đoạn), và rất nhạy cảm khi đặt paywall.</p></div>
+    </div>
+    <div class="q"><h4>Research business</h4><ul>
+      <li>Quét rộng hơn top 100: có app grief/loneliness Cơ Đốc nào ở hạng thấp không?</li>
+      <li>Lượng tìm kiếm cho “grief bible verses”, “bible verses for anxiety” trên App Store và Google?</li>
+      <li>App grief phi tôn giáo kiếm tiền thế nào, retention ra sao?</li>
+    </ul></div>
+  </article>
+
+  </div>
+</section>
+
+<section>
+  <h2>Các theme research business</h2>
+  <p class="lede">Sắp theo thứ tự nên làm. Ba theme đầu quyết định có vào được thị trường không; ba theme sau quyết định vào phân khúc nào.</p>
+  <div class="themes">
+    <div class="theme"><span class="prio">Ưu tiên 1</span><h3>Kinh tế từng phân khúc</h3>
+      <p class="why">Hạng doanh thu chỉ cho biết thứ tự, chưa cho biết tiền thật.</p>
+      <ul><li>Doanh thu &amp; lượt tải ước tính mỗi tháng cho 2–3 app đầu mỗi phân khúc</li><li>Giá, gói, tỉ lệ trial → trả phí nếu có công bố</li></ul>
+      <div class="src">Nguồn: Sensor Tower, AppMagic, Appfigures</div></div>
+    <div class="theme"><span class="prio">Ưu tiên 2</span><h3>Chi phí nội dung</h3>
+      <p class="why">Bản dịch là đầu vào bắt buộc, có thể là chi phí cố định lớn nhất.</p>
+      <ul><li>Điều khoản YouVersion Platform</li><li>Phí license NIV, ESV, NLT</li><li>Bản public domain đủ dùng ở đâu</li></ul>
+      <div class="src">Nguồn: trang điều khoản của từng nhà giữ bản quyền</div></div>
+    <div class="theme"><span class="prio">Ưu tiên 3</span><h3>Kênh thu hút người dùng</h3>
+      <p class="why">Nhóm video tăng nhanh nhưng review xấu, dấu hiệu dựa vào quảng cáo (chưa kiểm chứng).</p>
+      <ul><li>Đối thủ chạy quảng cáo gì, ở đâu</li><li>CPI ước tính cho từ khoá Kinh Thánh trên Apple Ads</li><li>Kênh organic: TikTok đức tin, nhà thờ, ASO</li></ul>
+      <div class="src">Nguồn: Meta Ad Library, TikTok Creative Center, Apple Ads</div></div>
+    <div class="theme"><span class="prio">Ưu tiên 4</span><h3>Giữ chân &amp; niềm tin</h3>
+      <p class="why">9/10 app trả phí bị gọi là “scam”. Người dùng xem paywall là vấn đề đạo đức.</p>
+      <ul><li>Cơ chế nào giữ người dùng lâu nhất (widget, streak, chặn app)</li><li>Mô hình giá ít bị ghét: “Donation” của BibleScroll, trọn đời của Bible Path</li></ul>
+      <div class="src">Nguồn: review App Store, Reddit r/Christianity</div></div>
+    <div class="theme"><span class="prio">Ưu tiên 5</span><h3>Lát cắt danh tính</h3>
+      <p class="why">Công giáo có Hallow, Ascension, Truthly cùng trong top doanh thu.</p>
+      <ul><li>Quy mô và mức chi trả của Công giáo so với Tin Lành</li><li>Trẻ em và gia đình: ai đang làm</li></ul>
+      <div class="src">Nguồn: chart theo danh mục, Pew Research</div></div>
+    <div class="theme"><span class="prio">Ưu tiên 6</span><h3>Thị trường ngoài Mỹ</h3>
+      <p class="why">Scroll vừa thêm tiếng Tây Ban Nha. Review Bible Path có tiếng Tây Ban Nha, Nga.</p>
+      <ul><li>Chart Kinh Thánh ở Brazil, Mexico, Philippines, Nigeria, Hàn Quốc</li><li>Giá trị người dùng ở các nước này so với Mỹ</li></ul>
+      <div class="src">Nguồn: RSS chart App Store theo quốc gia</div></div>
+  </div>
+</section>
+
+<section id="huong-san-pham">
+  <h2>Gợi ý hướng sản phẩm</h2>
+  <p class="lede">Ba hướng nên research tiếp, xếp theo mức mình khuyên. Mỗi hướng ghép một khoảng trống với một cơ chế đã chứng minh kiếm được tiền, thay vì phát minh cả hai cùng lúc. Cuối mỗi hướng là điều kiện để bỏ: nếu research ra kết quả đó thì nên chuyển hướng.</p>
+  <div class="dirs">
+
+  <article class="dir top">
+    <span class="pill p-open">Khuyên chọn · Phân khúc 9 × 3</span>
+    <h3 style="font-size:1.3rem;margin-top:8px">Người đồng hành qua giai đoạn khó</h3>
+    <p class="thesis">Một app Kinh Thánh cho người đang đi qua mất mát, cô đơn hoặc lo âu. Người dùng chọn “mùa” mình đang trải qua, nhận hành trình đọc 30 ngày và widget màn khoá hiện câu Kinh Thánh hợp với giai đoạn đó.</p>
+    <div class="dir-grid">
+      <div><h4>Vì sao hướng này</h4><ul>
+        <li>Nỗi đau có tên gọi rõ, chưa có app chuyên biệt trong top 100</li>
+        <li>Widget là cơ chế đã có lãi (Bible Widgets #7 doanh thu), chỉ đổi nội dung từ chung chung sang đúng hoàn cảnh</li>
+        <li>Kinh Thánh là nội dung chính, AI chỉ phụ, nên tránh được gánh nặng “AI trích sai”</li>
+      </ul></div>
+      <div><h4>Kiếm tiền</h4><p>Hành trình đầu tiên miễn phí trọn vẹn. Trả phí cho các hành trình khác, widget theme, audio. Gói năm hoặc trọn đời, không gói tuần. Nhắc trước khi trial hết hạn. Định giá công bằng chính là điểm khác biệt.</p></div>
+      <div><h4>Rủi ro chính</h4><ul>
+        <li>Nhu cầu theo giai đoạn: người dùng qua giai đoạn khó là rời app</li>
+        <li>Đặt paywall trước người đang đau buồn rất dễ bị xem là bóc lột</li>
+        <li>Thị trường có thể nhỏ hơn doomscroll hay AI chat</li>
+      </ul></div>
+      <div><h4>Research để kiểm chứng</h4><ul>
+        <li>Lượng tìm kiếm: “bible verses for grief / anxiety / loneliness” trên App Store và Google</li>
+        <li>Quét toàn App Store (không chỉ top 100) cho app grief Cơ Đốc</li>
+        <li>GriefShare (chương trình tang chế ở nhà thờ): có app không, có thể là đối tác hay đối thủ?</li>
+        <li>App grief/anxiety phi tôn giáo kiếm tiền và giữ người dùng ra sao</li>
+        <li>Thảo luận Reddit: người ta tìm Kinh Thánh lúc nào khi đang khó khăn</li>
+      </ul></div>
+    </div>
+    <div class="kill"><b>Bỏ hướng này nếu:</b> lượng tìm kiếm thấp hơn hẳn các từ khoá “bible widget” / “bible app blocker”, hoặc đã có app chuyên biệt mạnh ở hạng thấp hơn top 100.</div>
+  </article>
+
+  <article class="dir">
+    <span class="pill p-hot">Nhanh để thử · Phân khúc 4 trên Android</span>
+    <h3 style="font-size:1.3rem;margin-top:8px">Đọc trước, lướt sau cho Android</h3>
+    <p class="thesis">Cơ chế của BibleScroll (khoá mạng xã hội cho tới khi đọc xong đoạn hôm nay), làm cho Android. Toàn bộ research tới giờ chỉ đo App Store US, chưa ai kiểm tra phía Google Play.</p>
+    <div class="dir-grid">
+      <div><h4>Vì sao hướng này</h4><ul>
+        <li>Cơ chế đã chứng minh: BibleScroll #11 doanh thu sau 9 tháng</li>
+        <li>BibleScroll dùng Screen Time API của iOS nên không có bản Android tương đương</li>
+        <li>Hợp với kinh nghiệm Android/Flutter sẵn có của team</li>
+      </ul></div>
+      <div><h4>Kiếm tiền</h4><p>Subscription năm, gói gia đình (phụ huynh khoá máy con), có thể học cách gọi “Donation” của BibleScroll.</p></div>
+      <div><h4>Rủi ro chính</h4><ul>
+        <li>Google Play siết chặt quyền Accessibility và Usage Access: dễ bị từ chối khi review</li>
+        <li>Người dùng Android thường trả tiền ít hơn iOS</li>
+        <li>Phân khúc doomscroll trên iOS đã đông, BibleScroll có thể ra bản Android</li>
+      </ul></div>
+      <div><h4>Research để kiểm chứng</h4><ul>
+        <li>Google Play: tìm “bible app blocker”, “bible screen time”, xem ai đang có và bao nhiêu lượt tải</li>
+        <li>Chính sách Play hiện hành cho app chặn app (Accessibility, UsageStats, Device Admin)</li>
+        <li>BibleScroll có kế hoạch Android không (website, job post)</li>
+      </ul></div>
+    </div>
+    <div class="kill"><b>Bỏ hướng này nếu:</b> Google Play đã có 2+ app cùng cơ chế trên 100K lượt tải, hoặc chính sách Play không cho chặn app theo cách cần thiết.</div>
+  </article>
+
+  <article class="dir">
+    <span class="pill p-hot">Cần research nhiều nhất · Phân khúc 7</span>
+    <h3 style="font-size:1.3rem;margin-top:8px">Nghi thức cầu nguyện bằng audio cho Tin Lành</h3>
+    <p class="thesis">Áp mô hình của Hallow (cầu nguyện có hướng dẫn bằng audio, lịch hằng ngày) cho người Tin Lành, nhóm mà Hallow không phục vụ.</p>
+    <div class="dir-grid">
+      <div><h4>Vì sao hướng này</h4><ul>
+        <li>Hallow #4 doanh thu cho thấy người dùng trả tiền cho nghi thức cầu nguyện</li>
+        <li>Nhu cầu hằng ngày nên giữ chân tốt hơn nhu cầu theo giai đoạn</li>
+      </ul></div>
+      <div><h4>Kiếm tiền</h4><p>Subscription như app thiền (Calm, Headspace). Người dùng đã quen trả tiền cho audio có hướng dẫn.</p></div>
+      <div><h4>Rủi ro chính</h4><ul>
+        <li>Glorify, Abide, Pray.com có thể đã chiếm chỗ này, mình chưa đo</li>
+        <li>Chi phí sản xuất audio liên tục: giọng đọc, kịch bản, nhạc</li>
+      </ul></div>
+      <div><h4>Research để kiểm chứng</h4><ul>
+        <li>Đo Glorify, Abide, Pray.com: rating, hạng doanh thu, review</li>
+        <li>Doanh thu ước tính của Hallow (Sensor Tower)</li>
+        <li>Chi phí sản xuất một tháng nội dung audio</li>
+      </ul></div>
+    </div>
+    <div class="kill"><b>Bỏ hướng này nếu:</b> một trong ba app trên đã nằm trong top 20 doanh thu Tham khảo hoặc Lối sống.</div>
+  </article>
+
+  </div>
+
+  <h3 style="font-size:1.15rem;margin:32px 0 12px">Không nên làm lúc này</h3>
+  <div class="avoid">
+    <div><b>App đọc tổng hợp</b>Cạnh tranh với YouVersion miễn phí, không có cửa.</div>
+    <div><b>AI chat làm lõi</b>Đã bão hoà, gánh nặng niềm tin cao, chi phí API theo người dùng.</div>
+    <div><b>Video Kinh Thánh AI</b>Review xấu nhất ngành, tốn tiền sản xuất, đang bị báo chí soi.</div>
+  </div>
+  <p class="note">Gợi ý này dựa trên số liệu App Store US ngày 15/11 và đánh giá mức cạnh tranh ở trên. Hướng 1 được khuyên vì vừa trống vừa dùng cơ chế đã có lãi. Đó là suy luận, cần research ở cột “kiểm chứng” để xác nhận.</p>
+</section>
+
+<section id="ios-android">
+  <h2>Nếu làm cho iOS và Android thì app nên khác nhau thế nào</h2>
+  <p class="lede">Hai nền tảng khác nhau ở người dùng, cách trả tiền và những gì hệ điều hành cho phép. Nên giữ chung phần lõi (nội dung, hành trình, thương hiệu) và thiết kế riêng phần chạm vào hệ điều hành: widget, chặn app, thông báo, cách kiếm tiền. Mục ghi <span class="chk">cần kiểm tra</span> là điều mình chưa xác minh.</p>
+  <div class="plat">
+
+    <div class="pcol">
+      <h3>iOS</h3>
+      <p class="tag-line">App trả phí, sống trên màn khoá</p>
+      <div class="pblock"><h4>Người dùng &amp; kiếm tiền</h4><ul>
+        <li>Toàn bộ dữ liệu đối thủ đang có là App Store US: nơi cả 10 app trả phí đã đo kiếm tiền</li>
+        <li>Subscription là chính: gói năm + trial, không gói tuần (điểm khác biệt về niềm tin)</li>
+        <li>Không quảng cáo: người dùng iOS trả tiền để có trải nghiệm sạch và yên tĩnh</li>
+      </ul></div>
+      <div class="pblock"><h4>Tận dụng hệ điều hành</h4><ul>
+        <li><b>Widget màn khoá</b> + widget màn chính: điểm chạm hằng ngày, không cần mở app</li>
+        <li><b>Widget tương tác</b> (iOS 17+): chạm “Amen”/đánh dấu đã đọc ngay trên widget</li>
+        <li><b>StandBy</b>: câu Kinh Thánh khi sạc ban đêm, hợp với người khó ngủ, đang buồn</li>
+        <li><b>Focus filter / Shortcuts / Siri</b>: “Hey Siri, câu Kinh Thánh cho hôm nay”</li>
+      </ul></div>
+      <div class="pblock"><h4>Hướng hợp nhất</h4><p><b>Hướng 1 (giai đoạn khó)</b>. Widget màn khoá là thứ iOS làm tốt nhất, người dùng sẵn sàng trả tiền. <b>Không nên</b> làm hướng 2 trên iOS: BibleScroll, Scroll, Holy Minutes đã chiếm.</p></div>
+      <div class="pblock"><h4>Giới hạn &amp; rủi ro</h4><ul>
+        <li>Chặn app cần entitlement Family Controls do Apple cấp <span class="chk">cần kiểm tra quy trình</span></li>
+        <li>Review của Apple soi kỹ paywall, nút huỷ, thông báo trial</li>
+        <li>Thu hút người dùng: Apple Ads theo từ khoá + ASO; CPI cao hơn Android <span class="chk">cần kiểm tra</span></li>
+      </ul></div>
+    </div>
+
+    <div class="pcol">
+      <h3>Android</h3>
+      <p class="tag-line">App miễn phí rộng, can thiệp sâu vào điện thoại</p>
+      <div class="pblock"><h4>Người dùng &amp; kiếm tiền</h4><ul>
+        <li>Người dùng trả tiền ít hơn, nhưng phủ rộng ở các nước nhiều Cơ Đốc nhân như Brazil, Philippines, Nigeria <span class="chk">cần kiểm tra chart</span></li>
+        <li>Mô hình lai: miễn phí có quảng cáo nhẹ (không đặt giữa lúc đọc/cầu nguyện) + gói bỏ quảng cáo/trọn đời</li>
+        <li>Giá theo vùng (regional pricing), gói thấp hơn iOS</li>
+      </ul></div>
+      <div class="pblock"><h4>Tận dụng hệ điều hành</h4><ul>
+        <li><b>Chặn/chèn trước app</b>: Accessibility, UsageStats, overlay: thứ iOS không cho tự do</li>
+        <li><b>Widget màn chính</b> linh hoạt (kích thước, cập nhật), nhưng widget màn khoá gần như không có trên điện thoại</li>
+        <li><b>Thông báo</b> mạnh hơn: thông báo cố định, nhắc theo giờ, nút hành động</li>
+        <li>Tái dùng kinh nghiệm sẵn có của team (Flutter, native Android, AdMob)</li>
+      </ul></div>
+      <div class="pblock"><h4>Hướng hợp nhất</h4><p><b>Hướng 2 (đọc trước, lướt sau)</b>. Cơ chế chặn app chạy tốt nhất trên Android, và chưa thấy đối thủ iOS mang sang <span class="chk">cần kiểm tra Google Play</span>. Hướng 1 làm được, nhưng thiếu widget màn khoá nên phải dựa vào thông báo + widget màn chính.</p></div>
+      <div class="pblock"><h4>Giới hạn &amp; rủi ro</h4><ul>
+        <li>Google Play yêu cầu khai báo khi dùng Accessibility API cho việc không phải hỗ trợ tiếp cận, có thể bị từ chối <span class="chk">cần đọc policy hiện hành</span></li>
+        <li>Hãng điện thoại (Xiaomi, Oppo, Samsung) hay tắt dịch vụ chạy nền: cơ chế chặn dễ “không chạy” → review xấu</li>
+        <li>Phân mảnh thiết bị: cần test nhiều máy hơn</li>
+      </ul></div>
+    </div>
+
+  </div>
+
+  <h3 style="font-size:1.15rem;margin:32px 0 0">Lộ trình gợi ý</h3>
+  <ol class="road">
+    <li><b>Chung một lõi, khác lớp nền tảng.</b> Nội dung, hành trình, thương hiệu dùng chung (Flutter cho phần giao diện chính). Widget, chặn app, thông báo viết native riêng cho từng nền tảng.</li>
+    <li><b>iOS ra trước với hướng 1.</b> Thị trường trả tiền, dữ liệu đối thủ đầy đủ nhất, widget màn khoá là trải nghiệm chính.</li>
+    <li><b>Android song song kiểm chứng hướng 2.</b> Research Google Play + policy trước. Nếu còn trống, đây có thể là app riêng hoặc tính năng “khoá lướt” trong cùng app.</li>
+    <li><b>Mở rộng theo dữ liệu thật.</b> Sau khi có retention và tỉ lệ trả phí của bản đầu tiên, mới quyết định thêm audio (hướng 3) hay thêm ngôn ngữ.</li>
+  </ol>
+  <p class="note">Phần iOS/Android dựa trên khả năng của hệ điều hành và đặc điểm chung của hai nền tảng. Mức chi trả theo quốc gia, CPI và policy Google Play chưa được đo trong bản nghiên cứu này.</p>
+</section>
+
+<footer>
+  Số liệu “đo” lấy từ App Store US ngày 15/11/2026 (xem bản Toàn Cảnh App Kinh Thánh). App ghi “chưa đo” là tên được biết đến trong ngành, chưa kiểm tra rating, hạng hay giá. Mức cạnh tranh là đánh giá dựa trên số app cùng hướng trong top 100 Tham khảo và Sách, không phải dữ liệu thị phần.
+</footer>
+</div>

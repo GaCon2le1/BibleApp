@@ -1,10 +1,11 @@
 import SwiftUI
 import SwiftData
+import StoreKit
 
 private enum RootTab: Hashable {
-    case feed
+    case today
+    case book
     case saved
-    case listen
 }
 
 struct ContentView: View {
@@ -12,10 +13,15 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Query private var states: [UserState]
     @State private var store = ContentStore()
-    @State private var selectedTab: RootTab = .feed
-    @State private var pinnedVerseID: String?
+    @State private var selectedTab: RootTab = .today
+    @State private var bible = BibleNavigator()
     @State private var didCompleteFirstActivation = false
     @State private var isPlayerPresented = false
+    @AppStorage(SettingsKeys.appearance) private var appearance = AppearanceChoice.auto.rawValue
+    @AppStorage(SettingsKeys.verseTime) private var verseTime = 7 * 3600.0
+    @AppStorage(SettingsKeys.dailyReminder) private var dailyReminder = true
+    @AppStorage(ReviewPrompt.dueKey) private var reviewDue = false
+    @Environment(\.requestReview) private var requestReview
     private let audio = AudioPlayer.shared
     let ads: AdsCoordinator
 
@@ -32,17 +38,26 @@ struct ContentView: View {
             } else if let state = states.first {
                 if state.hasCompletedOnboarding {
                     TabView(selection: $selectedTab) {
-                        FeedView(store: store, state: state, pinnedID: pinnedVerseID)
-                            .tabItem { Label("Feed", systemImage: "book") }
-                            .tag(RootTab.feed)
+                        TodayView(store: store, state: state)
+                            .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
+                                MiniPlayerView { isPlayerPresented = true }
+                            }
+                            .tabItem { Label("Today", systemImage: "sun.horizon") }
+                            .tag(RootTab.today)
+                        BookView(store: store, state: state)
+                            .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
+                                MiniPlayerView { isPlayerPresented = true }
+                            }
+                            .tabItem { Label("Bible", systemImage: "book") }
+                            .tag(RootTab.book)
                         LibraryView(store: store, state: state)
+                            .legacyMiniPlayerInset(isEnabled: audio.current != nil) {
+                                MiniPlayerView { isPlayerPresented = true }
+                            }
                             .tabItem { Label("Saved", systemImage: "bookmark") }
                             .tag(RootTab.saved)
-                        ListenView { isPlayerPresented = true }
-                            .tabItem { Label("Listen", systemImage: "headphones") }
-                            .tag(RootTab.listen)
                     }
-                    .tabViewBottomAccessory(isEnabled: audio.current != nil) {
+                    .miniPlayerAccessory(isEnabled: audio.current != nil) {
                         MiniPlayerView { isPlayerPresented = true }
                     }
                     .sheet(isPresented: $isPlayerPresented) {
@@ -55,22 +70,16 @@ struct ContentView: View {
                     } message: {
                         Text(audio.alertMessage ?? "")
                     }
+                    .environment(bible)
                     .onChange(of: selectedTab) { _, _ in
                         ads.tabDidChange()
                     }
+                    .onChange(of: bible.openRequests) { _, _ in
+                        selectedTab = .book
+                    }
                     .onOpenURL { url in
                         guard url.scheme == "bibleapp" else { return }
-                        switch url.host {
-                        case "feed": selectedTab = .feed
-                        case "listen": selectedTab = .listen
-                        case "verse":
-                            let id = url.lastPathComponent
-                            if !id.isEmpty, id != "/" {
-                                pinnedVerseID = id
-                                selectedTab = .feed
-                            }
-                        default: break
-                        }
+                        selectedTab = .today
                     }
                 } else {
                     OnboardingView(state: state)
@@ -79,6 +88,7 @@ struct ContentView: View {
                 ProgressView()
             }
         }
+        .preferredColorScheme(AppearanceChoice(rawValue: appearance)?.colorScheme)
         .onAppear {
             store.load()
             if states.isEmpty {
@@ -91,14 +101,32 @@ struct ContentView: View {
         .task {
             await ReadingSessionController.shared.reconcile()
             LyricsActivityController.shared.endStray()
+            await WidgetPresence.track()
         }
         .task(id: "\(store.index.count)-\(states.first?.preferredTranslationRaw ?? "")") {
             guard !store.index.isEmpty, let state = states.first else { return }
             await VerseWidgetUpdater.refresh(store: store, state: state)
         }
+        .onChange(of: verseTime) { _, _ in
+            guard let state = states.first else { return }
+            Task { await VerseWidgetUpdater.refresh(store: store, state: state) }
+        }
+        .onChange(of: dailyReminder) { _, _ in
+            guard let state = states.first else { return }
+            Task { await VerseWidgetUpdater.refresh(store: store, state: state) }
+        }
+        .task(id: reviewDue) {
+            guard reviewDue else { return }
+            // Let the save or mood pick finish before the system sheet shows.
+            try? await Task.sleep(for: .seconds(1.2))
+            reviewDue = false
+            requestReview()
+            Track.reviewPrompt()
+        }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             guard newPhase == .active else { return }
             Task { await ReadingSessionController.shared.reconcile() }
+            Task { await WidgetPresence.track() }
             if let state = states.first {
                 Task { await VerseWidgetUpdater.refresh(store: store, state: state) }
             }

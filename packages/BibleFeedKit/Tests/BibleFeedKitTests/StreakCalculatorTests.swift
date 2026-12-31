@@ -54,3 +54,13 @@ private func day(_ day: Int) -> Date {
     #expect(StreakCalculator.currentStreak(
         activeDays: [evening, morning], today: morning, calendar: calendar) == 2)
 }
+
+@Test func longestIsZeroWithNoActivity() {
+    #expect(StreakCalculator.longestStreak(activeDays: [], calendar: calendar) == 0)
+}
+
+@Test func longestPicksTheLongestRun() {
+    #expect(StreakCalculator.longestStreak(
+        activeDays: [day(1), day(2), day(3), day(5), day(6), day(9)],
+        calendar: calendar) == 3)
+}
