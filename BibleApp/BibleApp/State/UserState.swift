@@ -47,11 +47,19 @@ final class UserState {
 
     func setTopics(_ topics: Set<Topic>) {
         topicsRaw = topics.map(\.rawValue).sorted()
+        completeOnboarding()
+    }
+
+    func completeOnboarding() {
+        guard !hasCompletedOnboarding else { return }
         hasCompletedOnboarding = true
+        Track.onboardingComplete()
     }
 
     func setPreferredTranslation(_ translation: Translation) {
+        guard preferredTranslationRaw != translation.rawValue else { return }
         preferredTranslationRaw = translation.rawValue
+        Track.translationChange(translation.rawValue)
     }
 
     /// Marking a card seen is also what counts a day toward the streak.
@@ -68,8 +76,10 @@ final class UserState {
     func toggleSaved(_ id: String) {
         if let index = savedIDs.firstIndex(of: id) {
             savedIDs.remove(at: index)
+            Track.verseSave(saved: false)
         } else {
             savedIDs.append(id)
+            Track.verseSave(saved: true)
         }
     }
 
@@ -138,7 +148,10 @@ final class UserState {
         moodsByDay = moods
         dailyChoiceDate = date
         chosenVerseID = nil
-        if let mood { chooseNext(for: mood, on: date, in: store, current: current) }
+        if let mood {
+            Track.moodSelect(mood.name.lowercased())
+            chooseNext(for: mood, on: date, in: store, current: current)
+        }
     }
 
     func chooseNext(for mood: RibbonMood?, on date: Date, in store: ContentStore, current: String) {

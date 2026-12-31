@@ -113,6 +113,10 @@ struct ContentView: View {
             PrayerInsights.shared.updateWidget()
             await ReadingSessionController.shared.reconcile()
         }
+        .task(id: scenePhase) {
+            guard scenePhase == .active, !BibleAppApp.isRunningUITests else { return }
+            await WidgetPresence.track()
+        }
         .task(id: date) {
             let boundary = TodayClock.nextChange(after: date)
             do {

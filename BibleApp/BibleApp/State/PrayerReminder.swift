@@ -43,6 +43,7 @@ import Observation
                 try await center.add(request)
             }
             denied = false
+            if time == nil { Track.reminderToggle(on: true) }
             time = trigger.nextTriggerDate()
         } catch {
             self.error = "Couldn’t set a reminder. Please try again."
@@ -55,6 +56,7 @@ import Observation
             center.removePendingNotificationRequests(withIdentifiers: [Self.identifier])
             center.removeDeliveredNotifications(withIdentifiers: [Self.identifier])
         }
+        if time != nil { Track.reminderToggle(on: false) }
         error = nil
         time = nil
     }

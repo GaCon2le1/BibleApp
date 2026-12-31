@@ -1,13 +1,16 @@
 import SwiftUI
 import SwiftData
 import UserNotifications
+import FirebaseCore
 
 @main
 struct BibleAppApp: App {
     @State private var ads = AdsCoordinator()
 
     init() {
-        if !Self.isRunningUITests { UNUserNotificationCenter.current().delegate = PrayerReminder.shared }
+        guard !Self.isRunningUITests else { return }
+        FirebaseApp.configure()
+        UNUserNotificationCenter.current().delegate = PrayerReminder.shared
     }
 
     static var isRunningUITests: Bool {

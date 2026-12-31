@@ -969,6 +969,7 @@ final class AudioPlayer {
         spokenVerseNumber = nil
         // Seeking to the end while paused must not start another chapter.
         if isFullChapter, let chapter {
+            if wasPlaying { BibleApp.Track.chapterComplete(book: chapter.book, chapter: chapter.chapter) }
             if wasPlaying,
                let id = chapterQueue.upcoming(after: chapter.firstVerseID, sleep: chapterSleep, remaining: chapterMixer.remainingTime),
                let verse = scriptureLibrary?.verse(id, translation: .kjv), let queued = ChapterRecording(verse) {

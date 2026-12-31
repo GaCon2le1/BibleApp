@@ -201,7 +201,7 @@ struct FirstPrayerView: View {
     private func enterApp() {
         stop()
         if let selection { state.setMood(selection, on: .now, in: store) }
-        state.hasCompletedOnboarding = true
+        state.completeOnboarding()
         try? context.save()
     }
 }

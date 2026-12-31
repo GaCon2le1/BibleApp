@@ -674,6 +674,9 @@ struct RibbonReader: View {
         }
         let spoken = continuingHere ? lines.first { $0.number == audio.spokenVerseNumber } : nil
         let focus = spoken ?? lines.first(where: { $0.id == verse.id }) ?? first
+        if selected?.book != first.book || selected?.chapter != first.chapter {
+            Track.chapterOpen(book: first.book, chapter: first.chapter)
+        }
         page = ReadingPage(lines: lines, focus: focus, edge: edge, jump: focus.number <= 2 ? "top" : focus.id)
         state.recordRead(focus.id)
     }
