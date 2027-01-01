@@ -1,4 +1,5 @@
 import SwiftUI
+import os
 import BibleFeedKit
 
 struct RibbonReader: View {
@@ -13,6 +14,7 @@ struct RibbonReader: View {
     @Environment(\.ribbonMotion) private var motion
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage("ribbon.reader.font") private var fontSize = 20.0
     @AppStorage("ribbon.reader.night") private var night = false
     @AppStorage("ribbon.reader.autoplay") private var autoplay = false
@@ -117,7 +119,9 @@ struct RibbonReader: View {
                 if isCurrentChapter, let recording = audio.chapter {
                     if !toolsHidden {
                         ChapterAudioBar(audio: audio, night: night, immersive: immersive, total: page.lines.count,
-                                        waveform: activeWaveform, panel: $panel, scrubbing: $isScrubbing, sleep: { sleepSheet = true }, queue: { shelf = .queue },
+                                        waveform: activeWaveform, panel: $panel, scrubbing: $isScrubbing,
+                                        sleep: { sleepSheet = true }, queue: { shelf = .queue },
+                                        downloads: { shelf = .downloads },
                                         follow: followCurrent, preferences: { showPreferences = true },
                                         readWithVoice: readSelectedVerse)
                             .id(recording.id)
@@ -176,8 +180,9 @@ struct RibbonReader: View {
         }
         .task {
             let target = continuing ? audio.chapter?.firstVerseID ?? verseID : verseID
-            guard selected == nil,
-                  let verse = library.verse(target, translation: continuing ? .kjv : (initialEdition ?? state.preferredTranslation)) else { return }
+            let edition = continuing ? Translation.kjv : (initialEdition ?? state.preferredTranslation)
+            guard selected == nil, await library.prepare(target.hasPrefix("CPDV.") ? .cpdv : edition),
+                  !Task.isCancelled, let verse = library.verse(target, translation: edition) else { return }
             load(verse, preservingAudio: continuing)
             if startSpeaking {
                 if isCurrentChapter { audio.resume(); followCurrent() }
@@ -255,11 +260,16 @@ struct RibbonReader: View {
         VStack(spacing: 6) {
             HStack(spacing: 4) {
                 Button { dismiss() } label: {
-                    if isCurrentChapter {
-                        Image(systemName: "chevron.down").font(.headline).frame(width: 45, height: 45)
-                    } else {
-                        RibbonIcon("back").frame(width: 45, height: 45)
+                    Group {
+                        if isCurrentChapter {
+                            Image(systemName: "chevron.down").font(.headline)
+                        } else {
+                            RibbonIcon("back")
+                        }
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .frame(width: 45, height: 45)
+                    .contentShape(.rect)
                 }
                 .accessibilityLabel("Back")
                 .accessibilityHint(isCurrentChapter ? "Minimize the player and keep listening" : "")
@@ -270,7 +280,7 @@ struct RibbonReader: View {
                         followCurrent()
                     } label: {
                         Image(systemName: immersive ? "book" : "photo")
-                            .font(.title3).frame(width: 44, height: 44)
+                            .font(.title3).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44)
                             .background(ink.opacity(0.07), in: Circle()).contentShape(.circle)
                     }
                     .accessibilityLabel(immersive ? "Read along" : "Immersive")
@@ -301,13 +311,13 @@ struct RibbonReader: View {
                     }
                 } label: {
                     VStack(spacing: 2) {
-                        if followsRecording {
+                        if followsRecording && !typeSize.isAccessibilitySize {
                             Text(audio.localChapterID == audio.chapter?.firstVerseID ? "KJV · OFFLINE" : "KING JAMES VERSION").font(.caption2.bold()).tracking(0.9)
                                 .foregroundStyle(accent).lineLimit(1).minimumScaleFactor(0.65)
                         }
                         Text(verse.chapterTitle)
                             .font(.ribbonSerif(18, weight: .medium))
-                            .lineLimit(1).minimumScaleFactor(0.7)
+                            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7)
                         if !followsRecording {
                             HStack(spacing: 4) {
                                 Text(verse.translation.rawValue).font(.footnote.weight(.semibold))
@@ -318,6 +328,7 @@ struct RibbonReader: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .accessibilityLabel(verse.chapterTitle + ", " + verse.translation.rawValue)
+                .accessibilityValue(followsRecording && audio.localChapterID != nil ? "Offline" : "")
                 .accessibilityIdentifier("reader.chapter")
                 // Restart the focus delay on touch-down, before the menu takes over taps.
                 .simultaneousGesture(LongPressGesture(minimumDuration: 0).onEnded { _ in
@@ -329,11 +340,15 @@ struct RibbonReader: View {
                         toolsHidden = true
                     } label: {
                         Image(systemName: "viewfinder").font(.title3)
-                            .frame(width: 44, height: 44).background(ink.opacity(0.07), in: Circle())
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .frame(width: 44, height: 44).background(ink.opacity(0.07), in: Circle()).contentShape(.rect)
                     }
                     .accessibilityLabel("Hide controls").accessibilityIdentifier("chapter.focus")
                     .disabled(voiceOver)
                 } else {
+                    if let chapter = ChapterRecording(verse) {
+                        ChapterSaveButton(id: chapter.firstVerseID, tint: accent, iconOnly: true) { shelf = .downloads }
+                    }
                     Button { showPreferences = true } label: {
                         Text("Aa").font(.headline).frame(width: 48, height: 45)
                     }.accessibilityLabel("Reading preferences")
@@ -343,7 +358,7 @@ struct RibbonReader: View {
                 } label: {
                     Group {
                         if isCurrentChapter {
-                            Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(accent)
+                            Image(systemName: "xmark.circle.fill").font(.title2).dynamicTypeSize(...DynamicTypeSize.xxxLarge).foregroundStyle(accent)
                         } else if narrator.speakingID != nil {
                             RibbonIcon("pause")
                         } else if verse.translation == .kjv {
@@ -470,7 +485,7 @@ struct RibbonReader: View {
         let highlights = Set(state.highlightIDs)
         let notes = state.notes
         let spoken = speakingID
-        let listening = followsRecording && audio.isPlaying
+        let listening = followsRecording && audio.isPlaying && scenePhase == .active
         let focusID = listening ? spoken : verse.id
         return ScrollViewReader { proxy in
             ScrollView {
@@ -664,6 +679,8 @@ struct RibbonReader: View {
     }
 
     private func load(_ verse: ScriptureVerse, from edge: Edge? = nil, play: Bool = false, preservingAudio: Bool = false) {
+        let transition = AudioPlayer.points.beginInterval("Reader chapter")
+        defer { AudioPlayer.points.endInterval("Reader chapter", transition) }
         let lines = library.chapter(book: verse.book, number: verse.chapter, translation: verse.translation)
             .filter { !$0.text.isEmpty }
         guard let first = lines.first else { unavailable = true; return }
@@ -675,7 +692,7 @@ struct RibbonReader: View {
         let spoken = continuingHere ? lines.first { $0.number == audio.spokenVerseNumber } : nil
         let focus = spoken ?? lines.first(where: { $0.id == verse.id }) ?? first
         if selected?.book != first.book || selected?.chapter != first.chapter {
-            Track.chapterOpen(book: first.book, chapter: first.chapter)
+            Track.chapterOpen.record()
         }
         page = ReadingPage(lines: lines, focus: focus, edge: edge, jump: focus.number <= 2 ? "top" : focus.id)
         state.recordRead(focus.id)

@@ -3,6 +3,7 @@ import SwiftData
 import BibleFeedKit
 
 struct RibbonFaithView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let state: UserState
     @Query private var entries: [JournalEntry]
     @State private var pendingPrayer: PrayerSession?
@@ -215,15 +216,16 @@ struct RibbonFaithView: View {
 
     private func header(_ today: Date) -> some View {
         let streak = coveredValues?.streak ?? state.streak
-        return HStack {
+        return typeSize.ribbonRow() {
             Text("My Faith")
-                .font(.ribbonSerif(38, weight: .semibold))
+                .font(.custom("Literata-Regular", size: 38, relativeTo: .largeTitle).weight(.semibold))
                 .tracking(-1.8)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
+            if !typeSize.ribbonStacked { Spacer() }
             Button { panel = .calendar(today) } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "flame.fill")
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                         .foregroundStyle(Color(hex: 0xD97726))
                     Text("^[\(streak) day](inflect: true)")
                         .font(.subheadline.weight(.semibold))
@@ -234,7 +236,7 @@ struct RibbonFaithView: View {
                 .padding(.horizontal, 15)
                 .frame(minHeight: 40)
                 .background(Color(hex: 0xFFF9EE), in: Capsule())
-                .frame(minHeight: 44)
+                .frame(minHeight: 44).contentShape(.rect)
             }
             .accessibilityLabel("\(streak)-day streak. Open calendar")
         }

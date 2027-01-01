@@ -13,7 +13,8 @@ struct BibleVolume: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.65)
             RibbonIcon("leaf", size: 28)
-            Text("✧")
+            BookOrnament().stroke(lineWidth: 1).frame(width: 12, height: 12)
+                .accessibilityHidden(true)
         }
         .foregroundStyle(Color(hex: 0xEDD3A0))
         .frame(width: 62, height: 98)
@@ -43,35 +44,37 @@ struct BibleVolume: View {
 
 struct BibleShelf: View {
     let books: [ScriptureBook]
+    @ScaledMetric(relativeTo: .body) private var spineScale: CGFloat = 1
     let groupIndex: Int
     let currentBook: String?
     let zoom: Namespace.ID
     let choose: (ScriptureBook) -> Void
 
     private static let colors: [UInt] = [
-        0x40605B, 0x88483F, 0x425571, 0x8D6C3D, 0x57485E, 0x605333, 0x904C33, 0x305767,
+        0x40605B, 0x88483F, 0x425571, 0x79552C, 0x57485E, 0x605333, 0x82432D, 0x305767,
     ]
 
     private func height(_ index: Int) -> CGFloat {
         let offsets: [CGFloat] = [0, 12, -12, 4, -4, 16]
-        return max(180 + offsets[index % offsets.count], CGFloat(books[index].name.count) * 9.7 + 64)
+        return max(180 + offsets[index % offsets.count], CGFloat(books[index].name.count) * 9.7 + 64) * spineScale
     }
 
     var body: some View {
-        let widths = books.map { 48 + min(22, CGFloat($0.chapters) * 0.336) }
+        let heights = books.indices.map(height)
+        let widths = books.map { (48 + min(22, CGFloat($0.chapters) * 0.336)) * spineScale }
         let available = widths.reduce(0, +) + CGFloat(books.count - 1) * 2.2
         VStack(spacing: 0) {
             GeometryReader { geometry in
                 let extra = max(0, geometry.size.width - 26 - available) / CGFloat(max(1, books.count))
                 ScrollView(.horizontal) {
-                    HStack(alignment: .bottom, spacing: 2.2) {
+                    LazyHStack(alignment: .bottom, spacing: 2.2) {
                         ForEach(Array(books.enumerated()), id: \.element.id) { index, book in
                             let color = Self.colors[(groupIndex * 2 + index) % Self.colors.count]
-                            let width = min(72, widths[index] + extra)
+                            let width = min(72 * spineScale, widths[index] + extra)
                             Button { choose(book) } label: {
                                 BookSpine(title: book.name, color: Color(hex: color),
                                           variant: index % 3, isCurrent: currentBook == book.id,
-                                          width: width, height: height(index))
+                                          width: width, height: heights[index])
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(BookLiftStyle())
@@ -85,7 +88,7 @@ struct BibleShelf: View {
                 }
                 .scrollIndicators(.hidden)
             }
-            .frame(height: (books.indices.map { height($0) }.max() ?? 180) + 8)
+            .frame(height: (heights.max() ?? 180) + 8)
             .background(LinearGradient(colors: [.clear, .brown.opacity(0.035), .brown.opacity(0.18)],
                                        startPoint: .top, endPoint: .bottom))
             RoundedRectangle(cornerRadius: 2.4)
@@ -118,6 +121,20 @@ private struct BookLiftStyle: ButtonStyle {
     }
 }
 
+// The gold tooling is part of the binding, independent of the font's glyphs.
+private struct BookOrnament: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        for point in [CGPoint(x: rect.maxX, y: rect.midY), CGPoint(x: rect.midX, y: rect.maxY),
+                      CGPoint(x: rect.minX, y: rect.midY), CGPoint(x: rect.midX, y: rect.minY)] {
+            path.addQuadCurve(to: point, control: CGPoint(x: rect.midX, y: rect.midY))
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+
 private struct BookSpine: View {
     let title: String
     let color: Color
@@ -126,7 +143,7 @@ private struct BookSpine: View {
     let width: CGFloat
     let height: CGFloat
 
-    private let gold = Color(hex: 0xF4DAA3)
+    private let gold = Color(hex: 0xFFF0CE)
 
     var body: some View {
         ZStack {
@@ -152,25 +169,29 @@ private struct BookSpine: View {
                 .init(color: .black.opacity(0.1), location: 0.8),
                 .init(color: .black.opacity(0.5), location: 1),
             ], startPoint: .leading, endPoint: .trailing)
-            Text(title)
-                .font(.ribbonSerif(variant == 2 ? 15 : 16.4, weight: .medium))
-                .foregroundStyle(variant == 2 ? Color(hex: 0x553C28) : gold)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
-                .background {
-                    if variant == 2 {
-                        Rectangle().fill(Color(hex: 0xE6D6AD))
-                            .stroke(Color(hex: 0x8C6744), lineWidth: 1.5)
-                    }
+            // Measure along the spine before rotating. A rotated Text otherwise
+            // still gets the narrow horizontal proposal of the unrotated book.
+            Canvas { context, size in
+                let label = Text(title)
+                    .font(.ribbonSerif(variant == 2 ? 15 : 16.4, weight: .semibold))
+                    .foregroundStyle(variant == 2 ? Color(hex: 0x46311E) : gold)
+                let text = context.resolve(label)
+                let measured = text.measure(in: CGSize(width: 4096, height: 512))
+                let scale = min(1, (size.height - 66) / max(1, measured.width),
+                                (size.width - 8) / max(1, measured.height))
+                context.translateBy(x: size.width / 2, y: size.height / 2 - 7)
+                context.rotate(by: .degrees(90))
+                context.scaleBy(x: scale, y: scale)
+                if variant == 2 {
+                    let box = Path(CGRect(x: -measured.width / 2 - 7, y: -measured.height / 2 - 3,
+                                          width: measured.width + 14, height: measured.height + 6))
+                    context.fill(box, with: .color(Color(hex: 0xE6D6AD)))
+                    context.stroke(box, with: .color(Color(hex: 0x8C6744)), lineWidth: 1.5)
                 }
-                .frame(width: height - 52)
-                .rotationEffect(.degrees(90))
-                .frame(width: width, height: height)
-                .offset(y: -7)
-                .shadow(color: .black.opacity(0.25), radius: 1, y: 1)
-            Text("✦").foregroundStyle(gold).offset(y: height / 2 - 27)
+                context.draw(text, at: .zero, anchor: .center)
+            }
+            BookOrnament().fill(gold).frame(width: 13, height: 13)
+                .offset(y: height / 2 - 27).accessibilityHidden(true)
         }
         .frame(width: width, height: height)
         .clipShape(.rect(topLeadingRadius: 6, bottomLeadingRadius: 1,

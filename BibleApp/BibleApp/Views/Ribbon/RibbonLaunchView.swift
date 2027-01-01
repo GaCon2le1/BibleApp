@@ -4,6 +4,8 @@ import SwiftUI
 /// screen and the first frame share the same solid cream background.
 struct RibbonLaunchView: View {
     @Binding var finished: Bool
+    let returning: Bool
+    private var duration: Double { voiceOver ? 0.5 : (returning ? 0.7 : 1.5) }
     @Environment(\.scenePhase) private var phase
     @Environment(\.ribbonMotion) private var motion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -27,7 +29,7 @@ struct RibbonLaunchView: View {
                     .animation(animate ? .easeOut(duration: 0.58) : motion.fade, value: start)
                 TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !animate || finished)) { tick in
                     let elapsed = start.map { tick.date.timeIntervalSince($0) } ?? 0
-                    let time = animate ? max(0, min(1.5, elapsed)) : 1.5
+                    let time = animate ? max(0, min(1.5, elapsed * 1.5 / duration)) : 1.5
                     ZStack {
                         if animate {
                             DawnLight(time: time)
@@ -77,7 +79,6 @@ struct RibbonLaunchView: View {
         }
         .task(id: start) {
             guard let start, !finished else { return }
-            let duration = voiceOver ? 0.5 : 1.5
             let remaining = max(0, duration + start.timeIntervalSinceNow)
             do { try await Task.sleep(for: .seconds(remaining)) } catch { return }
             withAnimation(motion.animation(.easeInOut(duration: 0.26))) { finished = true }

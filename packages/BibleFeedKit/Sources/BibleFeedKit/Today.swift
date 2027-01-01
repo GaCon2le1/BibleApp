@@ -56,14 +56,35 @@ public struct DailyReadings: Sendable {
 }
 
 public enum TodayClock {
+    public enum Period: String, Sendable {
+        case morning, afternoon, evening, night
+        public var isEvening: Bool { self == .evening || self == .night }
+        public var greeting: String { "Good " + rawValue }
+        public var prayerTitle: String { rawValue.capitalized + " prayer" }
+    }
+
+    // The recordings and completion keys still have two day/night groups.
+    public static func period(at date: Date, eveningOverride: Bool? = nil,
+                              calendar: Calendar = .current) -> Period {
+        let period: Period
+        switch calendar.component(.hour, from: date) {
+        case 5..<12: period = .morning
+        case 12..<17: period = .afternoon
+        case 17..<22: period = .evening
+        default: period = .night
+        }
+        guard let eveningOverride, eveningOverride != period.isEvening else { return period }
+        return eveningOverride ? .evening : .morning
+    }
+
     public static func evening(at date: Date, calendar: Calendar = .current) -> Bool {
-        !(5..<18).contains(calendar.component(.hour, from: date))
+        period(at: date, calendar: calendar).isEvening
     }
 
     /// Wake only when the scene needs a new day or prayer period.
     public static func nextChange(after date: Date, calendar: Calendar = .current) -> Date {
         let hour = calendar.component(.hour, from: date)
-        let boundary = hour < 5 ? 5 : (hour < 18 ? 18 : 0)
+        let boundary = [5, 12, 17, 22].first { $0 > hour } ?? 0
         return calendar.nextDate(after: date, matching: DateComponents(hour: boundary, minute: 0),
                                  matchingPolicy: .nextTime) ?? date.addingTimeInterval(3600)
     }

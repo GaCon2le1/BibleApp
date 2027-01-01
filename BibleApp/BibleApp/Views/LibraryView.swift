@@ -3,6 +3,7 @@ import BibleFeedKit
 
 struct LibraryView: View {
     let store: ContentStore
+    @Environment(ScriptureStore.self) private var scripture
     let state: UserState
 
     @State private var editingTopics = false
@@ -89,7 +90,7 @@ struct LibraryView: View {
                     Menu {
                         ForEach(Translation.allCases, id: \.self) { translation in
                             Button {
-                                state.setPreferredTranslation(translation)
+                                scripture.select(translation, apply: state.setPreferredTranslation)
                             } label: {
                                 if translation == state.preferredTranslation {
                                     Label(translation.displayName, systemImage: "checkmark")

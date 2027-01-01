@@ -6,6 +6,7 @@ struct FaithCalendarView: View {
     @Environment(\.ribbonMotion) private var motion
     @Environment(\.dismiss) private var dismiss
     @Environment(ScriptureStore.self) private var library
+    @Environment(\.dynamicTypeSize) private var typeSize
     let state: UserState
     let openReader: (String) -> Void
     @State private var selection: Date
@@ -55,8 +56,9 @@ struct FaithCalendarView: View {
                     monthButton("Next month", icon: "next", offset: 1)
                         .disabled(calendar.isDate(selection, equalTo: today, toGranularity: .month))
                 }
+                if typeSize.ribbonStacked { selectedDay(active: active.contains(selection)) }
                 grid(days: days, active: active)
-                selectedDay(active: active.contains(selection))
+                if !typeSize.ribbonStacked { selectedDay(active: active.contains(selection)) }
                 Button { dismiss() } label: {
                     HStack {
                         Text("Done")
@@ -71,7 +73,7 @@ struct FaithCalendarView: View {
     private func selectedDay(active: Bool) -> some View {
         let mood = state.mood(on: selection)
         let status = mood?.name ?? (active ? "Active" : "No check-in")
-        return HStack {
+        return typeSize.ribbonRow() {
             Text("\(selection.formatted(.dateTime.month().day())) · \(status)")
                 .font(.subheadline)
                 .foregroundStyle(Color.ribbonMuted)
@@ -98,15 +100,17 @@ struct FaithCalendarView: View {
         let start = calendar.firstWeekday - 1
         let blanks = (calendar.component(.weekday, from: monthStart) - 1 - start + 7) % 7
         let symbols = calendar.veryShortStandaloneWeekdaySymbols
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 6) {
-            ForEach(0..<7, id: \.self) { i in
-                Text(symbols[(start + i) % 7])
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.ribbonMuted)
-                    .accessibilityHidden(true)
-            }
-            ForEach(0..<blanks, id: \.self) { _ in
-                Color.clear.accessibilityHidden(true)
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: typeSize.ribbonStacked ? 1 : 7), spacing: 6) {
+            if !typeSize.ribbonStacked {
+                ForEach(0..<7, id: \.self) { i in
+                    Text(symbols[(start + i) % 7])
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.ribbonMuted)
+                        .accessibilityHidden(true)
+                }
+                ForEach(0..<blanks, id: \.self) { _ in
+                    Color.clear.accessibilityHidden(true)
+                }
             }
             ForEach(days, id: \.self) { date in
                 Button { selection = date } label: {

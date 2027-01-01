@@ -55,13 +55,17 @@ struct ListeningLink: Equatable {
 /// Only commit real playback intervals. Keep writes outside the view tree,
 /// including when the screen is locked or a queue advances automatically.
 final class ListeningLog {
-    private let context = ModelContext(SharedModelContainer.shared)
+    private var context: ModelContext?
     private var clock = ListeningClock()
     private var active: ListeningLink?
     private var entry: ListeningEntry?
     private var pending = 0.0
 
     func update(_ link: ListeningLink?, playing: Bool, flush: Bool = false) {
+        if context == nil, let container = try? SharedModelContainer.open() {
+            context = ModelContext(container)
+        }
+        guard let context else { return }
         let now = Date.now
         let running = playing && link != nil
         let delta = clock.update(playing: running, at: ProcessInfo.processInfo.systemUptime)
@@ -90,7 +94,7 @@ final class ListeningLog {
     }
 
     private func commit() {
-        guard let entry, pending > 0 else { return }
+        guard let context, let entry, pending > 0 else { return }
         entry.seconds += pending
         pending = 0
         do { try context.save() }

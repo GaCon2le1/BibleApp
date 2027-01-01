@@ -2,13 +2,14 @@ import SwiftUI
 import BibleFeedKit
 
 struct BibleTranslationChoices: View {
+    @Environment(ScriptureStore.self) private var scripture
     let selected: Translation
     let choose: (Translation) -> Void
 
     var body: some View {
         ForEach(Translation.allCases, id: \.self) { translation in
             Button {
-                choose(translation)
+                scripture.select(translation, apply: choose)
             } label: {
                 if translation == selected {
                     Label(translation.displayName, systemImage: "checkmark")
@@ -178,8 +179,8 @@ struct BibleBrowser: View {
                         ForEach(1...book.chapters, id: \.self) { chapter in
                             let active = current?.book == id && current?.chapter == chapter
                             Button {
-                                if let first = library.chapter(book: id, number: chapter,
-                                                               translation: translation).first {
+                                if let first = library.chapterSummary(book: id, number: chapter,
+                                                                              translation: translation)?.first {
                                     select(first.id)
                                 } else { unavailable = true }
                             } label: {

@@ -1,0 +1,9 @@
+Please try these listening tasks on an iPhone running iOS 18.0 or later.
+
+1. Open Today and start a guided prayer. Minimize the player, switch tabs, then lock your phone. Pause and resume from the Lock Screen. Listen for overlapping voices or unexpected stops.
+2. In Bible, play Psalm 23 in KJV. Check whether the highlighted verse follows the narrator. Skip forward 15 seconds, pause, reopen Ribbon and play the same chapter.
+3. Save Psalm 23. Once it shows Saved, turn on Airplane Mode with Wi-Fi off and play it again. Restore your connection. Try a different, unsaved chapter and switch from Wi-Fi to cellular if your data plan allows.
+4. Try a short prayer with rain and a sleep timer. Check that the sound stops when the timer ends.
+5. In Today > Settings, check that both sharing switches start off on a fresh install. You can leave them off.
+
+Send feedback through TestFlight. Include your iPhone model, iOS version, audio output, what you tapped, what you expected and what happened. Please omit private text, names, and screenshots containing personal information.

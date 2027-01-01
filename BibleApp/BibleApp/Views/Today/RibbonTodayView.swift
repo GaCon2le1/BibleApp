@@ -3,6 +3,8 @@ import SwiftData
 import BibleFeedKit
 
 struct RibbonTodayView: View {
+    @ScaledMetric(relativeTo: .body) private var labelSize: CGFloat = 11
+    @Environment(ScriptureStore.self) private var scripture
     let state: UserState
     let store: ContentStore
     let verse: ScriptureVerse
@@ -23,6 +25,7 @@ struct RibbonTodayView: View {
 
     @Query private var recentEntries: [JournalEntry]
     @State private var draft: JournalEntry?
+    @State private var settingsHeight: PresentationDetent = .large
 
     init(state: UserState, store: ContentStore, verse: ScriptureVerse, date: Date, barHeight: CGFloat,
          openReader: @escaping (String, Translation) -> Void,
@@ -51,12 +54,14 @@ struct RibbonTodayView: View {
     }
 
     @State private var panel: TodayPanel?
+    @State private var moodSaveFailed = false
     @State private var nextAction: NextAction?
     @State private var coverStatusBar = false
     @State private var manualEvening: Bool?
     @State private var editingTopics = false
     @State private var playingSleep = false
-    private var evening: Bool { manualEvening ?? TodayClock.evening(at: date) }
+    private var period: TodayClock.Period { TodayClock.period(at: date, eveningOverride: manualEvening) }
+    private var evening: Bool { period.isEvening }
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.ribbonMotion) private var motion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -96,7 +101,7 @@ struct RibbonTodayView: View {
                             ContinueListeningCard(resume: resumeListening)
                         }
                         DailyPrayerCard(recording: PrayerRecording.today(mood: mood, evening: evening, date: date),
-                                        evening: evening, prayed: hasPrayed,
+                                        period: period, prayed: hasPrayed,
                                         prepare: { panel = .prepare },
                                         read: { panel = .prayer }, openDaily: openDaily) { choice in
                             openPrayer(session(choice))
@@ -199,6 +204,10 @@ struct RibbonTodayView: View {
             if audio.playlist == nil, ended == true, audio.clip?.verse.id == verse.id { markRead() }
         }
         .onChange(of: verse) { audio.stopClip() }
+        .alert("Couldn’t save your check-in", isPresented: $moodSaveFailed) {
+            Button("Try again", action: saveCheckIn)
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("Check your available storage and try again.") }
         .fullScreenCover(isPresented: $editingTopics) { OnboardingView(state: state) }
         .fullScreenCover(isPresented: $playingSleep) { PlaylistScreen() }
         .sheet(item: $draft) { entry in JournalEditor(entry: entry) }
@@ -212,6 +221,7 @@ struct RibbonTodayView: View {
                 MoodPickerSheet(selected: mood) { choice in
                     state.setMood(choice, on: date, in: store)
                     self.panel = nil
+                    saveCheckIn()
                 }
             case .prayerLibrary, .prayerJourneys:
                 PrayerLibrarySheet(date: date, journeys: panel == .prayerJourneys, mood: mood?.topic) { choice in
@@ -227,7 +237,7 @@ struct RibbonTodayView: View {
                     }
                 }
             case .prayer:
-                PrayerSheet(mood: mood, evening: evening,
+                PrayerSheet(mood: mood, period: period,
                             words: store.prayers?.text(for: mood?.topic, evening: evening, on: date),
                             hasPrayed: hasPrayed) {
                     state.finishPrayer(on: date, evening: evening, verseID: verse.id)
@@ -238,15 +248,15 @@ struct RibbonTodayView: View {
             case .settings:
                 NavigationStack {
                     List {
-                        Section("Prayer") {
+                        Section {
                             NavigationLink { PrayerReminderView() } label: {
                                 Label("Prayer reminder", systemImage: "bell")
                             }
-                        }
-                        Section("Scripture") {
+                        } header: { Text("Prayer").foregroundStyle(Color.ribbonMuted) }
+                        Section {
                             Picker("Bible translation", selection: Binding(
                                 get: { state.preferredTranslation },
-                                set: { state.setPreferredTranslation($0) }
+                                set: { scripture.select($0, apply: state.setPreferredTranslation) }
                             )) {
                                 ForEach(Translation.allCases, id: \.self) { translation in
                                     Text(translation.rawValue).tag(translation)
@@ -254,8 +264,8 @@ struct RibbonTodayView: View {
                             }
                             Text(state.preferredTranslation.displayName)
                                 .font(.footnote).foregroundStyle(Color.ribbonMuted)
-                        }
-                        Section("Explore") {
+                        } header: { Text("Scripture").foregroundStyle(Color.ribbonMuted) }
+                        Section {
                             if FeatureFlags.verseFeed {
                                 Button("More verses & reflection", systemImage: "book.pages") { dismiss(for: .feed) }
                             }
@@ -263,32 +273,37 @@ struct RibbonTodayView: View {
                                 Button("Audio library", systemImage: "headphones") { dismiss(for: .listen) }
                             }
                             Button("Edit topics", systemImage: "slider.horizontal.3") { dismiss(for: .topics) }
-                        }
+                        } header: { Text("Explore").foregroundStyle(Color.ribbonMuted) }
+                        PrivacySettings()
                     }
                     .scrollContentBackground(.hidden)
                     .background(Color.ribbonCream)
                     .navigationTitle("Settings")
                     .toolbar {
-                        Button("Done") { self.panel = nil }
+                        Button { self.panel = nil } label: {
+                            if typeSize.isAccessibilitySize { Image(systemName: "checkmark") }
+                            else { Text("Done").font(.body.weight(.medium)) }
+                        }
+                        .accessibilityLabel("Done")
                     }
                 }
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.medium, .large], selection: $settingsHeight)
             }
         }
     }
 
     private func header(_ day: DailyJourney.Day, scroll: ScrollViewProxy) -> some View {
-        HStack(alignment: .top, spacing: 8) {
+        typeSize.ribbonRow(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(FeatureFlags.compactLayout ? (evening ? "Good evening" : (Calendar.current.component(.hour, from: date) < 12 ? "Good morning" : "Good afternoon")) : "Today")
-                    .font(.ribbonSerif(FeatureFlags.compactLayout ? 32 : 37.6, weight: .semibold))
+                Text(FeatureFlags.compactLayout ? period.greeting : "Today")
+                    .font(.custom("Literata-Regular", size: FeatureFlags.compactLayout ? 32 : 37.6, relativeTo: .largeTitle).weight(.semibold))
                     .minimumScaleFactor(0.78)
                     .tracking(-1.8)
                     .accessibilityAddTraits(.isHeader)
                 Text(date.formatted(.dateTime.weekday(.wide).month(.wide).day()).uppercased())
-                    .font(.caption2.bold())
+                    .font(.system(size: labelSize, weight: .bold))
                     .tracking(1.1)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 if FeatureFlags.dailyJourney {
                     DailyJourneyButton(day: day) {
                         withAnimation(motion.isFull ? .easeInOut(duration: 0.38) : nil) {
@@ -299,54 +314,73 @@ struct RibbonTodayView: View {
                 }
             }
             .foregroundStyle(evening ? Color.white : Color.ribbonInk)
+            .background {
+                if typeSize.ribbonStacked {
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(evening ? Color.ribbonInk.opacity(0.84) : Color.ribbonCream.opacity(0.8))
+                        .padding(-6)
+                }
+            }
             .contentTransition(.opacity)
             .animation(motion.animation(.easeInOut(duration: 0.38)), value: evening)
             .ribbonEntrance()
-            Spacer(minLength: 0)
-            Button { manualEvening = !evening } label: {
-                RibbonIcon(evening ? "sun" : "night")
-                    .id(evening)
-                    .transition(motion.isFull ? .scale(scale: 0.45).combined(with: .opacity) : .opacity)
-                    .frame(width: 45, height: 45)
-                    .background(Color.ribbonPaper.opacity(0.79), in: Circle())
-                    .animation(motion.spring, value: evening)
+            if !typeSize.ribbonStacked { Spacer(minLength: 0) }
+            HStack(spacing: 8) {
+                Button { manualEvening = !evening } label: {
+                    RibbonIcon(evening ? "sun" : "night")
+                        .id(evening)
+                        .transition(motion.isFull ? .scale(scale: 0.45).combined(with: .opacity) : .opacity)
+                        .frame(width: 45, height: 45)
+                        .background(Color.ribbonPaper.opacity(0.79), in: Circle())
+                        .animation(motion.spring, value: evening)
+                }
+                .accessibilityLabel("Switch to " + TodayClock.period(at: date, eveningOverride: !evening).prayerTitle.lowercased())
+                .accessibilityIdentifier("daily.sky")
+                Button { panel = .settings } label: {
+                    RibbonIcon("settings")
+                        .frame(width: 45, height: 45)
+                        .background(Color.ribbonPaper.opacity(0.79), in: Circle())
+                }
+                .accessibilityLabel("Settings")
             }
-            .accessibilityLabel(evening ? "Switch to morning prayer" : "Switch to evening prayer")
-            .accessibilityIdentifier("daily.sky")
-            Button { panel = .settings } label: {
-                RibbonIcon("settings")
-                    .frame(width: 45, height: 45)
-                    .background(Color.ribbonPaper.opacity(0.79), in: Circle())
-            }
-            .accessibilityLabel("Settings")
+            .padding(.vertical, typeSize.ribbonStacked ? 8 : 0)
         }
         .padding(.top, 10)
         .padding(.horizontal, 3)
     }
 
+    private func saveCheckIn() {
+        do {
+            guard let context = state.modelContext else { throw CocoaError(.fileWriteUnknown) }
+            try context.save()
+        } catch { moodSaveFailed = true }
+    }
+
     private var moodPicker: some View {
         VStack(spacing: 6) {
-            HStack {
+            typeSize.ribbonRow() {
                 Text("How are you feeling?")
                     .font(.ribbonSerif(22, weight: .semibold)).tracking(-0.8)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
+                if !typeSize.ribbonStacked { Spacer() }
                 Button { panel = .moods } label: {
                     HStack(spacing: 3) {
-                        Text("All 12").font(.subheadline.weight(.semibold))
+                        Text("All 12").font(.subheadline.weight(.semibold)).fixedSize()
                         RibbonIcon("next", size: 16)
                     }
                     .foregroundStyle(Color.ribbonRed)
-                    .frame(minHeight: 44)
+                    .frame(minWidth: 45, minHeight: 45)
+                    .contentShape(.rect)
                 }
                 .accessibilityLabel("All 12 moods")
             }
             .padding(.horizontal, 2)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4),
-                                     count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
+                                     count: typeSize >= .accessibility3 ? 1 : (typeSize >= .xLarge ? 2 : 4)), spacing: 8) {
                 ForEach(Array(quickMoods.enumerated()), id: \.element.id) { index, item in
                     AnimatedMoodChoice(mood: item, order: index, selected: item == mood) {
                         state.setMood(item, on: date, in: store)
+                        saveCheckIn()
                     }
                 }
             }

@@ -31,6 +31,9 @@ import Testing
         for book in books {
             for number in 1...book.chapters {
                 let chapter = library.chapter(book: book.id, number: number, translation: edition)
+                let summary = library.chapterSummary(book: book.id, number: number, translation: edition)
+                #expect(summary?.first == chapter.first)
+                #expect(summary?.count == chapter.count)
                 #expect(!chapter.isEmpty)
                 if edition == .kjv {
                     let starts = try #require(timestamps["\(book.id).\(number)"])
@@ -54,3 +57,31 @@ import Testing
     #expect(results.contains(psalm))
 }
 
+
+@Test func partialLibraryLoadsOnlyRequestedFilesAndPreservesSnapshots() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .appendingPathComponent("../../../..").standardizedFileURL
+    var requests: [String] = []
+    func read(_ name: String) throws -> Data {
+        requests.append(name)
+        let directory = switch name {
+        case "bible_books": "BibleApp/BibleApp/Resources/json"
+        case "cpdv_verse_map": "data/curation"
+        default: "data/source"
+        }
+        return try Data(contentsOf: root.appendingPathComponent("\(directory)/\(name).json"))
+    }
+    let start = try ScriptureLibrary(loading: [.kjv], read: read)
+    #expect(requests == ["bible_books", Translation.kjv.rawValue])
+    let enriched = try start.adding(.cpdv, read: read).adding(.cpdv, read: read)
+    #expect(requests.suffix(2) == ["cpdv_verse_map", Translation.cpdv.rawValue])
+    #expect(requests.count == 4)
+    #expect(!start.contains(.cpdv))
+    #expect(enriched.books(for: .cpdv).count == 73)
+    #expect(enriched.verse("PSA.23.1", translation: .cpdv)?.translation == .cpdv)
+    #expect(enriched.verse("PSA.23.1", translation: .kjv) == start.verse("PSA.23.1", translation: .kjv))
+    #expect(throws: CocoaError.self) {
+        _ = try enriched.adding(.bsb) { _ in throw CocoaError(.fileNoSuchFile) }
+    }
+    #expect(!enriched.contains(.bsb))
+}

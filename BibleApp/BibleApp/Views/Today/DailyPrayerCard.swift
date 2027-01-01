@@ -2,8 +2,10 @@ import SwiftUI
 import BibleFeedKit
 
 struct DailyPrayerCard: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let recording: PrayerRecording?
-    let evening: Bool
+    let period: TodayClock.Period
+    private var evening: Bool { period.isEvening }
     let prayed: Bool
     let prepare: () -> Void
     let read: () -> Void
@@ -13,39 +15,50 @@ struct DailyPrayerCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                RibbonIcon(evening ? "night" : "sun", size: 18)
-                    .id(evening)
-                    .transition(motion.isFull ? .scale.combined(with: .opacity) : .opacity)
-                    .animation(motion.spring, value: evening)
-                Text(evening ? "EVENING PRAYER" : "MORNING PRAYER")
-                    .font(.caption.bold()).tracking(1.15)
-                    .contentTransition(.opacity)
-                    .animation(motion.fade, value: evening)
-                Spacer(minLength: 0)
-                if prayed {
-                    Label("Prayed today", systemImage: "checkmark.circle.fill")
-                        .labelStyle(.iconOnly).foregroundStyle(Color.ribbonSage)
+            typeSize.ribbonRow(spacing: 6) {
+                HStack(spacing: 6) {
+                    RibbonIcon(evening ? "night" : "sun", size: 18)
+                        .id(evening)
+                        .transition(motion.isFull ? .scale.combined(with: .opacity) : .opacity)
+                        .animation(motion.spring, value: evening)
+                    Text(period.prayerTitle.uppercased())
+                        .font(.caption.bold()).tracking(1.15)
+                        .contentTransition(.opacity)
+                        .animation(motion.fade, value: period)
                 }
-                if let recording {
-                    Button("Personalize prayer", systemImage: "slider.horizontal.3", action: prepare)
-                        .labelStyle(.iconOnly).frame(width: 44, height: 44).padding(.vertical, -10)
+                if !typeSize.ribbonStacked { Spacer(minLength: 0) }
+                HStack(spacing: 6) {
+                    if prayed {
+                        Label("Prayed today", systemImage: "checkmark.circle.fill")
+                            .labelStyle(.iconOnly).foregroundStyle(Color.ribbonSage)
+                    }
+                    if let recording {
+                        Button(action: prepare) {
+                            Image(systemName: "slider.horizontal.3")
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                                .frame(width: 45, height: 45)
+                                .contentShape(.rect)
+                        }
+                        .accessibilityLabel("Personalize prayer")
                         .accessibilityIdentifier("prayer.prepare")
-                    PrayerHeart(recording: recording, source: "today").padding(.vertical, -10)
+                        PrayerHeart(recording: recording, source: "today")
+                    }
                 }
+                .padding(.vertical, typeSize.ribbonStacked ? 0 : -10)
             }
             .foregroundStyle(Color.ribbonRed)
             if let recording {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(recording.mood.prayerTitle)
-                        .font(.ribbonSerif(25, weight: .semibold)).tracking(-0.9)
+                        .font(.custom("Literata-Regular", size: 25, relativeTo: .title2).weight(.semibold)).tracking(-0.9)
                         .accessibilityAddTraits(.isHeader)
                     Text(recording.episode.subtitle)
                         .font(.subheadline).foregroundStyle(Color.ribbonMuted)
                         .accessibilityIdentifier("prayer.reference")
                     Text(recording.timeline.opening)
                         .font(.ribbonSerif(17))
-                        .lineLimit(2...)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(Color.ribbonInk)
                         .padding(.vertical, 9)
                 }
                 .padding(.top, 9)
@@ -69,16 +82,19 @@ struct DailyPrayerCard: View {
                 .accessibilityIdentifier("prayer.quick")
                 .padding(.vertical, 5)
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 4) {
-                        guided(recording).fixedSize()
-                        Spacer(minLength: 8)
-                        if FeatureFlags.compactLayout {
-                            timedSessions(recording).fixedSize()
+                    if !typeSize.ribbonStacked {
+                        HStack(spacing: 4) {
+                            guided(recording)
                             Spacer(minLength: 8)
+                            if FeatureFlags.compactLayout {
+                                timedSessions(recording)
+                                Spacer(minLength: 8)
+                            }
+                            readPrayer
                         }
-                        readPrayer.fixedSize()
+                        .fixedSize(horizontal: false, vertical: true)
                     }
-                    VStack(spacing: 0) {
+                    VStack(spacing: typeSize.isAccessibilitySize ? 8 : 0) {
                         guided(recording)
                         if FeatureFlags.compactLayout { timedSessions(recording) }
                         readPrayer
@@ -110,7 +126,7 @@ struct DailyPrayerCard: View {
             }
         } label: {
             Label("Timed", systemImage: "timer")
-                .font(.subheadline.weight(.medium)).foregroundStyle(Color.ribbonSage)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ribbonSage)
                 .frame(minHeight: 44)
         }
         .accessibilityLabel("Choose session length")
@@ -131,7 +147,7 @@ struct DailyPrayerCard: View {
     private var readPrayer: some View {
         Button(action: read) {
             Label("Read", systemImage: "book")
-                .font(.subheadline.weight(.medium)).foregroundStyle(Color.ribbonSage)
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ribbonSage)
                 .frame(minHeight: 44).contentShape(.rect)
         }
         .accessibilityLabel("Read daily prayer")

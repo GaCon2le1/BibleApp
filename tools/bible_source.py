@@ -1,6 +1,6 @@
 """Shared helpers for reading the vendored Bible source JSON files (KJV,
 BSB, CPDV, ...) and pairing their books against the 66-book Protestant
-canon in BibleApp/BibleApp/Resources/bible_books.json.
+canon in BibleApp/BibleApp/Resources/json/bible_books.json.
 
 Two pairing strategies exist because the sources are not laid out the same
 way. KJV and BSB list exactly the 66 Protestant books, in Protestant order,
@@ -11,7 +11,7 @@ must pair by (normalized) book name instead -- see load_source_by_name.
 import json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BOOKS = ROOT / "BibleApp" / "BibleApp" / "Resources" / "bible_books.json"
+BOOKS = ROOT / "BibleApp" / "BibleApp" / "Resources" / "json" / "bible_books.json"
 
 # bible_books.json uses Arabic-numeral prefixes ("1 Samuel", "2 Kings") and a
 # bare "Revelation"; several vendored sources use Roman-numeral prefixes

@@ -208,6 +208,7 @@ enum PrayerSound: String, CaseIterable, Identifiable {
     }
 
     func setTimer(seconds: Int) {
+        if seconds > 0 { Track.sleepTimerStarted.record() }
         ticker?.cancel()
         endingGain = 1
         timer = seconds > 0 ? SleepCountdown(seconds: seconds, stopAtPrayerEnd: stopAtPrayerEnd) : nil
@@ -258,6 +259,9 @@ enum PrayerSound: String, CaseIterable, Identifiable {
             expire()
             return nil
         }
-        return left > 30 ? .seconds(1) : .milliseconds(80)
+        // Only the fade needs high-frequency updates. Wake on the actual
+        // deadline even if less than one second remains.
+        let interval = left <= 30 && SmartListening.shared.fade ? 0.08 : 1.0
+        return .seconds(min(interval, left))
     }
 }

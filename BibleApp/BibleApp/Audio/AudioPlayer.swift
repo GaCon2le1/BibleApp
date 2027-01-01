@@ -58,6 +58,25 @@ final class AudioPlayer {
             self?.standaloneMixer.setTimer(seconds: 0)
         }
 
+    func beginNarration(_ reader: ChapterNarrator) {
+        pause()
+        stopOtherSources()
+        narrator = reader
+    }
+
+    func beginPreview(_ player: AVAudioPlayer) {
+        pause()
+        stopOtherSources()
+        previewPlayer = player
+    }
+
+    private func stopOtherSources() {
+        narrator?.stop()
+        narrator = nil
+        previewPlayer?.stop()
+        previewPlayer = nil
+    }
+
     func playPlaylist(_ run: PlaylistRun, offset: Double = 0) {
         loadTrack(run.current, run: run, offset: offset)
     }
@@ -200,7 +219,7 @@ final class AudioPlayer {
         if let playlist, isPlaying { advancePlaylist(playlist); return }
         player.pause()
         isPlaying = false
-        resumeAfterInterruption = false
+        interruption.cancel()
         dailyEnded = true
         standaloneMixer.reset()
         sleepBoundary = nil
@@ -209,7 +228,7 @@ final class AudioPlayer {
         history.update(nil, playing: false)
         updateBuffering()
         updateNowPlaying()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        deactivateSession()
     }
 
     var current: Episode? {
@@ -334,6 +353,20 @@ final class AudioPlayer {
     private(set) var hasTranscript = false
     /// True while the player is waiting for data to play.
     private(set) var isBuffering = false
+    private(set) var slowConnection = false
+    private(set) var reconnecting = false
+    @ObservationIgnored private var recovery = ChapterRecovery()
+    @ObservationIgnored private var reporting = PlaybackReporting()
+    @ObservationIgnored private var retryTask: Task<Void, Never>?
+    private var retryPosition: Double?
+    var chapterSeekUnavailable: Bool {
+        chapter != nil && (retryPosition != nil || !prayerReady || duration == 0 || clip?.ready == false)
+    }
+    @ObservationIgnored private weak var narrator: ChapterNarrator?
+    @ObservationIgnored private weak var previewPlayer: AVAudioPlayer?
+    #if DEBUG
+    @ObservationIgnored private var simulatedOutages = 0
+    #endif
     var alertMessage: String?
 
     @ObservationIgnored private let player = AVPlayer()
@@ -350,22 +383,32 @@ final class AudioPlayer {
     @ObservationIgnored private var bufferingTimeout: Task<Void, Never>?
     @ObservationIgnored private var timeControlObservation: NSKeyValueObservation?
     @ObservationIgnored private var lastSavedElapsed: Double = 0
-    @ObservationIgnored private var didConfigureSession = false
-    @ObservationIgnored private var resumeAfterInterruption = false
+    @ObservationIgnored private var timeObserver: Any?
+    @ObservationIgnored private var activation: Task<Void, Never>?
+    @ObservationIgnored private var startup: OSSignpostIntervalState?
+    @ObservationIgnored private var awaitingReady = false
+    nonisolated static let points = OSSignposter(subsystem: "com.trailbyte.bible", category: "Playback")
+    @ObservationIgnored private var interruption = PlaybackInterruption()
 
     private init() {
         Self.registerRemoteCommands()
         observeSystemEvents()
-        player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.1, preferredTimescale: 600),
-                                       queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated {
-                // A callback queued before a seek or chapter switch can carry an old time.
-                guard let self else { return }
-                self.tick(self.player.currentTime().seconds)
-            }
-        }
+        observeProgress(background: UIApplication.shared.applicationState == .background)
         timeControlObservation = player.observe(\.timeControlStatus, options: [.new]) { _, _ in
             Task { @MainActor in AudioPlayer.shared.updateBuffering() }
+        }
+    }
+
+    // AVPlayer enforces clip and loop end times independently of UI refresh.
+    private func observeProgress(background: Bool) {
+        if let timeObserver { player.removeTimeObserver(timeObserver) }
+        let interval = CMTime(seconds: background ? 0.5 : 0.1, preferredTimescale: 600)
+        timeObserver = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                // A callback queued before a seek or chapter switch can carry an old time.
+                guard let self, self.isPlaying, !self.resting, !self.smartRest else { return }
+                self.tick(self.player.currentTime().seconds)
+            }
         }
     }
 
@@ -445,13 +488,13 @@ final class AudioPlayer {
         resting = false
         isPlaying = false
         prayerEnded = true
-        resumeAfterInterruption = false
+        interruption.cancel()
         silence = nil
         currentLine = nil
         lyrics.end()
         updateBuffering()
         updateNowPlaying()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        deactivateSession()
     }
 
     func stopPrayer() {
@@ -510,11 +553,11 @@ final class AudioPlayer {
         Task { @MainActor [weak self, weak item] in
             guard let self, let item, item === self.player.currentItem else { return }
             let target = min(range.upperBound - 0.01, range.lowerBound + clipOffset)
-            clipOffset = 0
             let finished = await player.seek(to: CMTime(seconds: target, preferredTimescale: 1000),
                                              toleranceBefore: .zero, toleranceAfter: .zero)
-            guard item === player.currentItem, self.clip != nil, !chapterFailed else { return }
-            guard finished else { fail(); return }
+            guard item === player.currentItem, self.clip != nil, !chapterFailed, retryPosition == nil else { return }
+            guard finished else { streamFailed(); return }
+            clipOffset = 0
             elapsed = target
             self.clip?.ready = true
             if isPlaying { resume() }
@@ -523,6 +566,13 @@ final class AudioPlayer {
 
     private func load(_ next: Track, url: URL, remote: Bool, preview: VerseClip? = nil,
                       start: Double = 0, automatic: Bool = false, run: PlaylistRun? = nil) {
+        resetRecovery()
+        reporting = PlaybackReporting()
+        stopOtherSources()
+        cancelActivation()
+        endStartup()
+        startup = Self.points.beginInterval("Playback startup", id: Self.points.makeSignpostID())
+        awaitingReady = true
         saveProgress()
         let keepChapterSettings = playlist == nil && run == nil
         setPlaylist(run)
@@ -546,7 +596,8 @@ final class AudioPlayer {
         transcriptTask?.cancel()
         bufferingTimeout?.cancel()
         bufferingTimeout = nil
-        resumeAfterInterruption = false
+        slowConnection = false
+        interruption.cancel()
         chapterFailed = false
         finishedChapter = nil
         clip = preview
@@ -565,10 +616,12 @@ final class AudioPlayer {
         timelineTask?.cancel()
         chapterTimeline = nil
         isStreaming = remote
+        let replacement = Self.points.beginInterval("Replace player item")
         let item = AVPlayerItem(url: url)
         if isFullChapter { item.audioTimePitchAlgorithm = .timeDomain }
         observeStatus(of: item)
         player.replaceCurrentItem(with: item)
+        Self.points.endInterval("Replace player item", replacement)
         duration = prayer?.recording.episode.durationSeconds ?? current?.durationSeconds ?? 0
         transcript = nil
         hasTranscript = false
@@ -593,7 +646,11 @@ final class AudioPlayer {
             else if run == nil, !automatic, saved > 0 { seek(to: saved) }
             loadTranscript(for: current)
         } else if let chapter {
-            if start > 0, preview == nil { preparePosition(at: start, item: item) }
+            if start > 0, preview == nil {
+                // Keep the intended offset even if the stream dies during the initial seek.
+                elapsed = start
+                preparePosition(at: start, item: item)
+            }
             loadTimeline(for: chapter, source: url)
         }
         resume()
@@ -605,8 +662,8 @@ final class AudioPlayer {
             guard let self, let item, item === player.currentItem else { return }
             let done = await player.seek(to: CMTime(seconds: position, preferredTimescale: 1000),
                                          toleranceBefore: .zero, toleranceAfter: .zero)
-            guard item === player.currentItem, !prayerFailed, !chapterFailed else { return }
-            guard done else { fail(); return }
+            guard item === player.currentItem, !prayerFailed, !chapterFailed, retryPosition == nil else { return }
+            guard done else { streamFailed(); return }
             elapsed = position
             prayerReady = true
             if isPlaying { resume() }
@@ -624,6 +681,9 @@ final class AudioPlayer {
     }
 
     private func clearTrack(continuing run: PlaylistRun? = nil) {
+        resetRecovery()
+        reporting = PlaybackReporting()
+        stopOtherSources()
         saveProgress()
         setPlaylist(run)
         resetDaily()
@@ -655,20 +715,26 @@ final class AudioPlayer {
         isPlaying = false
         chapterFailed = false
         finishedChapter = nil
-        resumeAfterInterruption = false
+        interruption.cancel()
         elapsed = 0
         duration = 0
         updateBuffering()
         updateNowPlaying()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        deactivateSession()
     }
 
     func resume() {
+        guard track != nil else { return }
+        stopOtherSources()
+        interruption.cancel()
+        if retryPosition != nil {
+            guard !reconnecting else { return }
+            recovery = ChapterRecovery()
+            replaceInterruptedChapter()
+            return
+        }
         if smartRest {
-            activateSession()
-            isPlaying = true
-            updateBuffering()
-            updateNowPlaying()
+            beginActivation()
             return
         }
         if let playlist {
@@ -730,7 +796,15 @@ final class AudioPlayer {
             playChapter(chapter)
             return
         }
-        activateSession()
+        beginActivation()
+    }
+
+    private func startActivatedItem() {
+        if smartRest {
+            updateBuffering()
+            updateNowPlaying()
+            return
+        }
         loopCompleted = false
         if quietSeconds > 0, let verseLoop {
             cancelQuiet()
@@ -762,7 +836,10 @@ final class AudioPlayer {
     }
 
     func pause() {
-        resumeAfterInterruption = false
+        cancelRetry()
+        if activation != nil { deactivateSession() }
+        endStartup()
+        interruption.cancel()
         if prayer != nil { mixer.pause() }
         if isFullChapter { suspendChapterMix() }
         player.pause()
@@ -782,7 +859,7 @@ final class AudioPlayer {
     }
 
     func seek(to seconds: Double) {
-        guard seconds.isFinite else { return }
+        guard seconds.isFinite, !chapterSeekUnavailable else { return }
         if verseLoop != nil {
             let wasWaiting = quietSeconds > 0 && isPlaying
             clearLoop()
@@ -796,7 +873,7 @@ final class AudioPlayer {
     }
 
     private func seekWithinTrack(to seconds: Double) {
-        guard track != nil, !smartRest, !dailyEnded, !dailyFailed, !chapterFailed, duration > 0, seconds.isFinite else { return }
+        guard retryPosition == nil, track != nil, !smartRest, !dailyEnded, !dailyFailed, !chapterFailed, duration > 0, seconds.isFinite else { return }
         finishedChapter = nil
         loopCompleted = false
         if let clip, !clip.ready || clip.ended { return }
@@ -837,11 +914,11 @@ final class AudioPlayer {
             } catch {
                 guard !Task.isCancelled else { return }
                 if self?.localChapterID == recording.firstVerseID {
-                    ChapterDownloads.shared.invalidate(recording.firstVerseID)
+                    ChapterDownloads.shared.playbackFailed(recording.firstVerseID)
                     self?.localChapterID = nil
                 }
                 self?.timingFailed = true
-                if self?.clip != nil { self?.fail() }
+                if self?.clip != nil { self?.streamFailed() }
                 self?.log.warning("Chapter timings unavailable: \(error.localizedDescription)")
             }
         }
@@ -869,8 +946,21 @@ final class AudioPlayer {
     }
 
     private func tick(_ seconds: Double) {
-        guard isPlaying, !resting, !smartRest, quietSeconds == 0, seconds.isFinite, clip?.ready != false, prayerReady else { return }
+        guard retryPosition == nil, isPlaying, !resting, !smartRest, quietSeconds == 0, seconds.isFinite, clip?.ready != false, prayerReady else { return }
         if let verseLoop, seconds >= verseLoop.range.upperBound { return }
+        #if DEBUG
+        if BibleAppApp.isRunningUITests, seconds >= 3, isFullChapter, isStreaming {
+            let flags = ProcessInfo.processInfo.arguments
+            let limit = flags.contains("-ribbonRepeatedChapterFailure") ? 3 :
+                (flags.contains("-ribbonTransientChapterFailure") ? 1 : 0)
+            if simulatedOutages < limit {
+                simulatedOutages += 1
+                streamFailed()
+                return
+            }
+        }
+        #endif
+        recovery.advanced(to: seconds)
         elapsed = seconds
         updateBoundaryFade()
         if let prayer, playlist == nil { mixer.updateEnding(secondsLeft: prayer.range.upperBound - seconds) }
@@ -918,8 +1008,12 @@ final class AudioPlayer {
     }
 
     private func itemDidEnd(_ item: ObjectIdentifier?) {
-        guard let item, item == player.currentItem.map(ObjectIdentifier.init), !chapterFailed else { return }
+        guard let item, item == player.currentItem.map(ObjectIdentifier.init), !chapterFailed, retryPosition == nil else { return }
         guard !smartRest else { return }
+        if prayer != nil, isPlaying, !prayerFailed, !prayerEnded, !resting,
+           reporting.complete(sharing: UsageAnalytics.shared.isEnabled) {
+            BibleApp.Track.prayerCompleted.record()
+        }
         if let playlist, isPlaying, !playlistFailed {
             elapsed = playbackRange?.upperBound ?? duration
             advancePlaylist(playlist)
@@ -969,7 +1063,7 @@ final class AudioPlayer {
         spokenVerseNumber = nil
         // Seeking to the end while paused must not start another chapter.
         if isFullChapter, let chapter {
-            if wasPlaying { BibleApp.Track.chapterComplete(book: chapter.book, chapter: chapter.chapter) }
+            if wasPlaying { BibleApp.Track.chapterComplete.record() }
             if wasPlaying,
                let id = chapterQueue.upcoming(after: chapter.firstVerseID, sleep: chapterSleep, remaining: chapterMixer.remainingTime),
                let verse = scriptureLibrary?.verse(id, translation: .kjv), let queued = ChapterRecording(verse) {
@@ -993,9 +1087,13 @@ final class AudioPlayer {
     }
 
     private func itemChanged(_ item: AVPlayerItem) {
-        guard item === player.currentItem, !chapterFailed, !prayerFailed else { return }
+        guard item === player.currentItem, !chapterFailed, !prayerFailed, retryPosition == nil else { return }
         switch item.status {
         case .readyToPlay:
+            if awaitingReady {
+                Self.points.emitEvent("Item ready")
+                awaitingReady = false
+            }
             let seconds = item.duration.seconds
             guard seconds.isFinite, seconds > 0 else { return }
             // Encoders and AVFoundation can round the final sample differently.
@@ -1013,7 +1111,7 @@ final class AudioPlayer {
             updateBuffering()
             updateNowPlaying()
         case .failed:
-            fail()
+            streamFailed()
         default:
             break
         }
@@ -1033,7 +1131,19 @@ final class AudioPlayer {
     }
 
     private func updateBuffering() {
-        history.update(listeningLink, playing: isPlaying && player.timeControlStatus == .playing && !resting)
+        if !isPlaying {
+            endStartup()
+        } else if startup != nil, activation == nil, player.timeControlStatus == .playing {
+            Self.points.emitEvent("Playing")
+            endStartup()
+        }
+        let audible = isPlaying && player.timeControlStatus == .playing && !resting
+        if audible, !reconnecting, prayerReady, clip?.ready != false, prayer != nil || chapter != nil,
+           reporting.start(sharing: UsageAnalytics.shared.isEnabled) {
+            if prayer != nil { BibleApp.Track.prayerStarted.record() }
+            else if chapter != nil { BibleApp.Track.bibleAudioStarted.record() }
+        }
+        history.update(listeningLink, playing: audible)
         if playlist != nil || daily != nil || current != nil || clip != nil {
             if isPlaying && (smartRest || player.timeControlStatus == .playing) {
                 activeMix.resume()
@@ -1048,28 +1158,104 @@ final class AudioPlayer {
         let speaking = prayer != nil && prayerReady && isPlaying && !resting && !prayerEnded &&
             !prayerFailed && player.timeControlStatus == .playing
         if speaking != (listeningSince != nil) { measurePrayer(restart: speaking) }
-        isBuffering = isPlaying && (!prayerReady || clip?.ready == false || player.timeControlStatus == .waitingToPlayAtSpecifiedRate
+        let wasBuffering = isBuffering
+        isBuffering = isPlaying && (reconnecting || activation != nil || !prayerReady || clip?.ready == false || player.timeControlStatus == .waitingToPlayAtSpecifiedRate
             || ((chapter != nil || daily != nil) && duration == 0))
-        guard isBuffering, chapter != nil else {
+        // Freeze the Lock Screen clock during a stall and resynchronize on playback.
+        if chapter != nil, wasBuffering != isBuffering { updateNowPlaying() }
+        guard isBuffering, chapter != nil, !reconnecting else {
             bufferingTimeout?.cancel()
             bufferingTimeout = nil
+            slowConnection = false
             return
         }
         guard bufferingTimeout == nil else { return }
         bufferingTimeout = Task { [weak self] in
-            do { try await Task.sleep(for: .seconds(20)) } catch { return }
-            guard let self, self.isBuffering else { return }
-            self.fail()
+            do {
+                try await Task.sleep(for: .seconds(3))
+                guard !Task.isCancelled, self?.isBuffering == true else { return }
+                if self?.isStreaming == true { self?.slowConnection = true }
+                try await Task.sleep(for: .seconds(17))
+            } catch { return }
+            guard !Task.isCancelled, let self, self.isBuffering else { return }
+            self.streamFailed()
         }
     }
 
+    private func cancelRetry() {
+        retryTask?.cancel()
+        retryTask = nil
+        reconnecting = false
+    }
+
+    private func resetRecovery() {
+        cancelRetry()
+        retryPosition = nil
+        recovery = ChapterRecovery()
+    }
+
+    private func streamFailed() {
+        guard retryPosition == nil, !chapterFailed else { return }
+        guard isStreaming, chapter != nil, isPlaying,
+              let delay = recovery.nextDelay(position: elapsed) else { fail(); return }
+        retryPosition = elapsed
+        cancelActivation()
+        timelineTask?.cancel()
+        player.pause()
+        reconnecting = true
+        updateBuffering()
+        saveProgress()
+        updateNowPlaying()
+        retryTask = Task { [weak self, weak item = player.currentItem] in
+            let available = try? await ChapterConnection.wait(backoff: delay)
+            guard let self, !Task.isCancelled, isPlaying, reconnecting, item === player.currentItem else { return }
+            guard available == true else { fail(); return }
+            replaceInterruptedChapter()
+        }
+    }
+
+    /// Replace only the failed AVPlayerItem. The queue, remaining sleep time,
+    /// ambience and any verse loop still belong to the same listening session.
+    private func replaceInterruptedChapter() {
+        guard let chapter, let position = retryPosition else { return }
+        cancelRetry()
+        retryPosition = nil
+        let source = ChapterDownloads.shared.source(chapter)
+        isStreaming = !source.isFileURL
+        localChapterID = isStreaming ? nil : chapter.firstVerseID
+        let item = AVPlayerItem(url: source)
+        if isFullChapter { item.audioTimePitchAlgorithm = .timeDomain }
+        if let verseLoop {
+            item.forwardPlaybackEndTime = CMTime(seconds: verseLoop.range.upperBound, preferredTimescale: 1000)
+        }
+        if let clip {
+            if clip.ready, let range = clip.range { clipOffset = max(0, position - range.lowerBound) }
+            self.clip = VerseClip(verse: clip.verse, count: clip.count)
+        }
+        if position > 0 { restoreChapterPosition = false }
+        prayerReady = clip != nil || position == 0
+        duration = 0
+        timingFailed = false
+        observeStatus(of: item)
+        player.replaceCurrentItem(with: item)
+        if chapterTimeline == nil { loadTimeline(for: chapter, source: source) }
+        if !prayerReady { preparePosition(at: position, item: item) }
+        resume()
+    }
+
     private func fail() {
+        if reporting.fail(sharing: UsageAnalytics.shared.isEnabled) {
+            BibleApp.Track.playbackFailed.record()
+        }
+        resetRecovery()
+        prayerReady = true
+        if activation != nil { deactivateSession() }
         player.pause()
         isPlaying = false
         updateBuffering()
         if daily != nil {
             dailyFailed = true
-            resumeAfterInterruption = false
+            interruption.cancel()
             updateNowPlaying()
             return
         }
@@ -1077,14 +1263,14 @@ final class AudioPlayer {
             mixer.reset()
             resting = false
             prayerFailed = true
-            resumeAfterInterruption = false
+            interruption.cancel()
             lyrics.end()
             updateNowPlaying()
             return
         }
         if chapter != nil {
             if let localChapterID {
-                ChapterDownloads.shared.invalidate(localChapterID)
+                ChapterDownloads.shared.playbackFailed(localChapterID)
                 self.localChapterID = nil
             }
             saveProgress()
@@ -1092,7 +1278,7 @@ final class AudioPlayer {
             chapterFailed = true
             timelineTask?.cancel()
             chapterTimeline = nil
-            resumeAfterInterruption = false
+            interruption.cancel()
             updateNowPlaying()
             return
         }
@@ -1107,20 +1293,20 @@ final class AudioPlayer {
                                     options: AVAudioSession.InterruptionOptions) {
         switch type {
         case .began:
+            stopOtherSources()
+            cancelRetry()
+            cancelActivation()
             // The system has already paused the player.
             if prayer != nil { mixer.pause() }
             if isFullChapter { suspendChapterMix() }
-            resumeAfterInterruption = isPlaying
+            interruption.begin(playing: isPlaying)
             isPlaying = false
             updateBuffering()
             saveProgress()
             updateNowPlaying()
             publishLyrics()
         case .ended:
-            if resumeAfterInterruption, options.contains(.shouldResume) {
-                resume()
-            }
-            resumeAfterInterruption = false
+            if interruption.end(shouldResume: options.contains(.shouldResume)) { resume() }
         default:
             break
         }
@@ -1128,17 +1314,41 @@ final class AudioPlayer {
 
     // MARK: - Setup
 
-    private func activateSession() {
-        let session = AVAudioSession.sharedInstance()
-        do {
-            if !didConfigureSession {
-                try session.setCategory(.playback, mode: .spokenAudio)
-                didConfigureSession = true
+    private func endStartup() {
+        guard let startup else { return }
+        Self.points.endInterval("Playback startup", startup)
+        self.startup = nil
+    }
+
+    private func cancelActivation() {
+        activation?.cancel()
+        activation = nil
+    }
+
+    // All session calls run in submission order. A pause, interruption or
+    // new item invalidates the completion even if setActive is already blocked.
+    private func beginActivation() {
+        guard activation == nil else { return }
+        isPlaying = true
+        activation = Task { [weak self, weak item = player.currentItem] in
+            guard !Task.isCancelled else { return }
+            let success = await PlaybackSession.activate()
+            guard let self, !Task.isCancelled else { return }
+            activation = nil
+            guard isPlaying, item === player.currentItem else { return }
+            guard success else {
+                pause()
+                alertMessage = "Audio is unavailable. Try playing again."
+                return
             }
-            try session.setActive(true)
-        } catch {
-            log.error("Audio session activation failed: \(error.localizedDescription)")
+            startActivatedItem()
         }
+        updateBuffering()
+    }
+
+    private func deactivateSession() {
+        cancelActivation()
+        PlaybackSession.deactivate()
     }
 
     private func observeStatus(of item: AVPlayerItem) {
@@ -1163,7 +1373,7 @@ final class AudioPlayer {
             let item = (note.object as AnyObject?).map(ObjectIdentifier.init)
             MainActor.assumeIsolated {
                 guard let self, item == self.player.currentItem.map(ObjectIdentifier.init) else { return }
-                self.fail()
+                self.streamFailed()
             }
         }
         center.addObserver(forName: AVAudioSession.interruptionNotification,
@@ -1180,11 +1390,21 @@ final class AudioPlayer {
                 .flatMap(AVAudioSession.RouteChangeReason.init(rawValue:))
             guard reason == .oldDeviceUnavailable else { return }
             // Headphones unplugged: stop rather than play out loud.
-            MainActor.assumeIsolated { self?.pause() }
+            MainActor.assumeIsolated {
+                self?.stopOtherSources()
+                self?.pause()
+            }
         }
         center.addObserver(forName: UIApplication.didEnterBackgroundNotification,
                            object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.saveProgress() }
+            MainActor.assumeIsolated {
+                self?.saveProgress()
+                self?.observeProgress(background: true)
+            }
+        }
+        center.addObserver(forName: UIApplication.willEnterForegroundNotification,
+                           object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.observeProgress(background: false) }
         }
     }
 
@@ -1269,7 +1489,7 @@ final class AudioPlayer {
             MPMediaItemPropertyAlbumTitle: prayer?.recording.episode.subtitle ?? current?.subtitle ?? Translation.kjv.displayName,
             MPMediaItemPropertyPlaybackDuration: duration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: elapsed,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying && quietSeconds == 0 ? (isFullChapter ? chapterSpeed : 1) : 0,
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying && quietSeconds == 0 && (chapter == nil || !isBuffering) ? (isFullChapter ? chapterSpeed : 1) : 0,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
         ]
         if let range = playbackRange {
@@ -1335,7 +1555,7 @@ extension AudioPlayer {
     }
 
     func playChapterVerse(_ number: Int, total: Int) {
-        guard isFullChapter, !chapterFailed,
+        guard isFullChapter, !chapterFailed, !chapterSeekUnavailable,
               let range = chapterTimeline?.interval(for: number, count: total, duration: duration) else { return }
         seek(to: range.lowerBound)
         if !isPlaying { resume() }
@@ -1345,7 +1565,7 @@ extension AudioPlayer {
         guard isFullChapter, rate.isFinite, (0.75...2).contains(rate) else { return }
         chapterSpeed = rate
         player.defaultRate = rate
-        if isPlaying && quietSeconds == 0 { player.rate = rate }
+        if isPlaying, !chapterSeekUnavailable, activation == nil, quietSeconds == 0 { player.rate = rate }
         updateNowPlaying()
     }
 
@@ -1357,7 +1577,7 @@ extension AudioPlayer {
     }
 
     func startVerseLoop(_ verses: ClosedRange<Int>, total: Int, count: Int?, gap: Int) {
-        guard isFullChapter, !chapterFailed, let chapterTimeline, let item = player.currentItem,
+        guard isFullChapter, !chapterFailed, !chapterSeekUnavailable, let chapterTimeline, let item = player.currentItem,
               let loop = VerseLoop(timeline: chapterTimeline, verseCount: total, duration: duration,
                                    verses: verses, count: count, gap: gap) else { return }
         if chapterSleep == .endOfChapter { setChapterSleep(.off) }

@@ -6,12 +6,23 @@ extension Color {
                   green: Double((hex >> 8) & 255) / 255, blue: Double(hex & 255) / 255)
     }
 
-    static let ribbonInk = Color(hex: 0x2B261E)
-    static let ribbonMuted = Color(hex: 0x716756)
-    static let ribbonRed = Color(hex: 0x802E2A)
+    // Preserve the paper palette at normal contrast. Resolve in the active
+    // trait collection so Increase Contrast also works in sheets and menus.
+    private static func ribbonText(_ standard: UInt, increased: UInt) -> Color {
+        Color(uiColor: UIColor { traits in
+            let value = traits.accessibilityContrast == .high ? increased : standard
+            return UIColor(red: CGFloat((value >> 16) & 255) / 255,
+                           green: CGFloat((value >> 8) & 255) / 255,
+                           blue: CGFloat(value & 255) / 255, alpha: 1)
+        })
+    }
+
+    static let ribbonInk = ribbonText(0x2B261E, increased: 0x0E0B08)
+    static let ribbonMuted = ribbonText(0x564D40, increased: 0x2B261E)
+    static let ribbonRed = ribbonText(0x802E2A, increased: 0x581811)
     static let ribbonCream = Color(hex: 0xF6F1E8)
     static let ribbonPaper = Color(hex: 0xFFFDF9)
-    static let ribbonSage = Color(hex: 0x324E43)
+    static let ribbonSage = ribbonText(0x324E43, increased: 0x142D23)
     static let ribbonGold = Color(hex: 0xAB7837)
     static let ribbonLine = Color(hex: 0xE2DACF)
 }
@@ -69,15 +80,36 @@ struct RibbonBookmark: View {
 }
 
 struct RibbonActionStyle: ButtonStyle {
+    @Environment(\.dynamicTypeSize) private var typeSize
     var color: Color = .ribbonRed
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .padding(typeSize.isAccessibilitySize ? 10 : 0)
             .frame(maxWidth: .infinity, minHeight: 53)
             .foregroundStyle(.white)
-            .background(color, in: Capsule())
+            .background {
+                if typeSize.isAccessibilitySize { RoundedRectangle(cornerRadius: 24).fill(color) }
+                else { Capsule().fill(color) }
+            }
             .modifier(RibbonPressFeedback(pressed: configuration.isPressed, scale: 0.977))
     }
 }
 
+extension DynamicTypeSize {
+    /// Leave the default layout intact. Give long headings their own line
+    /// before their controls can compress a word into multiple fragments.
+    var ribbonStacked: Bool { self >= .xxLarge }
+
+    @MainActor func ribbonRow<Content: View>(
+        alignment: VerticalAlignment = .center, spacing: CGFloat? = nil,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        let layout = ribbonStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        return layout { content() }
+    }
+}

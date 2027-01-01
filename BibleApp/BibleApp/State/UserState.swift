@@ -45,21 +45,31 @@ final class UserState {
         StreakCalculator.currentStreak(activeDays: Set(activeDays), today: .now)
     }
 
-    func setTopics(_ topics: Set<Topic>) {
-        topicsRaw = topics.map(\.rawValue).sorted()
-        completeOnboarding()
-    }
-
-    func completeOnboarding() {
-        guard !hasCompletedOnboarding else { return }
+    func saveOnboarding(topics: Set<Topic>? = nil) throws {
+        guard let context = modelContext else { throw CocoaError(.fileWriteUnknown) }
+        let first = !hasCompletedOnboarding
+        let previousTopics = topicsRaw
+        if let topics { topicsRaw = topics.map(\.rawValue).sorted() }
         hasCompletedOnboarding = true
-        Track.onboardingComplete()
+        do {
+            #if DEBUG
+            try SharedModelContainer.simulateFailure("-ribbonFailOnboarding")
+            #endif
+            try context.save()
+        } catch {
+            // SwiftData may still expose in-memory changes immediately after
+            // a failed write. Keep the welcome screen mounted for retry.
+            hasCompletedOnboarding = !first
+            topicsRaw = previousTopics
+            throw error
+        }
+        if first { Track.onboardingComplete.record() }
     }
 
     func setPreferredTranslation(_ translation: Translation) {
         guard preferredTranslationRaw != translation.rawValue else { return }
         preferredTranslationRaw = translation.rawValue
-        Track.translationChange(translation.rawValue)
+        Track.translationChange.record()
     }
 
     /// Marking a card seen is also what counts a day toward the streak.
@@ -76,10 +86,10 @@ final class UserState {
     func toggleSaved(_ id: String) {
         if let index = savedIDs.firstIndex(of: id) {
             savedIDs.remove(at: index)
-            Track.verseSave(saved: false)
+            Track.verseRemove.record()
         } else {
             savedIDs.append(id)
-            Track.verseSave(saved: true)
+            Track.verseSave.record()
         }
     }
 
@@ -149,7 +159,6 @@ final class UserState {
         dailyChoiceDate = date
         chosenVerseID = nil
         if let mood {
-            Track.moodSelect(mood.name.lowercased())
             chooseNext(for: mood, on: date, in: store, current: current)
         }
     }

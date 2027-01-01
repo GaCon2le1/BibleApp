@@ -2,6 +2,7 @@ import SwiftUI
 
 struct FaithWeekCard: View {
     @Environment(\.calendar) private var calendar
+    @Environment(\.dynamicTypeSize) private var typeSize
     let state: UserState
     let today: Date
     let openCalendar: (Date) -> Void
@@ -10,12 +11,12 @@ struct FaithWeekCard: View {
         let active = Set(state.activeDays.map { calendar.startOfDay(for: $0) })
         let week = (-6...0).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
         VStack(spacing: 0) {
-            HStack {
+            typeSize.ribbonRow() {
                 Text("This week")
                     .font(.ribbonSerif(19.2, weight: .semibold))
                     .tracking(-0.55)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
+                if !typeSize.ribbonStacked { Spacer() }
                 Button { openCalendar(today) } label: {
                     HStack(spacing: 5) {
                         Text("Calendar")
@@ -23,11 +24,11 @@ struct FaithWeekCard: View {
                     }
                     .foregroundStyle(Color.ribbonRed)
                     .font(.subheadline.weight(.semibold))
-                    .frame(minHeight: 44)
+                    .frame(minWidth: 45, minHeight: 45).contentShape(.rect)
                 }
             }
             .padding(.horizontal, 5)
-            HStack(spacing: 0) {
+            typeSize.ribbonRow(spacing: 0) {
                 ForEach(week, id: \.self) { date in
                     Button { openCalendar(date) } label: {
                         FaithDayStamp(date: date, today: today, active: active.contains(date),

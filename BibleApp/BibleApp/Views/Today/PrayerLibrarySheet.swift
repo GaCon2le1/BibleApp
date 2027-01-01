@@ -11,6 +11,7 @@ struct PrayerHeart: View {
         let saved = shelf.isFavorite(recording)
         Button { shelf.toggle(recording) } label: {
             Image(systemName: saved ? "heart.fill" : "heart")
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .font(.title3)
                 .frame(width: 44, height: 44)
                 .contentShape(.circle)

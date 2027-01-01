@@ -1,0 +1,47 @@
+{
+  "version": "Ribbon 1.0",
+  "supportEmail": "viet6990072@gmail.com",
+  "supportNote": "For help with Ribbon or a privacy request, email us. For technical issues, include your iOS version and what happened. You do not need to share your prayers or journal entries.",
+  "sections": [
+    {
+      "title": "Your choices",
+      "body": "Ribbon is a Bible and prayer app. You can use it without an account. You decide whether to share usage data or technical crash reports. Both are off by default. Your choice does not change which features you can use."
+    },
+    {
+      "title": "On your device",
+      "body": "Ribbon stores your preferences, mood selections, notes, journal entries, saved verses, reading and listening history, and downloaded audio on your device. Ribbon does not upload your journal or notes to its servers. Depending on your device settings, iOS backups may include app data."
+    },
+    {
+      "title": "Listening online",
+      "body": "When you stream or download a KJV chapter, Cloudflare receives the requested book, chapter, audio range and verse timing requests, along with your IP address and technical request information. This is needed to deliver the recording and synchronize the text. These requests can reveal what you listen to. The audio service does not need an account or a copy of your reflections."
+    },
+    {
+      "title": "Optional usage analytics",
+      "body": "Usage analytics is off by default. If you turn it on, Google Analytics for Firebase processes general actions such as opening or completing a chapter, saving a verse, using audio, completing a prayer, playback errors, downloads, setting a timer or adding a widget. It can also process session and device information, an app instance identifier and approximate region. Ribbon uses these metrics to understand which features work well. Our analytics events do not include your selected mood, book, chapter number, verse text, search terms, prayers or journal entries."
+    },
+    {
+      "title": "Optional crash reports",
+      "body": "Share crash reports is separate from usage analytics and is off by default. If enabled, starting next launch, Ribbon can send technical crash reports to Google Firebase Crashlytics when you reopen the app. Reports can include stack traces, app and device details, an installation identifier and diagnostic information. To keep activity history out of crash reports, enabling either sharing option turns the other off. You can leave both off. Ribbon does not add your journal, mood, scripture selections or prayer text to reports. Crashlytics can temporarily keep reports on your device when Firebase is active. Ribbon discards reports from sessions without uninterrupted permission."
+    },
+    {
+      "title": "Turning sharing off",
+      "body": "In Today, open Settings and turn off Share usage data. Ribbon stops sending analytics events and resets local analytics data. This does not delete information already processed by Google. Turn off Share crash reports to stop future submissions. Turning sharing off cannot recall reports already sent. Ribbon 1.0 does not show ads or use these metrics for ad personalization."
+    },
+    {
+      "title": "Widgets, reminders and photos",
+      "body": "Ribbon shares selected content and preferences with its widgets on this device. Widgets, notifications and playback controls can show content on the Lock Screen. You can manage these in iOS Settings. Ribbon requests permission to add a wallpaper to Photos only when you choose to save one. Content you share goes to the apps or people you select."
+    },
+    {
+      "title": "Retention and deletion",
+      "body": "Your local records remain until you remove them or delete the app. You can edit or delete entries in My Faith → Journal and remove recordings in Downloads. Photos, device backups and copies you shared are managed separately. Optional analytics records follow the retention settings of the Google Analytics property. Aggregate reports may be kept longer. Cloudflare may retain technical logs under the service’s security and retention settings."
+    },
+    {
+      "title": "When you contact us",
+      "body": "If you email us, we receive your email address and the information you choose to send. We use your message to respond to your request and keep it for as long as needed to resolve the issue or meet legal obligations. We do not attach your journal, activity history or device logs automatically."
+    },
+    {
+      "title": "Your rights and contact",
+      "body": "You can ask the Ribbon developer about access, correction, deletion or restrictions on use of your information. Depending on where you live, you may also have the right to object, request a copy or contact your local privacy authority. Use Contact Support to email us. We will update this policy when our practices change."
+    }
+  ]
+}

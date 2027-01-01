@@ -102,7 +102,8 @@ struct DailyVerseCard: View {
                     RibbonIcon("circle", size: 17)
                 }
                 .foregroundStyle(Color.ribbonMuted)
-                .frame(minHeight: 44)
+                .frame(minWidth: 45, minHeight: 45)
+                .contentShape(.rect)
             }
             .accessibilityIdentifier("daily.reference")
             .accessibilityHint("About this verse")
@@ -115,6 +116,9 @@ struct DailyVerseCard: View {
                 Text("Couldn’t load this KJV verse. Check your connection and try again.")
                     .font(.footnote).foregroundStyle(Color.ribbonRed)
                     .frame(maxWidth: .infinity, alignment: .leading)
+            } else if clip != nil, audio.slowConnection || audio.reconnecting {
+                Text(audio.reconnecting ? "Reconnecting to audio…" : "Slow connection. Still loading this verse…")
+                    .font(.footnote).foregroundStyle(Color.ribbonMuted)
             } else if let range = clip?.range {
                 HStack {
                     ClipProgress(range: range)

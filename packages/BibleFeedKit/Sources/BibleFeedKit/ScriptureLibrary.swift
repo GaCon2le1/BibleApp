@@ -40,37 +40,52 @@ public struct ScriptureLibrary: Sendable {
         let verse: Int
     }
 
-    private let editions: [Translation: [String: [[String]]]]
+    private var editions: [Translation: [String: [[String]]]] = [:]
     private let catalog: [ScriptureBook]
     private let names: [String: String]
-    private let catholicPositions: [String: Position]
-    private let canonicalIDs: [String: String]
+    private var catholicPositions: [String: Position] = [:]
+    private var canonicalIDs: [String: String] = [:]
 
     public enum LoadError: Error {
         case missingBook(String), malformedChapter(String)
     }
 
-    public init(read: (String) throws -> Data) throws {
+    public init(loading requested: Set<Translation> = Set(Translation.allCases), read: (String) throws -> Data) throws {
         let decoder = JSONDecoder()
         let books = try decoder.decode(Catalog.self, from: read("bible_books")).books
         catalog = books
         names = Dictionary(uniqueKeysWithValues: books.map { ($0.id, $0.id == "PSA" ? "Psalm" : $0.name) })
-        let mapping = try decoder.decode([String: Position].self, from: read("cpdv_verse_map"))
-        catholicPositions = mapping
-        var reverse: [String: String] = [:]
-        for id in mapping.keys.sorted() {
-            guard let item = mapping[id], let book = id.split(separator: ".").first else { continue }
-            let address = "\(book).\(item.chapter).\(item.verse)"
-            if reverse[address] == nil { reverse[address] = id }
+        try load(requested, read: read)
+    }
+
+    public func contains(_ edition: Translation) -> Bool { editions[edition] != nil }
+
+    /// Extend a snapshot off the UI thread. Previously decoded books share storage.
+    public func adding(_ edition: Translation, read: (String) throws -> Data) throws -> Self {
+        var next = self
+        try next.load([edition], read: read)
+        return next
+    }
+
+    private mutating func load(_ requested: Set<Translation>, read: (String) throws -> Data) throws {
+        let decoder = JSONDecoder()
+        if requested.contains(.cpdv), !contains(.cpdv) {
+            let mapping = try decoder.decode([String: Position].self, from: read("cpdv_verse_map"))
+            catholicPositions = mapping
+            var reverse: [String: String] = [:]
+            for id in mapping.keys.sorted() {
+                guard let item = mapping[id], let book = id.split(separator: ".").first else { continue }
+                let address = "\(book).\(item.chapter).\(item.verse)"
+                if reverse[address] == nil { reverse[address] = id }
+            }
+            canonicalIDs = reverse
         }
-        canonicalIDs = reverse
-        var output: [Translation: [String: [[String]]]] = [:]
-        for edition in Translation.allCases {
+        for edition in Translation.allCases where requested.contains(edition) && !contains(edition) {
             let source = try decoder.decode(Source.self, from: read(edition.rawValue))
             let byName = Dictionary(uniqueKeysWithValues: source.books.map { (Self.normalize($0.name), $0) })
-            for book in books where edition == .cpdv || book.canon == "protestant" {
+            for book in catalog where edition == .cpdv || book.canon == "protestant" {
                 guard let raw = byName[book.name] else { throw LoadError.missingBook(book.name) }
-                output[edition, default: [:]][book.id] = try raw.chapters.enumerated().map { index, chapter in
+                editions[edition, default: [:]][book.id] = try raw.chapters.enumerated().map { index, chapter in
                     guard chapter.chapter == index + 1, !chapter.verses.isEmpty else {
                         throw LoadError.malformedChapter(book.name)
                     }
@@ -81,7 +96,6 @@ public struct ScriptureLibrary: Sendable {
                 }
             }
         }
-        editions = output
     }
 
     private static func normalize(_ name: String) -> String {
@@ -99,6 +113,15 @@ public struct ScriptureLibrary: Sendable {
             book.chapters = count
             return book
         }
+    }
+
+    /// Read a local chapter address directly. Catholic chapter numbers here
+    /// are already local and must not be translated a second time.
+    public func chapterSummary(book: String, number: Int, translation: Translation)
+        -> (first: ScriptureVerse, count: Int)? {
+        guard let chapters = editions[translation]?[book], number > 0, number <= chapters.count,
+              let text = chapters[number - 1].first else { return nil }
+        return (makeVerse(book, number, 1, text, translation), chapters[number - 1].count)
     }
 
     public func chapter(book: String, number: Int, translation: Translation) -> [ScriptureVerse] {

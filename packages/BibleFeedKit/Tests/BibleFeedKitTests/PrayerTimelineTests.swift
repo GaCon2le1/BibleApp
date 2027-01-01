@@ -6,6 +6,56 @@ import BibleFeedKit
     private let audio = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .appendingPathComponent("../../../../BibleApp/BibleApp/Resources/audio")
 
+    @Test func bundledCaptionsAreReachableAfterSeeking() throws {
+        let episodes = try EpisodeCatalog.decode(Data(contentsOf: audio.appendingPathComponent("episodes.json")))
+        for episode in episodes {
+            let file = try #require(episode.transcript)
+            let data = try Data(contentsOf: audio.appendingPathComponent(file))
+            let timeline = try #require(PrayerTimeline(data: data, duration: episode.durationSeconds))
+            let captions = timeline.captions
+            var previousEnd = 0.0
+            for line in timeline.transcript.lines {
+                let end = try #require(line.end)
+                #expect(previousEnd <= line.start && line.start < end && end <= episode.durationSeconds)
+                #expect(timeline.transcript.line(at: line.start) == line)
+                // A displayed caption can combine adjacent fragments of one sentence.
+                for time in [line.start, end.nextDown] {
+                    #expect(captions.line(at: time)?.text.contains(line.text) == true,
+                            "\(file) at \(time) · \(line.text)")
+                }
+                previousEnd = end
+            }
+        }
+    }
+
+    @Test func correctedPassagesFollowTheRecording() throws {
+        let episodes = try EpisodeCatalog.decode(Data(contentsOf: audio.appendingPathComponent("episodes.json")))
+        let samples: [(String, Double, String)] = [
+            ("peace-en", 29, "There is no hurry here."),
+            ("guidance-en", 29, "There is no hurry here."),
+            ("guidance-en", 222, "It does not say the whole map"),
+            ("strength-en", 29, "There is no hurry here."),
+            ("strength-en", 137, "Soar."),
+            ("strength-en", 398.5, "Take one more slow breath."),
+            ("grief-en", 111, "It comes in waves"),
+            ("love-en", 273, "Who first loved you"),
+            ("forgiveness-en", 303, "And is there someone"),
+            ("gratitude-en", 95.6, "In every thing."),
+            ("gratitude-en", 142.7, "In every thing."),
+            ("purpose-en", 92, "They were exiles."),
+            ("purpose-en", 96, "They did not want"),
+            ("purpose-en", 109.4, "Build houses."),
+            ("purpose-en", 121.8, "That changes how we hear")
+        ]
+        for (id, time, phrase) in samples {
+            let episode = try #require(episodes.first { $0.id == id })
+            let file = try #require(episode.transcript)
+            let data = try Data(contentsOf: audio.appendingPathComponent(file))
+            let timeline = try #require(PrayerTimeline(data: data, duration: episode.durationSeconds))
+            #expect(timeline.captions.line(at: time)?.text.contains(phrase) == true, "\(id) at \(time)")
+        }
+    }
+
     @Test func allBundledPrayersHaveSafeCutsAndGaps() throws {
         let episodes = try EpisodeCatalog.decode(Data(contentsOf: audio.appendingPathComponent("episodes.json")))
         #expect(Set(episodes.map(\.id)) == Set(Topic.allCases.map { $0.rawValue + "-en" }))

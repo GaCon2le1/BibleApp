@@ -19,17 +19,16 @@ enum WidgetPresence {
     }
 
     static func track() async {
-        guard !isChecking else { return }
+        guard UsageAnalytics.shared.isEnabled, !isChecking else { return }
         isChecking = true
         defer { isChecking = false }
-        guard let widgets = await configurations() else { return }
+        guard let widgets = await configurations(), UsageAnalytics.shared.isEnabled else { return }
         let placed = Set(widgets.map { "\($0.family)" })
         let defaults = UserDefaults.standard
         let seen = Set(defaults.stringArray(forKey: seenKey) ?? [])
-        for family in placed.subtracting(seen).sorted() {
-            Track.widgetAdded(family: family)
+        for _ in placed.subtracting(seen) {
+            Track.widgetAdded.record()
         }
         defaults.set(Array(placed), forKey: seenKey)
-        Track.setHasWidget(!placed.isEmpty)
     }
 }

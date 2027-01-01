@@ -40,11 +40,11 @@ struct RibbonTabBar: View {
                             .animation(motion.spring, value: isSelected)
                         if !typeSize.isAccessibilitySize {
                             Text(tab.rawValue)
-                                .font(.caption2.weight(isSelected ? .bold : .medium))
-                                .lineLimit(1).minimumScaleFactor(0.8)
+                                .font(.caption.weight(isSelected ? .bold : .semibold))
+                                .lineLimit(1)
                         }
                     }
-                    .foregroundStyle(isSelected ? Color.ribbonRed : Color(hex: 0x413D35))
+                    .foregroundStyle(isSelected ? Color.ribbonRed : Color.ribbonInk)
                     .frame(maxWidth: .infinity, minHeight: 57)
                     .contentShape(Capsule())
                     .background {
@@ -68,7 +68,7 @@ struct RibbonTabBar: View {
         .padding(5)
         .background {
             Capsule()
-                .fill(Color.ribbonPaper.opacity(0.96))
+                .fill(Color.ribbonPaper)
                 .background(.thinMaterial, in: Capsule())
                 .shadow(color: .black.opacity(0.12), radius: 10, y: 5)
         }

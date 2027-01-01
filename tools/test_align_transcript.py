@@ -2,7 +2,7 @@ import pathlib, sys, unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from align_transcript import (align_episode, align_script, chunks_from_silences,
-                              paragraph_chunks, script_pieces)
+                              paragraph_chunks, script_pieces, validate_export)
 
 
 def seg(start, end, text):
@@ -51,6 +51,20 @@ class AlignScriptTests(unittest.TestCase):
         lines = align_script(self.SCRIPT, [seg(0.0, 9.0, "zzz yyy xxx")])
         self.assertEqual(len(lines), 3)
         self.assertEqual([l["start"] for l in lines], sorted(l["start"] for l in lines))
+
+    def test_unheard_middle_line_does_not_replace_its_predecessor(self):
+        lines = align_script("First. Middle. Last.", [seg(1, 2, "First"), seg(5, 6, "Last")])
+        self.assertEqual([l["start"] for l in lines], [1, 3, 5])
+        validate_export(lines, 6)
+
+    def test_export_clips_padding_but_rejects_overruns_and_tied_starts(self):
+        lines = [seg(0, 2.05, "Ending")]
+        validate_export(lines, 1.997)
+        self.assertEqual(lines[0]["end"], 1.997)
+        for invalid in ([], [seg(1, 1, "Lost"), seg(1, 2, "Next")],
+                        [seg(0, 1.2, "First"), seg(1, 2, "Overlap")], [seg(0, 2.5, "Too late")]):
+            with self.assertRaises(ValueError):
+                validate_export(invalid, 2)
 
 
 class ChunksFromSilencesTests(unittest.TestCase):

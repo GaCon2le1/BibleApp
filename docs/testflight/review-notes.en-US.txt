@@ -1,0 +1,5 @@
+No account, subscription, purchase or special credentials are required.
+
+Start a prayer from Today. The voice recording and ambient sounds support background playback and the sleep timer. Live Activities provide prayer controls on supported devices. For streaming, open Bible and play a KJV chapter with an internet connection. Save a chapter before trying offline playback.
+
+The Release configuration disables ads and the tracking prompt. Ribbon's two optional sharing settings are in Today > Settings > Privacy & Support. Both are off by default. Enabling one disables the other. Crash sharing takes effect on a subsequent launch. All core features work with both settings off.

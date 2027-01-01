@@ -18,30 +18,69 @@ import Observation
     @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var library: ScriptureLibrary?
 
+    private(set) var scanning = false
+    private(set) var scanFailed = false
+
     private init() {}
 
     func configure(_ catalog: ScriptureLibrary) {
         guard library == nil else { return }
         library = catalog
-        let fm = FileManager.default
-        #if DEBUG
         let fresh = BibleAppApp.isRunningUITests && !ProcessInfo.processInfo.arguments.contains("-ribbonKeepTestAudio")
         if fresh {
             Self.preferences?.removeObject(forKey: pendingKey)
             Self.preferences?.removeObject(forKey: "kjv.queue")
         }
-        #endif
-        for folder in (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? [] {
-            let id = folder.lastPathComponent
-            if id.hasPrefix(".partial-") { try? fm.removeItem(at: folder); continue }
-            guard valid(id) else { continue }
-            #if DEBUG
-            if fresh { try? fm.removeItem(at: folder); continue }
-            #endif
-            if let bytes = Self.size(folder) { saved[id] = bytes }
-            else { try? fm.removeItem(at: folder) }
+        scanning = true
+        download(Self.preferences?.stringArray(forKey: pendingKey) ?? [])
+        scan(catalog, fresh: fresh)
+    }
+
+    func retryScan() {
+        guard let library, scanFailed, !scanning else { return }
+        scanning = true
+        scan(library, fresh: false)
+    }
+
+    private func scan(_ catalog: ScriptureLibrary, fresh: Bool) {
+        let root = root
+        let task = Task.detached(priority: .utility) {
+            let index = try ChapterDownloadIndex.scan(root: root) { id in
+                guard let first = catalog.verse(id, translation: .kjv),
+                      first.id == id, first.number == 1, first.translation == .kjv else { return false }
+                if fresh {
+                    try? FileManager.default.removeItem(at: root.appending(component: id))
+                    return false
+                }
+                return true
+            }
+            var complete: [String: Int64] = [:]
+            var issues: [String: String] = [:]
+            var unavailable: Set<String> = []
+            for (id, status) in index {
+                switch status {
+                case .complete(let bytes): complete[id] = bytes
+                case .incomplete: issues[id] = "Incomplete recording. Download again."
+                case .unavailable:
+                    unavailable.insert(id)
+                    issues[id] = "Couldn’t read this download. Try again later."
+                }
+            }
+            return (complete, issues, unavailable)
         }
-        if let ids = Self.preferences?.stringArray(forKey: pendingKey) { download(ids) }
+        Task {
+            do {
+                let (complete, issues, unavailable) = try await task.value
+                saved = complete
+                failures = issues
+                pending.removeAll { unavailable.contains($0) || complete[$0] != nil }
+                scanFailed = false
+            } catch {
+                scanFailed = true
+            }
+            scanning = false
+            pump()
+        }
     }
 
     private func valid(_ id: String) -> Bool {
@@ -49,23 +88,13 @@ import Observation
         return verse.id == id && verse.number == 1 && verse.translation == .kjv
     }
 
-    private static func size(_ folder: URL) -> Int64? {
-        var bytes: Int64 = 0
-        for name in ["chapter.mp3", "chapter.verses.json"] {
-            guard let count = try? folder.appending(component: name).resourceValues(forKeys: [.fileSizeKey]).fileSize,
-                  count > 0 else { return nil }
-            bytes += Int64(count)
-        }
-        return bytes
-    }
-
     func source(_ chapter: ChapterRecording) -> URL {
         let id = chapter.firstVerseID
         let folder = root.appending(component: id)
-        guard let bytes = saved[id] else { return chapter.url }
-        guard Self.size(folder) == bytes else {
-            invalidate(id)
-            return chapter.url
+        // A widget can start playback before the initial index has arrived.
+        if saved[id] == nil {
+            guard scanning || scanFailed,
+                  case .complete = ChapterDownloadIndex.status(at: folder) else { return chapter.url }
         }
         return folder.appending(component: "chapter.mp3")
     }
@@ -105,15 +134,16 @@ import Observation
         }
     }
 
-    func invalidate(_ id: String) {
-        guard saved.removeValue(forKey: id) != nil else { return }
-        try? FileManager.default.removeItem(at: root.appending(component: id))
-        failures[id] = "Incomplete recording. Download again."
+    func playbackFailed(_ id: String) {
+        // An AVPlayer failure can be transient. Keep the original files until
+        // the user deletes them or a validated replacement is ready.
+        saved[id] = nil
+        failures[id] = "Couldn’t play this download. Try again or download a new copy."
     }
 
     private func pump() {
         Self.preferences?.set(pending, forKey: pendingKey)
-        guard let library else { return }
+        guard let library, !scanning, !scanFailed else { return }
         for id in pending where tasks[id] == nil {
             guard tasks.count < 2 else { break }
             guard let first = library.verse(id, translation: .kjv), let recording = ChapterRecording(first) else { continue }
@@ -131,13 +161,19 @@ import Observation
                             self.progress[id] = fraction
                         }
                     }
-                    try await Self.stage(source: source, book: first.book, chapter: first.chapter,
-                                         count: count, staging: staging, observer: observer)
+                    let bytes = try await Self.stage(source: source, book: first.book, chapter: first.chapter,
+                                                     count: count, staging: staging, observer: observer)
                     try Task.checkCancellation()
-                    guard let bytes = Self.size(staging) else { throw URLError(.cannotDecodeContentData) }
                     let target = root.appending(component: id)
-                    try FileManager.default.moveItem(at: staging, to: target)
+                    if FileManager.default.fileExists(atPath: target.path) {
+                        guard AudioPlayer.shared.localChapterID != id else { throw CocoaError(.fileWriteFileExists) }
+                        _ = try FileManager.default.replaceItemAt(target, withItemAt: staging)
+                    } else {
+                        try FileManager.default.moveItem(at: staging, to: target)
+                    }
+                    failures[id] = nil
                     saved[id] = bytes
+                    Track.downloadCompleted.record()
                 } catch {
                     guard !Task.isCancelled else { return }
                     failures[id] = (error as? CocoaError)?.code == .fileWriteOutOfSpace
@@ -152,7 +188,7 @@ import Observation
     }
 
     nonisolated private static func stage(source: URL, book: String, chapter: Int, count: Int,
-                                          staging: URL, observer: ChapterProgress) async throws {
+                                          staging: URL, observer: ChapterProgress) async throws -> Int64 {
         let fm = FileManager.default
         try fm.createDirectory(at: staging, withIntermediateDirectories: false)
         let endpoint = source.deletingPathExtension().appendingPathExtension("verses.json")
@@ -179,6 +215,10 @@ import Observation
             throw URLError(.cannotDecodeContentData)
         }
         try data.write(to: staging.appending(component: "chapter.verses.json"), options: .atomic)
+        guard case .complete(let size) = ChapterDownloadIndex.status(at: staging) else {
+            throw URLError(.cannotDecodeContentData)
+        }
+        return size
     }
 }
 

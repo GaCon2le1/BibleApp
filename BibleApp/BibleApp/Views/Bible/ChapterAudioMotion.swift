@@ -74,10 +74,11 @@ struct ChapterEqualizer: View {
 }
 
 struct ChapterPlayHalo: View {
+    @Environment(\.scenePhase) private var phase
     let tint: Color
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24)) { frame in
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: phase != .active)) { frame in
             let phase = frame.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3.8) / 3.8
             let pulse = (1 - cos(phase * 2 * .pi)) / 2
             Circle()

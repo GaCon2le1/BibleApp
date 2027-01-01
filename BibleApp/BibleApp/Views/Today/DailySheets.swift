@@ -18,8 +18,8 @@ struct RibbonMoodButton: View {
                                value: selected)
                     .accessibilityHidden(true)
                 Text(title ?? mood.name)
-                    .font(.footnote.weight(selected ? .semibold : .medium))
-                    .minimumScaleFactor(0.78)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                     .multilineTextAlignment(.center)
             }
             .foregroundStyle(selected ? Color.ribbonRed : Color.ribbonInk)
@@ -41,12 +41,13 @@ struct RibbonMoodButton: View {
 }
 
 struct MoodPickerSheet: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let selected: RibbonMood?
     let choose: (RibbonMood?) -> Void
 
     var body: some View {
         DailySheet(title: "How are you feeling?") {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 8)], spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 208 : 90), spacing: 8)], spacing: 10) {
                 ForEach(RibbonMood.all) { mood in
                     RibbonMoodButton(mood: mood, selected: mood == selected, action: { choose(mood) })
                 }
@@ -65,7 +66,8 @@ struct PrayerSheet: View {
     @State private var confirming = false
     private var confirmed: Bool { hasPrayed || confirming }
     let mood: RibbonMood?
-    let evening: Bool
+    let period: TodayClock.Period
+    private var evening: Bool { period.isEvening }
     let words: String?
     let hasPrayed: Bool
     let done: () -> Void
@@ -79,7 +81,7 @@ struct PrayerSheet: View {
     }
 
     var body: some View {
-        DailySheet(title: evening ? "Evening prayer" : "Morning prayer") {
+        DailySheet(title: period.prayerTitle) {
             Color.clear.aspectRatio(2, contentMode: .fit)
                 .overlay {
                     GeometryReader { bounds in

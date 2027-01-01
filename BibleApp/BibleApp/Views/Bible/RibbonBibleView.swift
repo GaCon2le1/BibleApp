@@ -8,6 +8,7 @@ extension ScriptureVerse {
 }
 
 struct RibbonBibleView: View {
+    @ScaledMetric(relativeTo: .body) private var labelSize: CGFloat = 11
     let state: UserState
     let openReader: (String) -> Void
     let playChapter: (String) -> Void
@@ -15,6 +16,9 @@ struct RibbonBibleView: View {
 
     @Environment(ScriptureStore.self) private var library
     @Environment(\.ribbonMotion) private var motion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var largeTextList = true
+    private var displayList: Binding<Bool> { typeSize.isAccessibilitySize ? $largeTextList : $listMode }
     @Namespace private var bookZoom
     @Namespace private var testamentSelection
     @State private var testament = "Old"
@@ -43,7 +47,7 @@ struct RibbonBibleView: View {
             LazyVStack(spacing: 18) {
                 topBar
                 if let verse = resume,
-                   let book = library.books(for: verse.translation).first(where: { $0.id == verse.book }) {
+                   let book = (verse.translation == translation ? books : library.books(for: verse.translation)).first(where: { $0.id == verse.book }) {
                     resumeCard(book, verse: verse).padding(.bottom, 6)
                 }
                 if translation == .kjv { ChapterLibraryLinks(shelf: $shelf) }
@@ -55,7 +59,7 @@ struct RibbonBibleView: View {
                     let titles = subset.filter { $0.group == group }
                     VStack(spacing: 4) {
                         shelfHeader(group, first: index == 0)
-                        if listMode {
+                        if displayList.wrappedValue {
                             bookList(titles)
                         } else {
                             BibleShelf(books: titles, groupIndex: index + (testament == "New" ? 2 : 0),
@@ -107,7 +111,7 @@ struct RibbonBibleView: View {
                 pendingVerse = id
                 browser = nil
             }
-            if case let .chapters(book) = route, !listMode, motion.isFull {
+            if case let .chapters(book) = route, !displayList.wrappedValue, motion.isFull {
                 chooser.navigationTransition(.zoom(sourceID: book, in: bookZoom))
             } else {
                 chooser
@@ -116,63 +120,75 @@ struct RibbonBibleView: View {
     }
 
     private var topBar: some View {
-        HStack(spacing: 8) {
+        typeSize.ribbonRow(spacing: 8) {
             Text("Bible")
-                .font(.ribbonSerif(38, weight: .semibold))
+                .font(.custom("Literata-Regular", size: 38, relativeTo: .largeTitle).weight(.semibold))
                 .tracking(-1.8)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
-            Menu {
-                BibleTranslationChoices(selected: translation, choose: state.setPreferredTranslation)
-            } label: {
-                HStack(spacing: 8) {
-                    Text(translation.rawValue).font(.subheadline.weight(.semibold))
-                    RibbonIcon("down", size: 16)
-                }
-                .padding(.horizontal, 15)
-                .frame(minHeight: 41)
-                .background(Color.ribbonPaper.opacity(0.75), in: Capsule())
-            }
-            .accessibilityLabel("Translation, \(translation.displayName)")
-            .accessibilityIdentifier("bible.translation")
-            if FeatureFlags.compactLayout {
+            if !typeSize.ribbonStacked { Spacer() }
+            HStack(spacing: 8) {
                 Menu {
-                    Picker("Display", selection: $listMode) {
-                        Label("Shelf", systemImage: "square.grid.2x2").tag(false)
-                        Label("List", systemImage: "list.bullet").tag(true)
-                    }
+                    BibleTranslationChoices(selected: translation, choose: state.setPreferredTranslation)
                 } label: {
-                    Image(systemName: "ellipsis.circle").font(.title3)
-                        .frame(width: 44, height: 45)
-                        .background(Color.ribbonPaper.opacity(0.75), in: Circle())
+                    HStack(spacing: 8) {
+                        Text(translation.rawValue).font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.ribbonInk)
+                            .lineLimit(1).fixedSize()
+                        RibbonIcon("down", size: 16)
+                            .opacity(library.preparing == nil ? 1 : 0)
+                            .overlay {
+                                if library.preparing != nil { ProgressView().controlSize(.small) }
+                            }
+                    }
+                    .fixedSize()
+                    .padding(.horizontal, typeSize.isAccessibilitySize ? 8 : 15)
+                    .frame(minHeight: 41)
+                    .background(Color.ribbonPaper, in: Capsule())
+                    .frame(minHeight: 44).contentShape(.rect)
                 }
-                .accessibilityLabel("Display options").accessibilityIdentifier("bible.display")
+                .accessibilityLabel("Translation, \(translation.displayName)")
+                .accessibilityIdentifier("bible.translation")
+                if FeatureFlags.compactLayout {
+                    Menu {
+                        Picker("Display", selection: displayList) {
+                            Label("Shelf", systemImage: "square.grid.2x2").tag(false)
+                            Label("List", systemImage: "list.bullet").tag(true)
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle").font(.title3)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .frame(width: 44, height: 45)
+                            .background(Color.ribbonPaper, in: Circle())
+                    }
+                    .accessibilityLabel("Display options").accessibilityIdentifier("bible.display")
+                }
+                Button { browser = .search } label: {
+                    RibbonIcon("search")
+                        .frame(width: 45, height: 45)
+                        .background(Color.ribbonPaper, in: Circle())
+                }.accessibilityLabel("Search the Bible")
             }
-            Button { browser = .search } label: {
-                RibbonIcon("search")
-                    .frame(width: 45, height: 45)
-                    .background(Color.ribbonPaper.opacity(0.75), in: Circle())
-            }.accessibilityLabel("Search the Bible")
         }
         .frame(minHeight: 82)
     }
 
     private func resumeCard(_ book: ScriptureBook, verse: ScriptureVerse) -> some View {
-        let verses = library.chapter(book: book.id, number: verse.chapter, translation: verse.translation)
-        let total = max(verse.number, verses.last?.number ?? 1)
-        return HStack(spacing: 12) {
+        let summary = library.chapterSummary(book: book.id, number: verse.chapter, translation: verse.translation)
+        let total = max(verse.number, summary?.count ?? 1)
+        return typeSize.ribbonRow(spacing: 12) {
             Button { openReader(verse.id) } label: {
                 HStack(spacing: 15) {
-                    BibleVolume(book: book)
+                    if !typeSize.ribbonStacked { BibleVolume(book: book) }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("CONTINUE READING")
-                            .font(.system(size: 11, weight: .bold))
+                            .font(.system(size: labelSize, weight: .bold))
                             .tracking(1.1)
+                            .fixedSize(horizontal: false, vertical: true)
                             .foregroundStyle(Color.ribbonRed)
                         Text(verse.chapterTitle)
                             .font(.ribbonSerif(24, weight: .semibold))
                             .tracking(-0.9)
-                            .lineLimit(2)
+                            .lineLimit(typeSize.ribbonStacked ? nil : 2)
                         Text(verse.translation == translation
                              ? "Verse \(verse.number) of \(total)"
                              : "Verse \(verse.number) · \(verse.translation.rawValue)")
@@ -183,7 +199,6 @@ struct RibbonBibleView: View {
                             .frame(maxWidth: 136)
                             .padding(.top, 5)
                     }
-                    .minimumScaleFactor(0.75)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .contentShape(Rectangle())
@@ -191,6 +206,7 @@ struct RibbonBibleView: View {
             .accessibilityLabel("Continue reading \(verse.reference)")
             Button { playChapter(verse.id) } label: {
                 Image(systemName: "play.fill")
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .font(.headline)
                     .padding(.leading, 2)
                     .foregroundStyle(Color.ribbonPaper)
@@ -216,7 +232,7 @@ struct RibbonBibleView: View {
     }
 
     private var testamentPicker: some View {
-        HStack(spacing: 4) {
+        typeSize.ribbonRow(spacing: 4) {
             ForEach(["Old", "New"], id: \.self) { side in
                 let active = testament == side
                 Button {
@@ -225,7 +241,7 @@ struct RibbonBibleView: View {
                     Text("\(side) Testament")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(active ? Color.ribbonRed : .ribbonMuted)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .background {
                             if motion.isFull, active {
                                 Capsule().fill(Color.ribbonPaper)
@@ -243,25 +259,25 @@ struct RibbonBibleView: View {
         }
         .animation(motion.isFull ? motion.spring : motion.fade, value: testament)
         .padding(5)
-        .background(Color(hex: 0xE8E2D7), in: Capsule())
+        .background(Color(hex: 0xE8E2D7), in: .rect(cornerRadius: typeSize.ribbonStacked ? 23 : 28))
     }
 
     private func shelfHeader(_ group: String, first: Bool) -> some View {
-        HStack {
+        typeSize.ribbonRow() {
             Text(BibleBrowserRoute.groupTitle(group, testament: testament))
                 .font(.ribbonSerif(22.6, weight: .semibold))
                 .tracking(-0.8)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
+            if !typeSize.ribbonStacked { Spacer() }
             if !first || !FeatureFlags.compactLayout {
                 Button {
-                    if first { listMode.toggle() }
+                    if first { displayList.wrappedValue.toggle() }
                     else { browser = .section(group, testament) }
                 } label: {
                     HStack(spacing: 4) {
                         if first {
-                            RibbonIcon(listMode ? "grid" : "list", size: 16)
-                            Text(listMode ? "Shelf" : "List")
+                            RibbonIcon(displayList.wrappedValue ? "grid" : "list", size: 16)
+                            Text(displayList.wrappedValue ? "Shelf" : "List")
                         } else {
                             Text("See all")
                             RibbonIcon("next", size: 16)
@@ -269,7 +285,8 @@ struct RibbonBibleView: View {
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.ribbonRed)
-                    .frame(minHeight: 38)
+                    .frame(minWidth: 45, minHeight: 45)
+                    .contentShape(.rect)
                 }
             }
         }
@@ -281,13 +298,15 @@ struct RibbonBibleView: View {
             ForEach(books, id: \.id) { book in
                 if book.id != books.first?.id { Divider() }
                 Button { browser = .chapters(book.id) } label: {
-                    HStack {
+                    typeSize.ribbonRow() {
                         Text(book.name)
-                        Spacer()
-                        Text("\(book.chapters)").font(.subheadline).foregroundStyle(Color.ribbonMuted)
-                        RibbonIcon("next", size: 16)
+                        if !typeSize.ribbonStacked { Spacer() }
+                        HStack {
+                            Text("\(book.chapters)").font(.subheadline).foregroundStyle(Color.ribbonMuted)
+                            RibbonIcon("next", size: 16)
+                        }
                     }
-                    .frame(minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                     .contentShape(Rectangle())
                 }
             }

@@ -79,9 +79,13 @@ struct PrayerPlayer: View {
             do { try await Task.sleep(for: .seconds(7)) } catch { return }
             withAnimation(.easeInOut(duration: 0.7)) { focused = true }
         }
+        .onChange(of: panel) { _, next in
+            // A short recording can otherwise finish while reading the gestures.
+            if next == .eyes, audio.isPlaying, audio.prayer?.id == session.id { audio.pause() }
+        }
         .sheet(item: $panel) { selected in
             PrayerAudioSheet(session: session, panel: selected) {
-                guard !audio.prayerEnded, !audio.prayerFailed else { return }
+                guard audio.prayer?.id == session.id, !audio.prayerEnded, !audio.prayerFailed else { return }
                 if !audio.isPlaying { audio.resume() }
                 eyesClosed = true
             }
@@ -106,7 +110,14 @@ struct PrayerPlayer: View {
             if audio.resting {
                 Button("Amen") { amen(); close() }.frame(minHeight: 44).font(.headline)
             }
-            PrayerAudioControls(panel: $panel).padding(.top, 24)
+            if FeatureFlags.compactLayout && !audio.resting {
+                Button("Eyes closed", systemImage: "eye.closed") { panel = .eyes }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(Color.prayerGold)
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("prayer.eyes.direct")
+            }
+            PrayerAudioControls(panel: $panel).padding(.top, FeatureFlags.compactLayout ? 6 : 24)
         }
     }
 
@@ -122,6 +133,7 @@ struct PrayerPlayer: View {
             }
             .accessibilityIdentifier("prayer.amen")
             Button("Listen again", systemImage: "arrow.counterclockwise") { audio.resume() }
+                .accessibilityIdentifier("prayer.replay")
                 .frame(minHeight: 44)
             Button("End session", action: close).frame(minHeight: 44)
                 .accessibilityIdentifier("prayer.end")
@@ -151,10 +163,11 @@ private struct PrayerHeader: View {
     private var phase: String {
         if audio.resting { return "Sleep prayer" }
         if audio.prayerFailed { return "Playback unavailable" }
-        if audio.prayerEnded || audio.silence != nil { return "A moment of silence" }
+        if audio.prayerEnded { return "Prayer complete" }
+        if audio.silence != nil { return "A moment of silence" }
         if session.recording.psalm == nil && !session.quick && audio.elapsed >= session.timeline.scripture
             && audio.elapsed < session.timeline.reflection {
-            return session.evening ? "Evening prayer" : "Daily prayer"
+            return TodayClock.period(at: session.date, eveningOverride: session.evening).prayerTitle
         }
         return session.phase(at: audio.elapsed)
     }

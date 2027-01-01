@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftData
 import BibleFeedKit
 
 private struct RibbonWordmark: View {
@@ -11,7 +10,8 @@ private struct RibbonWordmark: View {
             AnimatedBookmark()
                 .frame(width: 24, height: 40)
             Text("Ribbon")
-                .font(.ribbonSerif(32, weight: .semibold)).tracking(-1.4)
+                .font(.custom("Literata-Regular", size: 32, relativeTo: .largeTitle).weight(.semibold)).tracking(-1.4)
+                .lineLimit(1).minimumScaleFactor(0.8)
                 .foregroundStyle(Color.ribbonInk)
                 .opacity(appeared ? 1 : 0)
                 .animation(motion.animation(.easeOut(duration: 0.35).delay(0.12)), value: appeared)
@@ -31,10 +31,10 @@ struct FirstPrayerView: View {
         case reminder(PrayerRecording)
     }
 
-    @Environment(\.modelContext) private var context
     @Environment(\.ribbonMotion) private var motion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var step = Step.welcome
+    @State private var saveFailed = false
     @State private var selection: RibbonMood?
     @State private var reminderTime = Calendar.current.date(bySettingHour: 7, minute: 30, second: 0, of: .now) ?? .now
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -102,10 +102,14 @@ struct FirstPrayerView: View {
             if ended, let session = listening { finish(session) }
         }
         .onDisappear { stop() }
+        .alert("Couldn’t save your preferences", isPresented: $saveFailed) {
+            Button("Try again", action: enterApp)
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("Check your available storage and try again.") }
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
+        typeSize.ribbonRow(alignment: .top) {
             if listening != nil {
                 Button {
                     stop()
@@ -119,7 +123,7 @@ struct FirstPrayerView: View {
             } else {
                 RibbonWordmark()
             }
-            Spacer(minLength: 8)
+            if !typeSize.ribbonStacked { Spacer(minLength: 8) }
             if case .welcome = step {
                 Button("Skip") { enterApp() }
                     .accessibilityLabel("Skip for now")
@@ -137,14 +141,14 @@ struct FirstPrayerView: View {
     @ViewBuilder private var welcome: some View {
         VStack(spacing: 12) {
             Text("Take a moment\nwith God.")
-                .font(.ribbonSerif(30, weight: .semibold)).tracking(-1.1)
+                .font(.custom("Literata-Regular", size: 30, relativeTo: .title).weight(.semibold)).tracking(-1.1)
                 .accessibilityAddTraits(.isHeader)
             Text("Listen to a short prayer.\nOr choose how you feel today.")
                 .font(.subheadline).foregroundStyle(Color.ribbonMuted)
         }
         .multilineTextAlignment(.center)
         .ribbonEntrance(2)
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 140 : 70), spacing: 4)]) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 222 : (typeSize.ribbonStacked ? 100 : 70)), spacing: 4)]) {
             ForEach(Array(choices.enumerated()), id: \.element.mood.id) { index, track in
                 AnimatedMoodChoice(mood: track.mood, order: index, selected: selection == track.mood) {
                     withAnimation(motion.fade) { selection = selection == track.mood ? nil : track.mood }
@@ -201,8 +205,8 @@ struct FirstPrayerView: View {
     private func enterApp() {
         stop()
         if let selection { state.setMood(selection, on: .now, in: store) }
-        state.completeOnboarding()
-        try? context.save()
+        do { try state.saveOnboarding() }
+        catch { saveFailed = true }
     }
 }
 

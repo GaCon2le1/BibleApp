@@ -3,7 +3,7 @@
 import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "BibleApp" / "BibleApp" / "Resources"
+OUT_DIR = ROOT / "BibleApp" / "BibleApp" / "Resources" / "json"
 OUT_INDEX = OUT_DIR / "feed_index.json"
 SHARD_SIZE = 100
 CONTENT_VERSION = "2026-09-29.1"
@@ -394,7 +394,7 @@ def shard_verses(verses, shard_size, schema_version=3, content_version=CONTENT_V
 
 
 def main():
-    meta = json.loads((ROOT / "BibleApp/BibleApp/Resources/bible_books.json").read_text())
+    meta = json.loads((ROOT / "BibleApp/BibleApp/Resources/json/bible_books.json").read_text())
     selection = json.loads((ROOT / "data/curation/selection.json").read_text())["selected"]
     contexts = json.loads((ROOT / "data/curation/contexts.json").read_text())
 

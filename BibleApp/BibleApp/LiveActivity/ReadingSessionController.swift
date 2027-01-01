@@ -120,10 +120,10 @@ final class ReadingSessionController {
 
     // MARK: - Private
 
-    private var context: ModelContext { SharedModelContainer.shared.mainContext }
+    private var context: ModelContext? { try? SharedModelContainer.open().mainContext }
 
     private var userState: UserState? {
-        try? context.fetch(FetchDescriptor<UserState>()).first
+        try? context?.fetch(FetchDescriptor<UserState>()).first
     }
 
     private func endSession(dismissal: ActivityUIDismissalPolicy) async {
@@ -156,15 +156,16 @@ final class ReadingSessionController {
             try session.save(to: fileURL)
             activeEndDate = session.queue.endDate
         } catch {
-            assertionFailure("Could not save the reading session: \(error)")
+            alertMessage = "This reading session couldn’t be saved."
         }
     }
 
     private func saveContext() {
         do {
+            guard let context else { throw CocoaError(.fileReadUnknown) }
             try context.save()
         } catch {
-            assertionFailure("Could not save user state: \(error)")
+            alertMessage = "Your changes couldn’t be saved. Check available storage and try again."
         }
     }
 

@@ -18,6 +18,8 @@ struct MiniPlayerView: View {
     }
 
     private var subtitle: String {
+        if audio.reconnecting { return "Reconnecting…" }
+        if audio.slowConnection { return "Slow connection · Loading…" }
         if let run = audio.playlist {
             if audio.playlistEnded { return "Playlist complete" }
             if audio.playlistFailed { return "Tap to retry" }

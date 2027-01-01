@@ -8,7 +8,16 @@ struct PlaybackProgressStore {
     private let key = "audio.positions"
 
     init(defaults: UserDefaults = .standard) {
-        self.defaults = BibleAppApp.isRunningUITests ? nil : defaults
+        if BibleAppApp.isRunningUITests {
+            if ProcessInfo.processInfo.arguments.contains("-ribbonPersistAudioPosition"),
+               let suite = ProcessInfo.processInfo.environment["RIBBON_PLAYLIST_TEST"] {
+                self.defaults = UserDefaults(suiteName: "ribbon.playback.tests." + suite)
+            } else {
+                self.defaults = nil
+            }
+        } else {
+            self.defaults = defaults
+        }
     }
 
     func position(for episodeID: String) -> Double? {
@@ -16,8 +25,10 @@ struct PlaybackProgressStore {
     }
 
     mutating func save(_ seconds: Double, for episodeID: String) {
+        guard seconds.isFinite, seconds >= 0 else { return }
         guard let defaults else { temporary[episodeID] = seconds; return }
         var all = positions
+        guard all[episodeID] != seconds else { return }
         all[episodeID] = seconds
         defaults.set(all, forKey: key)
     }

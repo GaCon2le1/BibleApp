@@ -64,7 +64,7 @@ struct ChapterRecording: Equatable {
         let endpoint = source.deletingPathExtension().appendingPathExtension("verses.json")
         let data: Data
         if source.isFileURL {
-            data = try Data(contentsOf: endpoint)
+            data = try await Task.detached { try Data(contentsOf: endpoint) }.value
         } else {
             let result = try await URLSession.shared.data(for: URLRequest(url: endpoint, timeoutInterval: 15))
             guard (result.1 as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }

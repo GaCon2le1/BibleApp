@@ -21,10 +21,18 @@ import Testing
 
     @Test func localPrayerBoundariesIncludingSpringDST() {
         for day in [7, 8, 9] {
-            for (hour, minute, evening, next) in [(0, 0, true, 5), (4, 59, true, 5), (5, 0, false, 18),
-                                                  (17, 59, false, 18), (18, 0, true, 24), (23, 59, true, 24)] {
+            let samples: [(Int, Int, TodayClock.Period, Int)] = [
+                (0, 0, .night, 5), (4, 59, .night, 5), (5, 0, .morning, 12),
+                (11, 59, .morning, 12), (12, 0, .afternoon, 17), (16, 59, .afternoon, 17),
+                (17, 0, .evening, 22), (21, 59, .evening, 22), (22, 0, .night, 24), (23, 59, .night, 24)
+            ]
+            for (hour, minute, period, next) in samples {
                 let time = date(day, hour, minute)
+                #expect(TodayClock.period(at: time, calendar: calendar) == period)
+                let evening = period == .night || period == .evening
                 #expect(TodayClock.evening(at: time, calendar: calendar) == evening)
+                #expect(TodayClock.period(at: time, eveningOverride: evening, calendar: calendar) == period)
+                #expect(TodayClock.period(at: time, eveningOverride: !evening, calendar: calendar).isEvening != evening)
                 #expect(TodayClock.nextChange(after: time, calendar: calendar) == date(day, next))
             }
         }

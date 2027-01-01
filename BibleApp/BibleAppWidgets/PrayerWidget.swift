@@ -20,7 +20,7 @@ private struct PrayerProvider: TimelineProvider {
         var dates = [now]
         for offset in 0...2 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: now) else { continue }
-            for hour in [0, 5, 18] {
+            for hour in [0, 5, 12, 17, 22] {
                 if let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day), date > now {
                     dates.append(date)
                 }
@@ -44,7 +44,16 @@ struct PrayerWidget: Widget {
 private struct PrayerWidgetView: View {
     let entry: PrayerEntry
     @Environment(\.widgetFamily) private var family
-    private var morning: Bool { (5..<18).contains(Calendar.current.component(.hour, from: entry.date)) }
+    private var hour: Int { Calendar.current.component(.hour, from: entry.date) }
+    private var morning: Bool { (5..<17).contains(hour) }
+    private var title: String {
+        switch hour {
+        case 5..<12: "Morning prayer"
+        case 12..<17: "Afternoon prayer"
+        case 17..<22: "Evening prayer"
+        default: "Night prayer"
+        }
+    }
     private var resume: Bool { entry.snapshot.canResume }
     private var ink: Color { morning ? Color(red: 0.31, green: 0.18, blue: 0.14) : .white }
     private var startURL: URL { URL(string: "bibleapp://daily-prayer")! }
@@ -64,7 +73,7 @@ private struct PrayerWidgetView: View {
                 }.privacySensitive().accessibilityHidden(true)
             }
             Spacer(minLength: 0)
-            Text(morning ? "Morning prayer" : "Evening prayer")
+            Text(title)
                 .font(.system(.title2, design: .serif, weight: .semibold)).minimumScaleFactor(0.72)
             Spacer(minLength: 0)
             HStack {

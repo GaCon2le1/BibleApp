@@ -66,7 +66,7 @@ extension AudioPlayer {
     func configureRemoteCommands() {
         let center = MPRemoteCommandCenter.shared()
         let active = trackAvailableForRemoteControl
-        let seekable = active && !resting && !smartRest
+        let seekable = active && !resting && !smartRest && !chapterSeekUnavailable
         center.nextTrackCommand.isEnabled = active && playlist?.next != nil
         center.previousTrackCommand.isEnabled = active && playlist?.previous != nil
         center.playCommand.isEnabled = active

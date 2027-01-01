@@ -14,7 +14,7 @@ final class ChapterNarrator: NSObject, AVSpeechSynthesizerDelegate {
     func start(_ verses: [ScriptureVerse], at id: String) {
         stop()
         guard let index = verses.firstIndex(where: { $0.id == id }) else { return }
-        if AudioPlayer.shared.isPlaying { AudioPlayer.shared.pause() }
+        AudioPlayer.shared.beginNarration(self)
         let voice = AVSpeechSynthesizer()
         voice.usesApplicationAudioSession = false
         voice.delegate = self

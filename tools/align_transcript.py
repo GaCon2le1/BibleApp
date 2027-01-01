@@ -25,6 +25,7 @@ import argparse, difflib, json, pathlib, re, shutil, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from synthesize_episode import parse_script
 from transcribe_audio import DEFAULT_MODEL, MAX_CHARS, SENTENCE_END, _wrap
+from build_episode_catalog import audio_duration
 
 WORD = re.compile(r"[a-z']+")
 # Used to back up from the first matched word to the start of its line.
@@ -108,8 +109,10 @@ def _fill_gaps(starts, low, high):
             end += 1
         before = starts[number - 1] if number > 0 else low
         after = starts[end] if end < len(starts) else high
-        for step, index in enumerate(range(number, end)):
-            starts[index] = before + (after - before) * step / (end - number)
+        # A matched predecessor already occupies the first slot.
+        occupied = int(number > 0)
+        for step, index in enumerate(range(number, end), start=occupied):
+            starts[index] = before + (after - before) * step / (end - number + occupied)
         number = end
     return starts
 
@@ -191,6 +194,19 @@ def whisper_words(audio, model, language):
             for item in data["transcription"] if item["text"].strip()]
 
 
+def validate_export(lines, duration):
+    """Keep the same end bound as episodes.json and stop on ambiguous cuts."""
+    if not lines:
+        raise ValueError("No captions to export")
+    if 0 < lines[-1]["end"] - duration <= 0.1:
+        lines[-1]["end"] = duration
+    previous = 0.0
+    for i, line in enumerate(lines, 1):
+        if not previous <= line["start"] < line["end"] <= duration:
+            raise ValueError(f"Check speech alignment for caption {i}: {line['text']}")
+        previous = line["end"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("script", type=pathlib.Path)
@@ -199,12 +215,16 @@ def main():
     parser.add_argument("--language", default="en")
     args = parser.parse_args()
 
+    target = args.audio.with_name(args.audio.stem + ".transcript.json")
+    if target.exists() and "prayer" in json.loads(target.read_text(encoding="utf-8")):
+        # Fresh alignment contains only lines. Keep the reviewed cuts in the live file.
+        target = target.with_suffix(".candidate.json")
     script_text = args.script.read_text(encoding="utf-8")
     paragraphs = sum(1 for kind, _ in parse_script(script_text) if kind == "speak")
     silences, duration = detect_silences(args.audio)
     lines = align_episode(script_text, paragraph_chunks(silences, duration, paragraphs),
                           whisper_words(args.audio, args.model, args.language))
-    target = args.audio.with_name(args.audio.stem + ".transcript.json")
+    validate_export(lines, round(audio_duration(args.audio), 3))
     target.write_text(json.dumps({"lines": lines}, ensure_ascii=False, indent=2) + "\n",
                       encoding="utf-8")
     print(f"Wrote {len(lines)} lines to {target}")

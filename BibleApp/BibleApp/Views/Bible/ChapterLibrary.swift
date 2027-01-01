@@ -188,12 +188,21 @@ struct ChapterLibrary: View {
 
     private var downloads: some View {
         List {
+            if files.scanning {
+                ProgressView("Checking downloads…")
+            } else if files.scanFailed {
+                Button("Couldn’t check downloads. Try again") { files.retryScan() }
+            }
             Section {
                 LabeledContent("\(files.saved.count) saved", value: ByteCountFormatter.string(
                     fromByteCount: files.saved.values.reduce(0, +), countStyle: .file))
                 Button("Browse books", systemImage: "books.vertical") { section = .books }
             } footer: {
-                Text("Saved chapters include verse timing. Tap the green checkmark to remove a download after closing the player.")
+                if files.saved.isEmpty && files.pending.isEmpty && !files.scanning && !files.scanFailed {
+                    Text("No chapters saved yet. Choose a book or tap Save while listening to keep audio and verse timing offline.")
+                } else {
+                    Text("Saved chapters include verse timing. Tap the green checkmark to remove a download after closing the player.")
+                }
             }
             if !files.pending.isEmpty {
                 Section("Downloading · \(files.pending.count)") {
@@ -233,7 +242,11 @@ struct ChapterLibrary: View {
     private var catalog: some View {
         List {
             TextField("Find a book", text: $search).autocorrectionDisabled()
-            ForEach(books.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }) { book in
+            let matches = books.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }
+            if matches.isEmpty && !search.isEmpty {
+                ContentUnavailableView.search(text: search)
+            }
+            ForEach(matches) { book in
                 NavigationLink(value: book.id) {
                     LabeledContent(book.name, value: "\(book.chapters)")
                 }

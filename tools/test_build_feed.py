@@ -13,7 +13,7 @@ KJV_SOURCE = REPO / "data" / "source" / "KJV.json"
 BSB_SOURCE = REPO / "data" / "source" / "BSB.json"
 CPDV_SOURCE = REPO / "data" / "source" / "CPDV.json"
 CPDV_MAP = REPO / "data" / "curation" / "cpdv_verse_map.json"
-BIBLE_BOOKS = REPO / "BibleApp" / "BibleApp" / "Resources" / "bible_books.json"
+BIBLE_BOOKS = REPO / "BibleApp" / "BibleApp" / "Resources" / "json" / "bible_books.json"
 
 
 def _load_cpdv_source():

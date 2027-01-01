@@ -8,6 +8,7 @@ extension Color {
 
 /// The illustration stays static. Only the transparent weather layer redraws.
 struct PrayerLandscape: View {
+    @Environment(\.scenePhase) private var phase
     let scene: PrayerScene
     let dimmed: Bool
     let active: Bool
@@ -22,7 +23,7 @@ struct PrayerLandscape: View {
                     .frame(width: size.width, height: size.height)
                     .id(scene)
                     .transition(.opacity)
-                if active && motion.isFull {
+                if active && motion.isFull && phase == .active {
                     TimelineView(.animation(minimumInterval: scene == .rain ? 1.0 / 24 : 1.0 / 15)) { frame in
                         Canvas { canvas, bounds in
                             draw(&canvas, size: bounds, time: frame.date.timeIntervalSinceReferenceDate)

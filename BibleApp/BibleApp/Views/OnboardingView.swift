@@ -3,6 +3,8 @@ import BibleFeedKit
 
 struct OnboardingView: View {
     let state: UserState
+    @State private var saveFailed = false
+
     @Environment(\.dismiss) private var dismiss
     private var editing: Bool { state.hasCompletedOnboarding }
     @State private var chosen: Set<Topic>
@@ -16,16 +18,28 @@ struct OnboardingView: View {
 
     private var canContinue: Bool { (3...5).contains(chosen.count) }
 
+    private func save(_ topics: Set<Topic>) {
+        let shouldDismiss = editing
+        do {
+            try state.saveOnboarding(topics: topics)
+            if shouldDismiss { dismiss() }
+        } catch { saveFailed = true }
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                HStack(spacing: 10) {
-                    RibbonBookmark().frame(width: 23, height: 38)
-                    Text("Ribbon").font(.ribbonSerif(28, weight: .semibold)).tracking(-1.1)
-                    Spacer()
+                typeSize.ribbonRow(spacing: 10) {
+                    HStack(spacing: 10) {
+                        RibbonBookmark().frame(width: 23, height: 38)
+                        Text("Ribbon")
+                            .font(.custom("Literata-Regular", size: 28, relativeTo: .largeTitle).weight(.semibold))
+                            .tracking(-1.1)
+                    }
+                    if !typeSize.ribbonStacked { Spacer() }
                     Button(editing ? "Cancel" : "Skip for now") {
                         if editing { dismiss() }
-                        else { state.setTopics([]) }
+                        else { save([]) }
                     }
                         .font(.subheadline.weight(.semibold))
                         .frame(minHeight: 44)
@@ -42,7 +56,7 @@ struct OnboardingView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .ribbonEntrance(1)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 136 : 95), spacing: 8)], spacing: 8) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 220 : 95), spacing: 8)], spacing: 8) {
                     ForEach(RibbonMood.all) { item in
                         let selected = chosen.contains(item.topic)
                         RibbonMoodButton(mood: item, selected: selected, action: {
@@ -64,11 +78,12 @@ struct OnboardingView: View {
             .frame(maxWidth: 600)
             .frame(maxWidth: .infinity)
         }
+        .alert("Couldn’t save your preferences", isPresented: $saveFailed) {
+            Button("OK", role: .cancel) {}
+        } message: { Text("Check your available storage and try again.") }
         .safeAreaInset(edge: .bottom) {
             Button(chosen.isEmpty ? "Continue" : "Continue (\(chosen.count) selected)") {
-                let shouldDismiss = editing
-                state.setTopics(chosen)
-                if shouldDismiss { dismiss() }
+                save(chosen)
             }
             .buttonStyle(RibbonActionStyle())
             .disabled(!canContinue)

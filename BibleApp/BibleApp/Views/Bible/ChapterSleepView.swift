@@ -4,6 +4,7 @@ import BibleFeedKit
 /// Only the timer label observes the countdown. The same control is
 /// available in the compact and full-screen players.
 struct ChapterSleepButton: View {
+    @Environment(\.dynamicTypeSize) private var type
     let compact: Bool
     let tint: Color
     let open: () -> Void
@@ -21,8 +22,8 @@ struct ChapterSleepButton: View {
         Button(action: open) {
             VStack(spacing: compact ? 2 : 5) {
                 Image(systemName: audio.chapterSleep == .off ? "moon.zzz" : "moon.zzz.fill")
-                    .font(compact ? .body : .title3).frame(height: 23)
-                if !compact || audio.chapterSleep != .off {
+                    .font(compact ? .body : .title3).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(height: 23)
+                if compact ? audio.chapterSleep != .off : !type.isAccessibilitySize {
                     Text(status).monospacedDigit().font(compact ? .caption2 : .caption.weight(.medium))
                         .lineLimit(1).minimumScaleFactor(0.7)
                 }

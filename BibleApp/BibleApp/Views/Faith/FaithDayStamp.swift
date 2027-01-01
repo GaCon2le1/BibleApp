@@ -3,6 +3,7 @@ import SwiftUI
 struct FaithDayStamp: View {
     @Environment(\.ribbonMotion) private var motion
     @State private var stamped = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     let date: Date
     let today: Date
     let active: Bool
@@ -11,7 +12,7 @@ struct FaithDayStamp: View {
     var selected = false
 
     private var isToday: Bool { date == today }
-    private var accent: Color { isToday ? .ribbonRed : .ribbonMuted }
+    private var accent: Color { isToday ? .ribbonRed : .ribbonInk }
 
     private var stampScale: CGFloat {
         guard motion.isFull else { return 1 }
@@ -20,12 +21,31 @@ struct FaithDayStamp: View {
     }
 
     var body: some View {
+        if typeSize.ribbonStacked {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(date, format: .dateTime.weekday(.wide).month(.abbreviated).day())
+                    .font(.headline)
+                Text(mood?.name ?? (active ? "Active" : "No check-in"))
+                    .font(.subheadline)
+                    .foregroundStyle(Color.ribbonMuted)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(8)
+            .foregroundStyle(isToday ? Color.ribbonRed : Color.ribbonInk)
+            .contentShape(.rect)
+            .accessibilityElement(children: .combine)
+        } else {
+            stamp
+        }
+    }
+
+    private var stamp: some View {
         VStack(spacing: 4) {
             if showWeekday {
                 Text(date, format: .dateTime.weekday(.abbreviated))
-                    .font(.caption.weight(isToday ? .bold : .regular))
+                    .font(.caption.weight(isToday ? .bold : .semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.85)
                     .frame(minHeight: 18)
             }
             ZStack {

@@ -1,7 +1,9 @@
 {
   "prayer": {
     "verseID": "PRO.3.5",
-    "additionalVerseIDs": ["PRO.3.6"],
+    "additionalVerseIDs": [
+      "PRO.3.6"
+    ],
     "scripture": 37.23,
     "verseStart": 46.62,
     "reflection": 239.74,
@@ -16,11 +18,11 @@
     },
     {
       "start": 3.4,
-      "end": 4.94,
+      "end": 5.36,
       "text": "Today we sit with one word."
     },
     {
-      "start": 4.94,
+      "start": 5.36,
       "end": 5.88,
       "text": "Guidance."
     },
@@ -31,26 +33,26 @@
     },
     {
       "start": 11.86,
-      "end": 15.01,
+      "end": 15.83,
       "text": "If it is comfortable, close your eyes."
     },
     {
-      "start": 15.01,
-      "end": 17.15,
+      "start": 15.83,
+      "end": 17.61,
       "text": "Let your shoulders drop."
     },
     {
-      "start": 17.15,
+      "start": 17.61,
       "end": 19.93,
       "text": "Take a slow breath in, and let it go."
     },
     {
       "start": 28.47,
-      "end": 28.47,
+      "end": 30.49,
       "text": "There is no hurry here."
     },
     {
-      "start": 28.47,
+      "start": 30.49,
       "end": 34.76,
       "text": "For the next few minutes, you have nothing to achieve and nowhere to be."
     },
@@ -66,11 +68,11 @@
     },
     {
       "start": 46.62,
-      "end": 47.77,
+      "end": 49.35,
       "text": "Trust in the Lord with all thine heart;"
     },
     {
-      "start": 47.77,
+      "start": 49.35,
       "end": 52.44,
       "text": "and lean not unto thine own understanding."
     },
@@ -86,26 +88,26 @@
     },
     {
       "start": 63.21,
-      "end": 64.37,
+      "end": 65.7,
       "text": "Trust in the Lord with all thine heart;"
     },
     {
-      "start": 64.37,
-      "end": 68.49,
+      "start": 65.7,
+      "end": 69.1,
       "text": "and lean not unto thine own understanding."
     },
     {
-      "start": 68.49,
+      "start": 69.1,
       "end": 73.47,
       "text": "In all thy ways acknowledge him, and he shall direct thy paths."
     },
     {
       "start": 81.78,
-      "end": 85.93,
+      "end": 86.34,
       "text": "The book of Proverbs reads like the advice of a parent to a child,"
     },
     {
-      "start": 85.93,
+      "start": 86.34,
       "end": 90.15,
       "text": "handed down so that the child can walk wisely."
     },
@@ -121,11 +123,11 @@
     },
     {
       "start": 99.13,
-      "end": 104.56,
+      "end": 105.04,
       "text": "They are often memorised, and often quoted, and sometimes quoted in a hurry."
     },
     {
-      "start": 104.56,
+      "start": 105.04,
       "end": 107.99,
       "text": "But they were written for people at a crossroads,"
     },
@@ -136,41 +138,41 @@
     },
     {
       "start": 114.54,
-      "end": 115.94,
+      "end": 116.65,
       "text": "Notice the first instruction."
     },
     {
-      "start": 115.94,
-      "end": 117.98,
+      "start": 116.65,
+      "end": 118.88,
       "text": "Trust with all your heart."
     },
     {
-      "start": 117.98,
+      "start": 118.88,
       "end": 122.63,
       "text": "Not with part of it, keeping the rest in reserve."
     },
     {
       "start": 122.63,
-      "end": 123.4,
+      "end": 124.03,
       "text": "And the second."
     },
     {
-      "start": 123.4,
-      "end": 125.78,
+      "start": 124.03,
+      "end": 126.81,
       "text": "Lean not on your own understanding."
     },
     {
-      "start": 125.78,
-      "end": 128.76,
+      "start": 126.81,
+      "end": 129.28,
       "text": "This does not mean we stop thinking."
     },
     {
-      "start": 128.76,
-      "end": 134.24,
+      "start": 129.28,
+      "end": 135.86,
       "text": "It means we do not make our own understanding the only thing holding us up."
     },
     {
-      "start": 134.24,
+      "start": 135.86,
       "end": 139.71,
       "text": "We think carefully, and then we hold our conclusions loosely."
     },
@@ -186,11 +188,11 @@
     },
     {
       "start": 152.3,
-      "end": 153.7,
+      "end": 154.34,
       "text": "Trust is not certainty."
     },
     {
-      "start": 153.7,
+      "start": 154.34,
       "end": 158.99,
       "text": "It is a decision to rest our weight on someone, even before we can see."
     },
@@ -201,11 +203,11 @@
     },
     {
       "start": 173.93,
-      "end": 177.36,
+      "end": 177.93,
       "text": "Our understanding is useful, but it is limited."
     },
     {
-      "start": 177.36,
+      "start": 177.93,
       "end": 180.73,
       "text": "There is always more going on than we can see."
     },
@@ -216,11 +218,11 @@
     },
     {
       "start": 195.24,
-      "end": 196.04,
+      "end": 196.61,
       "text": "All our ways."
     },
     {
-      "start": 196.04,
+      "start": 196.61,
       "end": 199.39,
       "text": "Not only the weekends and the prayers."
     },
@@ -236,31 +238,31 @@
     },
     {
       "start": 218.2,
-      "end": 219.86,
+      "end": 221.28,
       "text": "Other versions say he will make them straight."
     },
     {
-      "start": 219.86,
-      "end": 219.86,
+      "start": 221.28,
+      "end": 225.7,
       "text": "It does not say the whole map will be shown in advance."
     },
     {
-      "start": 219.86,
+      "start": 225.7,
       "end": 229.35,
       "text": "Guidance usually comes one step at a time, as we walk."
     },
     {
       "start": 239.74,
-      "end": 240.81,
+      "end": 241.38,
       "text": "Now let us reflect."
     },
     {
-      "start": 240.81,
-      "end": 244.28,
+      "start": 241.38,
+      "end": 244.74,
       "text": "I will ask a question, and then we will be quiet."
     },
     {
-      "start": 244.28,
+      "start": 244.74,
       "end": 246.01,
       "text": "Take as long as you need."
     },
@@ -271,21 +273,21 @@
     },
     {
       "start": 269.47,
-      "end": 272.94,
+      "end": 273.56,
       "text": "Where have you been leaning only on your own understanding?"
     },
     {
-      "start": 272.94,
+      "start": 273.56,
       "end": 277.51,
       "text": "What would it feel like to hold that a little more loosely?"
     },
     {
       "start": 294.99,
-      "end": 299.78,
+      "end": 300.4,
       "text": "In all your ways, even the small ones, how could you acknowledge God today?"
     },
     {
-      "start": 299.78,
+      "start": 300.4,
       "end": 303.33,
       "text": "A quiet word before you begin might be enough."
     },
@@ -351,11 +353,11 @@
     },
     {
       "start": 388.92,
-      "end": 393.62,
+      "end": 393.78,
       "text": "Keep me from running ahead of you, and from standing still out of fear."
     },
     {
-      "start": 393.62,
+      "start": 393.78,
       "end": 394.11,
       "text": "Amen."
     },
@@ -371,7 +373,7 @@
     },
     {
       "start": 405.63,
-      "end": 408.51,
+      "end": 408.46,
       "text": "Thank you for listening."
     }
   ]

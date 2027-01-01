@@ -3,9 +3,8 @@ import SwiftData
 import BibleFeedKit
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var context
+    let state: UserState
     @Environment(\.scenePhase) private var scenePhase
-    @Query private var states: [UserState]
     @State private var store = ContentStore()
     @State private var scripture = ScriptureStore()
     @State private var selectedTab = RibbonTab.today
@@ -38,11 +37,11 @@ struct ContentView: View {
                     Button("Try again") {
                         Task {
                             store.load()
-                            await scripture.load()
+                            await scripture.load(for: state)
                         }
                     }
                 }
-            } else if splashFinished, let state = states.first, scripture.library != nil, !store.index.isEmpty {
+            } else if splashFinished, scripture.library != nil, !store.index.isEmpty {
                 if state.hasCompletedOnboarding {
                     mainTabs(state)
                         .task(id: canPrepareAdvertising) {
@@ -79,11 +78,16 @@ struct ContentView: View {
                     OnboardingView(state: state)
                 }
             } else {
-                RibbonLaunchView(finished: $splashFinished)
+                RibbonLaunchView(finished: $splashFinished, returning: state.hasCompletedOnboarding)
                     .transition(.opacity)
             }
         }
         .environment(scripture)
+        .alert("Translation unavailable", isPresented: $scripture.editionFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Please select the translation again. Your current Bible is still available.")
+        }
         .modifier(RibbonMotionScope())
         .tint(.ribbonRed)
         .preferredColorScheme(.light)
@@ -98,16 +102,12 @@ struct ContentView: View {
                 PrayerReminder.shared.opened = false
             }
         }
-        .onChange(of: states.first?.hasCompletedOnboarding, initial: true) { _, complete in
+        .onChange(of: state.hasCompletedOnboarding, initial: true) { _, complete in
             ads.setOnboardingComplete(!BibleAppApp.isRunningUITests && complete == true)
         }
         .task {
-            if states.isEmpty {
-                context.insert(UserState())
-                try? context.save()
-            }
             if store.index.isEmpty { store.load() }
-            await scripture.load()
+            await scripture.load(for: state)
             await LyricsActivityController.shared.endStray()
             guard !BibleAppApp.isRunningUITests else { return }
             PrayerInsights.shared.updateWidget()
@@ -132,7 +132,7 @@ struct ContentView: View {
             date = .now
             guard !BibleAppApp.isRunningUITests else { return }
             Task { await ReadingSessionController.shared.reconcile() }
-            if let state = states.first { VerseWidgetUpdater.applyWidgetSaves(to: state) }
+            VerseWidgetUpdater.applyWidgetSaves(to: state)
             let coldStart = !didCompleteFirstActivation
             didCompleteFirstActivation = true
             if coldStart || oldPhase == .background { ads.showAppOpenAdIfEligible() }
@@ -417,6 +417,6 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(ads: AdsCoordinator())
+    ContentView(state: UserState(), ads: AdsCoordinator())
         .modelContainer(for: [UserState.self, JournalEntry.self, ListeningEntry.self, SavedSession.self, PersonalPlaylist.self], inMemory: true)
 }

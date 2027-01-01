@@ -432,7 +432,7 @@ class ShippedFeedTests(unittest.TestCase):
     someone remembering to run the script by hand."""
 
     def test_shipped_feed_has_no_errors(self):
-        resources = ROOT / "BibleApp" / "BibleApp" / "Resources"
+        resources = ROOT / "BibleApp" / "BibleApp" / "Resources" / "json"
         shipped_index = resources / "feed_index.json"
         self.assertTrue(shipped_index.is_file(), f"missing shipped feed index: {shipped_index}")
         self.assertEqual(vf.validate_split_feed(shipped_index, resources), [])

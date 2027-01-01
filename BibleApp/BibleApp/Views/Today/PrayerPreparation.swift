@@ -90,7 +90,7 @@ struct PrayerPreparation: View {
                             .background(Color.ribbonPaper, in: .rect(cornerRadius: 20))
                             Button {
                                 if breathe {
-                                    if AudioPlayer.shared.isPlaying { AudioPlayer.shared.pause() }
+                                    AudioPlayer.shared.pause()
                                     preparing = true
                                     startAmbient()
                                 } else { begin() }
@@ -119,6 +119,9 @@ struct PrayerPreparation: View {
                 ambient?.stop()
             }
         }
+        .onChange(of: AudioPlayer.shared.isPlaying) { _, playing in
+            if playing && preparing { preparing = false; ambient?.stop() }
+        }
         .onDisappear { ambient?.stop() }
     }
 
@@ -132,6 +135,7 @@ struct PrayerPreparation: View {
               let player = try? AVAudioPlayer(contentsOf: url) else { return }
         player.volume = 0
         player.numberOfLoops = -1
+        AudioPlayer.shared.beginPreview(player)
         player.play()
         player.setVolume(Float(AudioPlayer.shared.mixer.backgroundLevel), fadeDuration: 1.6)
         ambient = player
